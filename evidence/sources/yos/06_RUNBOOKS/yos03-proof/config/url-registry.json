@@ -1,0 +1,27 @@
+# Extrait historique ciblé Writer Studio
+
+Source : https://github.com/yj000018/YOS/blob/551cab7bf59be2cc0f047c7647948fc3a64cb324/06_RUNBOOKS/yos03-proof/config/url-registry.json
+
+Les numéros L indiquent les lignes de la source complète. Le fichier intégral n’est pas dupliqué pour éviter de rapatrier des projets sans rapport.
+
+L18:         {"id": "mission_flow_api", "name": "Mission Flow API", "tier": "L2", "url": "https://yos-cloud-operator.tail7c87e1.ts.net:10450/api/mission-flow", "port": 8080, "status": "active"}
+L19:       ]
+L20:     },
+L21:     {
+L22:       "id": "studios",
+L23:       "name": "Studios de création",
+L24:       "services": [
+L25:         {"id": "flow", "name": "Flow dashboard (React Flow)", "url": "https://yos-cloud-operator.tail7c87e1.ts.net:10450/flow/", "status": "active"},
+L26:         {"id": "writer", "name": "Writer Studio (lecteur)", "url": "https://yos-cloud-operator.tail7c87e1.ts.net:10450/writer/", "status": "active"},
+L27:         {"id": "visual", "name": "Visual Studio", "url": "https://yos-cloud-operator.tail7c87e1.ts.net:10450/visual/", "status": "active"},
+L28:         {"id": "spatial", "name": "Spatial Studio", "url": "https://yos-cloud-operator.tail7c87e1.ts.net:10450/spatial/", "status": "active"},
+L29:         {"id": "chapter_generated", "name": "Chapitre généré (Lila)", "url": "https://yos-cloud-operator.tail7c87e1.ts.net:10450/autonovel-exports/chapitre-01-la-nature.md", "status": "active"},
+L30:         {"id": "manuscript_legacy", "name": "Manuscrit existant", "url": "https://yos-cloud-operator.tail7c87e1.ts.net:10450/autonovel-exports/manuscrit.md", "status": "active"}
+L31:       ]
+L32:     },
+L33:     {
+L34:       "id": "desk",
+L35:       "name": "Personal Desk & Mémoire",
+L36:       "services": [
+L37:         {"id": "lakshmi", "name": "Lakshmi (Personal Desk)", "url": "https://yos-cloud-operator.tail7c87e1.ts.net:10450/lakshmi/", "status": "active"},
+L38:         {"id": "memory_ui", "name": "Memory UI", "url": "https://yos-cloud-operator.tail7c87e1.ts.net:10450/memory.html", "status": "active"},

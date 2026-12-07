@@ -1,0 +1,23 @@
+# Extrait historique ciblé Writer Studio
+
+Source : https://github.com/yj000018/YOS/blob/551cab7bf59be2cc0f047c7647948fc3a64cb324/08_LOGS/session-ledger/2026-11/v04_backlog_paperclip.json
+
+Les numéros L indiquent les lignes de la source complète. Le fichier intégral n’est pas dupliqué pour éviter de rapatrier des projets sans rapport.
+
+L81:     {
+L82:       "identifier": "YWO-110",
+L83:       "title": "S3.4 Tool calling fiable côté LLM avec retry orchestrateur",
+L84:       "project": "efd8307c-117",
+L85:       "prio": "high"
+L86:     },
+L87:     {
+L88:       "identifier": "YWO-111",
+L89:       "title": "S4.1 Writer Studio : pipeline multi-chapitres avec contrôle de cohérence",
+L90:       "project": "4e0bf4a3-8b9",
+L91:       "prio": "high"
+L92:     },
+L93:     {
+L94:       "identifier": "YWO-112",
+L95:       "title": "S4.2 Flow dashboard interactif avec déclenchement de commandes",
+L96:       "project": "4e0bf4a3-8b9",
+L97:       "prio": "medium"

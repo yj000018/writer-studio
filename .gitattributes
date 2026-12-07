@@ -1,0 +1,2 @@
+# Historical evidence retains source whitespace; hashes must remain stable.
+evidence/sources/** -whitespace

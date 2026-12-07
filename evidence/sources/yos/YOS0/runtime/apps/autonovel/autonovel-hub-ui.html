@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoNovel · Suite de génération de livres</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;margin:0;padding:16px;background:#f6f7fb;color:#111;max-width:980px;margin:auto}
+h1{font-size:1.4rem;margin:4px 0 2px}.sub{color:#6b7280;font-size:.85rem;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.btn{padding:8px 14px;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:.85rem}
+.btn-p{background:#111;color:#fff}.btn-g{background:#e5e7eb}.btn-r{background:#dc2626;color:#fff}.btn-ok{background:#16a34a;color:#fff}
+.panel{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card{border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin:8px 0}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700}
+.b-ok{background:#dcfce7;color:#166534}.b-run{background:#fef3c7;color:#92400e}.b-dim{background:#e5e7eb;color:#374151}
+pre{background:#111827;color:#e5e7eb;padding:12px;border-radius:8px;overflow:auto;max-height:360px;font-size:.78rem;font-family:monospace;white-space:pre-wrap}
+select,input[type=number]{padding:8px 12px;border-radius:8px;border:1px solid #d1d5db;font-size:.85rem}
+.kpi{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem}.kpi b{font-size:1.15rem;display:block}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:6px}
+.step{border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;font-size:.8rem}
+.step b{display:block}.step.done{border-color:#16a34a}.step.run{border-color:#f59e0b}
+a{color:#2563eb}
+</style></head><body>
+<div style="display:flex;justify-content:space-between;align-items:center"><h1><i class="fa-solid fa-book"></i> AutoNovel</h1><a href="index.html" class="btn btn-g" style="text-decoration:none">← Y-OS Hub</a></div>
+<div class="sub">Suite de génération de livres · pipeline 4 phases (fondation → premier jet → révision → export) · app connectée Y-OS</div>
+
+<div class="panel">
+<div class="row kpi"><div><b id="krun">—</b>état</div><div><b id="kphase">—</b>phase active</div><div><b id="kchap">—</b>chapitres</div><div><b id="knovel">—</b>score final</div><div style="margin-left:auto"><span id="badge" class="badge b-dim">—</span> <button class="btn btn-g" onclick="loadStatus()">↻</button></div></div>
+<div class="steps">
+<div class="step" id="s1"><b>1. Fondation</b>world bible, personnages, plan, canon</div>
+<div class="step" id="s2"><b>2. Premier jet</b>rédaction chapitre par chapitre</div>
+<div class="step" id="s3"><b>3. Révision</b>éditing adversaire, panel, coupes</div>
+<div class="step" id="s4"><b>4. Export</b>MD, EPUB, LaTeX téléchargeables</div>
+</div></div>
+
+<div class="panel"><h3>Étape 1 · Choix du concept</h3>
+<p class="sub">Génère de nouveaux concepts ou choisis-en un pour lancer le livre. Le script sélectionne <span id="kseed">—</span> comme actif.</p>
+<div class="row"><select id="conceptSel" onchange="pickConcept()"></select><button class="btn btn-g" onclick="generate(1)">Générer 1 nouveau</button><button class="btn btn-g" onclick="generate(5)">+5</button></div>
+<div class="card" id="cpreview" style="font-size:.85rem;white-space:pre-wrap;max-height:220px;overflow:auto">(aperçu)</div>
+</div>
+
+<div class="panel"><h3>Étape 2 · Lancer une phase</h3>
+<p class="sub">Chaque phase s'exécute séparément avec validation entre deux. Les appels LLM passent par OpenRouter (clé Anthropic épuisée).</p>
+<div class="row">
+<select id="phase"><option value="foundation">1. Fondation (world, persos, plan, canon)</option><option value="drafting">2. Premier jet (tous les chapitres)</option><option value="revision">3. Révision</option><option value="export">4. Export</option><option value="full">🚀 Tout en un (from-scratch, sans arrêt)</option></select>
+<button class="btn btn-p" onclick="start()">Lancer</button>
+<button class="btn btn-r" onclick="stop()">Arrêter</button>
+<span class="sub" style="margin-left:auto">limite révision : <input id="mc" type="number" value="6" min="1" max="20" style="width:60px"> cycles max</span>
+</div></div>
+
+<div class="panel"><h3>Journal d'exécution</h3>
+<pre id="log">(chargement…)</pre></div>
+
+<div class="panel"><h3>Fichiers exportés</h3>
+<div id="outputs" class="sub">(aucun export)</div>
+<div class="row" style="margin-top:8px"><button class="btn btn-g" onclick="loadOutputs()">Rafraîchir les exports</button></div>
+</div>
+
+<script>
+function api(q,cb){ fetch('/api-autonovel/run?'+q).then(r=>r.json()).then(cb); }
+function esc(s){ return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let concepts=[];
+function loadList(){ api('action=list', d=>{ concepts=d.concepts||[]; const s=document.getElementById('conceptSel'); s.innerHTML=concepts.map((c,i)=>`<option value="${i}">${i+1}. ${esc(c.title)}</option>`).join(''); pickConcept(); }); }
+function pickConcept(){ const i=document.getElementById('conceptSel').value||0; api('action=select&i='+i, ()=>{}); document.getElementById('cpreview').textContent=(concepts[i]&&concepts[i].preview)||''; document.getElementById('kseed').textContent=(concepts[i]&&concepts[i].title)||'—'; }
+function generate(n){ const s=document.getElementById('cpreview'); s.textContent='Génération en cours…'; fetch('/api-autonovel/generate?n='+n,{method:'POST'}).then(r=>r.text()).then(t=>{ s.textContent=t; loadList(); }).catch(e=>{ s.textContent='Erreur: '+e; }); }
+function loadStatus(){ api('action=status', d=>{ const st=d.state||{}; document.getElementById('krun').textContent=d.running?'en cours ('+d.pids.join(',')+')':'idle'; document.getElementById('kphase').textContent=st.phase||'—'; document.getElementById('kchap').textContent=(st.chapters_drafted??'?')+'/'+(st.chapters_total??'?'); document.getElementById('knovel').textContent=(st.novel_score??'?')+(st.foundation_score?' · f:'+st.foundation_score:''); const b=document.getElementById('badge'); b.className='badge '+(d.running?'b-run':'b-ok'); b.textContent=d.running?'en cours…':'prêt'; document.getElementById('log').textContent=d.log||'(vide)'; highlightSteps(st.phase,d.running); }); }
+function highlightSteps(ph,run){ const m={foundation:'s1',drafting:'s2',revision:'s3',export:'s4'}; const ord=['foundation','drafting','revision','export']; const idx=ord.indexOf(ph); ord.forEach((o,i)=>{ const el=document.getElementById(m[o]); if(!el)return; el.className='step'+(idx>i?' done':(idx===i?(run?' run':' done'):'')); }); }
+function start(){ const ph=document.getElementById('phase').value; const mc=document.getElementById('mc').value; api('action=start&phase='+ph+'&cycles='+mc, ()=>{ loadStatus(); }); }
+function stop(){ api('action=stop', ()=>{ loadStatus(); }); }
+function loadOutputs(){ api('action=outputs', d=>{ const fs=d.outputs||[]; const box=document.getElementById('outputs'); if(!fs.length){ box.textContent='(aucun export pour l\'instant)'; return;} box.innerHTML=fs.map(f=>`<div><a href="/autonovel-exports/${f.name}" target="_blank" rel="noopener">${f.name}</a> <span style="color:#6b7280;font-size:.78rem">(${(f.size/1024).toFixed(1)} Ko)</span></div>`).join(''); }); }
+loadList(); loadStatus(); loadOutputs(); setInterval(loadStatus,5000);
+</script></body></html>

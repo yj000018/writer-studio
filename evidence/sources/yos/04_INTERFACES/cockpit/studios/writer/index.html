@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Writer Studio — lecture seule</title>
+  <style>
+    :root{--bg:#0a1428;--card:#121c34;--ink:#e8eef8;--muted:#9aaccc;--line:#243354;--acc:#7dd3c7;--warn:#f2a33a}
+    *{box-sizing:border-box} body{margin:0;font-family:ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,20,40,.92)}
+    header a{color:#8bb4ff;text-decoration:none;font-weight:650}
+    .chip{background:rgba(242,163,58,.15);color:var(--warn);padding:.2rem .55rem;border-radius:.4rem;font-size:.75rem;font-weight:650}
+    .wrap{max-width:760px;margin:1.6rem auto;padding:0 1rem}
+    .warn{background:rgba(242,163,58,.12);border-left:3px solid var(--warn);padding:.7rem .9rem;border-radius:.4rem;font-size:.9rem;margin:1rem 0;line-height:1.5}
+    .meta{color:var(--muted);font-size:.85rem;margin:1rem 0}
+    .article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.8rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;min-height:8rem;color:var(--muted)}
+    .links{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+    .btn{display:inline-block;background:#18243e;color:var(--ink);border:1px solid var(--line);padding:.45rem .9rem;border-radius:.5rem;text-decoration:none;font-size:.85rem;font-weight:650}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/#/projects/studios">← Portail Y-OS · Studios</a>
+    <strong>Writer Studio</strong>
+    <span class="chip" id="chip">génération en pause</span>
+  </header>
+  <div class="wrap">
+    <div class="warn">Lecture seule. La génération reste en pause de sécurité : aucun nouveau chapitre n’est lancé, aucun crédit n’est consommé depuis cette page. Le manuscrit live n’est pas encore servi en même origine par ce portail.</div>
+    <div class="meta" id="meta">Chargement de l’état…</div>
+    <div class="article" id="art">Aucun manuscrit n’est chargé ici. Cette page n’interroge pas l’API d’écriture du Hub.</div>
+    <div class="links">
+      <a class="btn" href="/#/projects/studios">Retour aux studios</a>
+      <a class="btn" href="https://yos-cloud-operator.tail7c87e1.ts.net:10450/writer/">Lecteur historique (repli)</a>
+    </div>
+  </div>
+  <script>
+    fetch("/api/studios/writer-status").then(function (r) { if (!r.ok) throw new Error("HTTP"); return r.json(); }).then(function (s) {
+      var el = document.getElementById("meta");
+      el.textContent = "État : " + (s.stage || "pause") + " · génération " + (s.generation || "pause") + " · manuscrit en même origine : " + (s.manuscript ? "oui" : "non");
+    }).catch(function () {
+      document.getElementById("meta").textContent = "État Writer : indisponible (page toujours en lecture seule).";
+    });
+  </script>
+</body>
+</html>

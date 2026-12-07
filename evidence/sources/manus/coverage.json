@@ -1,0 +1,82 @@
+[
+  {
+    "task_id": "FcFK8GJLnNsBPAZS5vCvpF",
+    "pagination_complete": true,
+    "pages": 7,
+    "events_acquired": 1322,
+    "visible_messages": 829,
+    "direct_hits": 0,
+    "messages_retained": 0,
+    "raw_sha256": "98234162eb8ed12ceda239bb50ee252b3e9fa24207bb88c26d4d3995b736bbc1",
+    "raw_export_committed": false
+  },
+  {
+    "task_id": "HafrgZRYXoSZNHpbc6xnyV",
+    "pagination_complete": true,
+    "pages": 8,
+    "events_acquired": 1533,
+    "visible_messages": 1124,
+    "direct_hits": 1,
+    "messages_retained": 4,
+    "raw_sha256": "6cea8f2b47cfac9fef930f87b5b6178944820254ea2e19df4e554f77b0708b64",
+    "raw_export_committed": false
+  },
+  {
+    "task_id": "KWYwsH9aCbTvLX4HMZDpwC",
+    "pagination_complete": true,
+    "pages": 2,
+    "events_acquired": 293,
+    "visible_messages": 199,
+    "direct_hits": 0,
+    "messages_retained": 0,
+    "raw_sha256": "598e52b41e0f27bb45a9d5271b4d304c07b048e7853174379b728c53a20e5efd",
+    "raw_export_committed": false
+  },
+  {
+    "task_id": "ZUU5AMMznXF4YKNXbsc572",
+    "pagination_complete": true,
+    "pages": 17,
+    "events_acquired": 3210,
+    "visible_messages": 1863,
+    "direct_hits": 53,
+    "messages_retained": 179,
+    "raw_sha256": "29d3ab9a87d97208e1f075b1a65d62430f1172b401f25477452e068e7c331afb",
+    "raw_export_committed": false,
+    "additional_manual_matches": [
+      "KTJF6sERVikUpDOQHwZn5Q"
+    ]
+  },
+  {
+    "task_id": "gzXUzRrnbFy6tiq5qbVwut",
+    "pagination_complete": true,
+    "pages": 1,
+    "events_acquired": 103,
+    "visible_messages": 61,
+    "direct_hits": 0,
+    "messages_retained": 0,
+    "raw_sha256": "ee90b4e1c336a484a5e562afc31b735b8404f26fb770d568546b271d6f37b246",
+    "raw_export_committed": false
+  },
+  {
+    "task_id": "mVr8bTfFsuaB8eQMnm8hEQ",
+    "pagination_complete": true,
+    "pages": 2,
+    "events_acquired": 266,
+    "visible_messages": 172,
+    "direct_hits": 0,
+    "messages_retained": 0,
+    "raw_sha256": "5c7e7fbefd383739a65cf1c2443fd110839f03492e3c400e553c8673707eadc8",
+    "raw_export_committed": false
+  },
+  {
+    "task_id": "x9AiFeihk37mJojhvT7zRg",
+    "pagination_complete": true,
+    "pages": 1,
+    "events_acquired": 172,
+    "visible_messages": 112,
+    "direct_hits": 0,
+    "messages_retained": 0,
+    "raw_sha256": "c3f6cee8ec9e214fd507a8609d961648e2ba57ef3b40606d8f7e8b4b581f9dda",
+    "raw_export_committed": false
+  }
+]

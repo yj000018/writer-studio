@@ -1,0 +1,27 @@
+# Extrait historique ciblé Writer Studio
+
+Source : https://github.com/yj000018/YOS/blob/551cab7bf59be2cc0f047c7647948fc3a64cb324/ppm/registries/PROJECT-REGISTRY.yaml
+
+Les numéros L indiquent les lignes de la source complète. Le fichier intégral n’est pas dupliqué pour éviter de rapatrier des projets sans rapport.
+
+L4058:         "owner_agent": "YOS ARCHI",
+L4059:         "decision": "sources du data lake, une fiche",
+L4060:         "decision_status": "proposed",
+L4061:         "last_reviewed": "2026-11-18"
+L4062:       }
+L4063:     },
+L4064:     {
+L4065:       "project_id": null,
+L4066:       "review_key": "NEW:writer-studio",
+L4067:       "display_name": "Writer Studio",
+L4068:       "canonical_repository": null,
+L4069:       "repository_status": "REVIEW_REQUIRED",
+L4070:       "review_reason": "Nouveau projet inscrit le 7.12.2026 (levée de quarantaine Writer Studio) ; pas d'identité YW acceptée, à confirmer par Yan.",
+L4071:       "provenance": [
+L4072:         "décision Yan 7.12.2026 (carte pt553u, levée de quarantaine)",
+L4073:         "ticket Paperclip YWO-111",
+L4074:         "PRs YOS #578 #579 #581 (barrières HTTP et lanceurs, 11.11.2026)"
+L4075:       ],
+L4076:       "repositories": [],
+L4077:       "index": {
+L4078:         "family": "YOS",

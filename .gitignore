@@ -1,0 +1,11 @@
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*cookie*
+raw/
+raw-git/
+__pycache__/
+.pytest_cache/
+.DS_Store

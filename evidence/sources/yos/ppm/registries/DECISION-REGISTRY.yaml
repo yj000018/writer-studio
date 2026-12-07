@@ -1,0 +1,28 @@
+# Extrait historique ciblé Writer Studio
+
+Source : https://github.com/yj000018/YOS/blob/551cab7bf59be2cc0f047c7647948fc3a64cb324/ppm/registries/DECISION-REGISTRY.yaml
+
+Les numéros L indiquent les lignes de la source complète. Le fichier intégral n’est pas dupliqué pour éviter de rapatrier des projets sans rapport.
+
+L155:       "superseded_by": null,
+L156:       "scope": "Orientation de la couche données. Le rapport exact avec DEC-2026-11-03-notion-outil-unique-bdd (outil unique, notamment pour les achats) n'est pas tranché ici.",
+L157:       "related": [
+L158:         "DEC-2026-11-03-notion-outil-unique-bdd"
+L159:       ],
+L160:       "notes": "Entrée ajoutée parce qu'elle peut contredire ou préciser le 03.11. Citation verbatim et périmètre exact (achats inclus ou non) à confirmer par Yan. Ce n'est pas une installation de Supabase ni un abandon de Notion."
+L161:     },
+L162:     {
+L163:       "id": "DEC-2026-12-07-writer-studio-quarantaine-levee",
+L164:       "date": "2026-12-07",
+L165:       "time_zurich": "09:43",
+L166:       "domain": "Studios",
+L167:       "project": "Writer Studio",
+L168:       "statement": "La quarantaine de Writer Studio, en place depuis le 11.11.2026, est levée. Writer Studio entre dans l'index canonique des projets sous la clé NEW:writer-studio (ticket Paperclip YWO-111). Cette décision n'autorise pas à elle seule la restauration des lanceurs, le retrait des barrières HTTP, le redémarrage de processus suspendus, ni un déploiement : ces gestes d'exécution restent soumis à un GO distinct de Yan.",
+L169:       "yan_quote": "Lève la quarantaine",
+L170:       "quote_status": "verbatim",
+L171:       "source": "Carte pt553u, 2026-12-07 09:43 Europe/Zurich. Formulation officielle : « Lève la quarantaine ».",
+L172:       "status": "active",
+L173:       "superseded_by": null,
+L174:       "scope": "Levée de la quarantaine documentaire et inscription au registre des projets. Ne couvre pas le déblocage runtime (HTTP 503/409, lanceurs en code 78, scope systemd sur l'opérateur CC).",
+L175:       "related": [],
+L176:       "notes": "Contexte du 11.11.2026 : PRs fusionnées #578, #579 et #581 (barrières encore présentes sur main). Compte-rendu : 08_LOGS/session-ledger/SESSION-20261111-LONGRUN-STATE.md. Les barrières runtime et l'état hôte (scope yos-writer-quarantine-20261111, dossier rollback des lanceurs sur l'opérateur) restent en l'état jusqu'à un GO d'exécution."

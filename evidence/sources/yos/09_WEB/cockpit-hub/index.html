@@ -1,0 +1,44 @@
+# Extrait historique ciblé Writer Studio
+
+Source : https://github.com/yj000018/YOS/blob/551cab7bf59be2cc0f047c7647948fc3a64cb324/09_WEB/cockpit-hub/index.html
+
+Les numéros L indiquent les lignes de la source complète. Le fichier intégral n’est pas dupliqué pour éviter de rapatrier des projets sans rapport.
+
+L143: <div id="fold-tools">
+L144: <button class="btn ghost" type="button" onclick="document.querySelectorAll('.tab-panel.is-on details').forEach(d=>d.open=true)" style="font-size:.78rem;padding:.25rem .55rem">Déplier tout</button>
+L145: <button class="btn ghost" type="button" onclick="document.querySelectorAll('.tab-panel.is-on details').forEach(d=>d.open=false)" style="font-size:.78rem;padding:.25rem .55rem">Replier tout</button>
+L146: </div>
+L147: </nav>
+L148: 
+L149: <section class="tab-panel is-on" role="tabpanel" id="panel-accueil" aria-labelledby="tab-accueil">
+L150: <div class="quick-bar">
+L151: <a class="quick-link" href="/writer/"><i class="fa-solid fa-book-open"></i> Writer Studio</a>
+L152: <a class="quick-link" href="/visual/"><i class="fa-solid fa-paintbrush"></i> Visual Studio</a>
+L153: <a class="quick-link" href="/spatial/"><i class="fa-solid fa-cube"></i> Spatial Studio</a>
+L154: <a class="quick-link" href="/flow/"><i class="fa-solid fa-diagram-project"></i> Mission Flow</a>
+L155: <a class="quick-link" href="/index-proof.html" style="border-color:#22c55e;"><i class="fa-solid fa-certificate"></i> Rapport exécutif chaîne</a>
+L156: <a class="quick-link" href="/lakshmi/"><i class="fa-solid fa-crown"></i> Point exécutif Lakshmi</a>
+L157: <a class="quick-link" href="https://yos-cloud-operator.tail7c87e1.ts.net:10446/YWO/dashboard" target="_blank" rel="noopener"><i class="fa-solid fa-layer-group"></i> Paperclip</a>
+L158: <a class="quick-link" href="https://yos-cloud-operator.tail7c87e1.ts.net:10449" target="_blank" rel="noopener"><i class="fa-solid fa-terminal"></i> Hermes</a>
+L159: </div>
+L304: </div>
+L305: </div>
+L306: </section>
+L307: <section class="tab-panel" role="tabpanel" id="panel-studios" aria-labelledby="tab-studios" hidden>
+L308: <a id="studios"></a>
+L309: <div class="sec-legend"><span><i class="fa-solid fa-layer-group" style="color:var(--acc)"></i> <strong>Studios créatifs</strong> — tes 3 ateliers de production</span><span><span class="dot" style="background:var(--ok)"></span> vert = fonctionnel</span><span><span class="dot" style="background:var(--pending)"></span> grisé = provisionné · connecteurs en cours</span></div>
+L310: <div class="studio-bar">
+L311: <div class="studio-card clickable" onclick="location.href='/writer/'">
+L312: <div class="studio-head"><div class="studio-ico"><i class="fa-solid fa-book-open"></i></div><div><div class="studio-title">Writer Studio</div><div class="studio-sub">Atelier littéraire · ex-AutoNovel</div></div></div>
+L313: <div class="studio-desc">Génération de fictions longues par phases avec relecture adversariale. <strong>Génération en pause de sécurité</strong> — état à vérifier pour préserver le quota de crédits (OpenRouter fallback). Nouveau thème en un clic.</div>
+L314: <div class="studio-actions">
+L315: <a class="btn" href="/writer/">Lire le chapitre</a>
+L316: <a class="btn ghost" href="/autonovel-exports/manuscrit.md" download onclick="event.stopPropagation()">Markdown</a>
+L317: <span class="badge ok">1 chapitre · pause</span>
+L318: </div>
+L319: <div style="margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--border);font-size:.82rem" onclick="event.stopPropagation()">
+L320: <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+L321: <input id="writer-theme-input" type="text" placeholder="Nouveau thème (ex. détective temporelle à Venise 2089)" style="flex:1;min-width:240px">
+L322: <button id="writer-theme-btn" class="btn" style="white-space:nowrap" disabled title="Pause de sécurité : limite d’un chapitre non garantie">Génération suspendue</button>
+L323: </div>
+L324: <div style="color:var(--muted);margin-top:.35rem;font-size:.78rem">OpenRouter fallback · 1 chapitre · ~2-3 min · coût très faible · pause respectée</div>
