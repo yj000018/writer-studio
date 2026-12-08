@@ -1,8 +1,9 @@
-"""Auto-test du vérificateur du canon sur le jeu d'essai tests/fixtures/canon-defauts.
+"""Auto-test du vérificateur du canon sur les jeux d'essai tests/fixtures/canon-defauts et bible-demo.
 
 Vérifie que chaque défaut attendu est détecté. Aucun réseau, aucun code de l'œuvre exécuté.
 """
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -20,5 +21,142 @@ except CanonPathError:
     pass
 if _parse_value("validated   # commentaire") != "validated":
     missing.append(("C4", "commentaire YAML non retiré"))
-print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2} cas attendus détectés")
+# C10 — gabarits de la plateforme (tests/fixtures/bible-demo, canon fictif)
+b_err, b_warn, _ = check(root / "tests/fixtures/bible-demo")
+c10 = [
+    (b_err, "T-braise.md", "Dilemme"),
+    (b_warn, "P-forge.md", "Charge émotionnelle"),
+    (b_warn, "T-braise.md", "ne pose pas de question"),
+    (b_warn, "T-braise.md", "dit « je »"),
+    (b_warn, "M-lame.md", "DEMO-U-99"),
+    (b_warn, "M-lame.md", "ne vise pas une unité"),
+]
+for bucket, fname, needle in [c for c in c10 if c]:
+    if not any(line.startswith("C10") and fname in line and needle in line for line in bucket):
+        missing.append(("C10", f"{fname} : {needle}"))
+from canon_check import FIRST_PERSON  # noqa: E402
+from canon_lib import missing_sections, section_refs  # noqa: E402
+for phrase in ("J'ai une question ?", "J’aime la flamme ?"):
+    if not FIRST_PERSON.search(phrase):
+        missing.append(("C10", f"première personne élidée non vue : {phrase}"))
+    c10.append(None)
+for tpl in ("character", "place", "teacher", "motif"):
+    blank = (root / f"templates/bible/{tpl}.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]
+    if not missing_sections(tpl, blank) or section_refs(blank):
+        missing.append(("C10", f"gabarit vierge {tpl} : l'aide HTML compte comme contenu"))
+    c10.append(None)
+from canon_lib import body_sections  # noqa: E402
+multi = body_sections("**Occurrences :**\n\n- `DEMO-U-01`\n- `DEMO-U-99`\n\n**Évolution :** brute")
+if "DEMO-U-99" not in multi.get("occurrences", "") or multi.get("évolution") != "brute":
+    missing.append(("C10", "section sur plusieurs paragraphes mal lue"))
+c10.append(None)
+if any("C-oren.md" in line for line in b_err + b_warn):
+    missing.append(("C10", "C-oren.md complet signalé à tort"))
+# C11 — ossature (tests/fixtures/ossature-demo, canon fictif)
+o_err, o_warn, _ = check(root / "tests/fixtures/ossature-demo")
+c11 = [
+    (o_err, "u5.md", "ne vise pas un livre"),
+    (o_err, "u4.md", "rang 3 déjà pris"),
+    (o_warn, "u2.md", "attendu au rang 2"),
+    (o_warn, "u2.md", "pas du type attendu"),
+    (o_warn, "livre.md", "credo porté(s) par aucune unité : 3"),
+]
+for bucket, fname, needle in c11:
+    if not any(line.startswith("C11") and fname in line and needle in line for line in bucket):
+        missing.append(("C11", f"{fname} : {needle}"))
+if any(("u1.md" in line or "u3.md" in line) for line in o_err + o_warn):
+    missing.append(("C11", "unités conformes signalées à tort"))
+from canon_arcs import step_matches  # noqa: E402
+if step_matches("trois-actes", 2, "Acte III"):
+    missing.append(("C11", "« Acte III » accepté pour « Acte II »"))
+c11 += [None, None]
+# Livre sans unité : l'arc déclaré est vérifié quand même ; ws_id en double refusé par l'ossature
+import shutil, tempfile  # noqa: E402
+from canon_outline import build as build_outline  # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    vide = pathlib.Path(tmp, "vide")
+    (vide / "L2").mkdir(parents=True)
+    livre = (root / "tests/fixtures/ossature-demo/L2/livre.md").read_text(encoding="utf-8")
+    (vide / "L2/livre.md").write_text(livre, encoding="utf-8")
+    (vide / "L2/inconnu.md").write_text(livre.replace("DEMO-V-FORGE", "DEMO-V-BIS").replace("trois-actes", "arc-inexistant"), encoding="utf-8")
+    v_err, v_warn, _ = check(vide)
+    if not any("livre.md" in w and "0 unité(s) sur 3" in w for w in v_warn):
+        missing.append(("C11", "livre sans unité : ossature incomplète non signalée"))
+    if not any("inconnu.md" in e and "arc inconnu" in e for e in v_err):
+        missing.append(("C11", "livre sans unité : arc inconnu non signalé"))
+    double = pathlib.Path(tmp, "double")
+    shutil.copytree(root / "tests/fixtures/ossature-demo", double)
+    (double / "L2/copie.md").write_text(livre, encoding="utf-8")
+    try:
+        build_outline(double)
+        missing.append(("OSSATURE", "ws_id en double accepté"))
+    except ValueError:
+        pass
+c11 += [None, None, None]
+
+# C12 — mapping (tests/fixtures/mapping-demo, canon fictif)
+m_err, m_warn, _ = check(root / "tests/fixtures/mapping-demo")
+c12 = [
+    (m_err, "B-5", "ws_intensity"),
+    (m_warn, "message 3", "porté 0 fois"),
+    (m_warn, "M-BRAISE", "plusieurs fois le message 1"),
+    (m_warn, "redescend", "B-1 → B-2"),
+    (m_warn, "B-3", "M-VAGUE (EAU) dans un livre FEU"),
+]
+for bucket, a, b in c12:
+    if not any(line.startswith("C12") and a in line and b in line for line in bucket):
+        missing.append(("C12", f"{a} : {b}"))
+from canon_mapping import build as build_mapping  # noqa: E402
+if "Message 3 (porté 0 fois)" not in build_mapping(root / "tests/fixtures/mapping-demo"):
+    missing.append(("C12", "suggestion pour le message 3 absente"))
+c12.append(None)
+# Livre sans cellule visible ; erreurs gardées quand toutes les cellules sont rejetées ; unité sans livre sans plantage
+import shutil as _sh, tempfile as _tf  # noqa: E402
+demo = root / "tests/fixtures/mapping-demo"
+with _tf.TemporaryDirectory() as tmp:
+    a = pathlib.Path(tmp, "a")
+    _sh.copytree(demo, a)
+    feu = (a / "L2/feu.md").read_text(encoding="utf-8")
+    (a / "L2/air.md").write_text(feu.replace("V-FEU", "V-AIR"), encoding="utf-8")
+    (a / "L3/u9.md").write_text((a / "L3/u1.md").read_text(encoding="utf-8").replace("U-1", "U-9").replace("V-FEU", "V-AIR"), encoding="utf-8")
+    a_err, a_warn, _ = check(a)
+    if not any("V-AIR" in w and "culminer" in w for w in a_warn) or not any("U-9" in w and "aucun message" in w for w in a_warn):
+        missing.append(("C12", "livre sans cellule absent des contrôles"))
+    if "Chapitre U-9 (vide)" not in build_mapping(a):
+        missing.append(("C12", "livre sans cellule absent de la grille et des suggestions"))
+    b = pathlib.Path(tmp, "b")
+    _sh.copytree(demo, b)
+    for f in (b / "L4").glob("*.md"):
+        f.unlink()
+    (b / "L4/B-5.md").write_text((demo / "L4/B-5.md").read_text(encoding="utf-8"), encoding="utf-8")
+    if "ERREUR" not in build_mapping(b):
+        missing.append(("C12", "erreurs perdues quand toutes les cellules sont rejetées"))
+    c = pathlib.Path(tmp, "c")
+    _sh.copytree(demo, c)
+    u2 = (c / "L3/u2.md").read_text(encoding="utf-8")
+    (c / "L3/u2.md").write_text(re.sub(r"ws_volume: .*\n", "", u2), encoding="utf-8")
+    try:
+        c_err, _, _ = check(c)
+        if not any("pas de livre valide" in e for e in c_err):
+            missing.append(("C12", "cellule sur une unité sans livre non signalée"))
+    except TypeError:
+        missing.append(("C12", "plantage sur une unité sans livre"))
+c12 += [None, None, None, None]
+
+# Bible assemblée (étape 2) — mêmes jeux d'essai
+from canon_bible import build as build_bible  # noqa: E402
+bible, _ = build_bible(root / "tests/fixtures/bible-demo")
+canon_part, _, annex_part = bible.partition("## Annexe — NON CANON")
+bible_cases = [
+    ("Oren" in canon_part, "personnage validé dans la Bible"),
+    ("La forge" not in canon_part and "La forge" in annex_part, "lieu proposé relégué en annexe NON CANON"),
+    ("Unité 1" not in bible, "unité L3 exclue de la Bible"),
+]
+missing += [("BIBLE", label) for ok, label in bible_cases if not ok]
+try:
+    build_bible(root / "tests/fixtures/canon-defauts-illisible")
+    missing.append(("BIBLE", "canon absent accepté"))
+except (CanonPathError, ValueError):
+    pass
+print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1 + len(bible_cases) + 1 + len(c11) + len(c12)} cas attendus détectés")
 sys.exit(1 if missing else 0)

@@ -1,7 +1,7 @@
 # Writer Studio — Style v1 : sources, effets et curseurs
 
 > Statut : **grille validée par Yannick le 2026-12-08, réponse reçue entre 15:44 et 15:47** (boutons « ⭐ Oui, valider » pour les 12 effets et les garde-fous, « ⭐ Page à curseurs », « ⭐ Oui, pour le carnet » pour Rilke ; journal DY-28). Les préréglages et l'« Équilibre Ludivine » restent à fixer. Demande de Yannick du 2026-12-08 (15:41) : analyser les sources de style retenues, dégager ce qui fait leur beauté, et permettre au studio d'**accentuer un effet** (« plus d'Anna, plus de poésie Petit Prince, plus sobre ») avec des **curseurs** qui règlent le style de la structure et du texte.
-> Ancrage canon : LUDIVINE L0-10 (ton : sagesse d'*Anna et Mister God*, intemporalité poétique du *Petit Prince*, exergues à la manière d'*Illusions* de Richard Bach ; v2 : style de Christian Bobin, regard de Thich Nhat Hanh, sagesse de Khalil Gibran sans sa solennité ; Rilke en proposition). Garde-fou : L0-03 (jamais de new age bon marché).
+> Ancrage canon : LUDIVINE L0-10 (ton : sagesse d'*Anna et Mister God*, intemporalité poétique du *Petit Prince*, exergues à la manière d'*Illusions* de Richard Bach ; v2 : style de Christian Bobin, regard de Thich Nhat Hanh, sagesse de Khalil Gibran sans sa solennité ; Rilke retenu pour le carnet par DY-28, nœud v3 en attente dans LUDIVINE #21 ; versions et liens figés en fin de document, section « Ancrages vérifiables »). Garde-fou : L0-03 (jamais de new age bon marché).
 > Aucune citation des œuvres : ce document décrit des procédés, avec les mots de l'assistant. Les faits sur les livres sont sourcés en fin de document ; l'analyse des procédés est une lecture, à discuter.
 
 ## 1. Ce qui fait la beauté de chaque source
@@ -77,3 +77,23 @@ Tirés de L0-03 et de la décision « sans solennité » :
 - *Illusions* (Richard Bach, 1977) et le manuel du messie, sans numéros de page : https://en.wikipedia.org/wiki/Illusions_(Bach_novel)
 - Christian Bobin, formes courtes et fragment : https://www.culture.gouv.fr/fr/Presse/Communiques-de-presse/Hommage-de-Rima-Abdul-Malak-a-Christian-Bobin ; https://revistas.um.es/analesff/article/download/568561/350301/2214621
 - *Le Petit Prince*, Thich Nhat Hanh, *Le Prophète*, *Lettres à un jeune poète* : procédés décrits de mémoire par l'assistant, à vérifier sur les textes.
+
+## Ancrages vérifiables
+
+Chaque ancrage du canon cité ici renvoie à une révision figée de LUDIVINE (`main`, commit `1dd1b8f1133f`). Le statut et la version sont ceux du frontmatter à cette révision ; la source citée de Yannick et son horodatage figurent dans chaque nœud (règle T01).
+
+| Nœud | Version | Statut | Sert à | Lien |
+|---|---|---|---|---|
+| L0-03 | v1 | validé | garde-fous | [canon/L0/L0-03-refus.md](https://github.com/yj000018/LUDIVINE/blob/1dd1b8f1133fc5dba169e9105c328c803e9112cf/canon/L0/L0-03-refus.md) |
+| L0-04 | v1 | validé | regard, signes de l'éveil | [canon/L0/L0-04-signes-eveil.md](https://github.com/yj000018/LUDIVINE/blob/1dd1b8f1133fc5dba169e9105c328c803e9112cf/canon/L0/L0-04-signes-eveil.md) |
+| L0-06 | v1 | validé | carnet en « tu » | [canon/L0/L0-06-voix-narrative.md](https://github.com/yj000018/LUDIVINE/blob/1dd1b8f1133fc5dba169e9105c328c803e9112cf/canon/L0/L0-06-voix-narrative.md) |
+| L0-07 | v1 | validé | double lecture | [canon/L0/L0-07-lecteur.md](https://github.com/yj000018/LUDIVINE/blob/1dd1b8f1133fc5dba169e9105c328c803e9112cf/canon/L0/L0-07-lecteur.md) |
+| L0-09 | v1 | validé | livre illustré | [canon/L0/L0-09-forme.md](https://github.com/yj000018/LUDIVINE/blob/1dd1b8f1133fc5dba169e9105c328c803e9112cf/canon/L0/L0-09-forme.md) |
+| L0-10 | v2 | validé | sources de ton et de style | [canon/L0/L0-10-ton.md](https://github.com/yj000018/LUDIVINE/blob/1dd1b8f1133fc5dba169e9105c328c803e9112cf/canon/L0/L0-10-ton.md) |
+| L1-02 | v3 | validé | mort en horizon | [canon/L1/L1-02-ouverture.md](https://github.com/yj000018/LUDIVINE/blob/1dd1b8f1133fc5dba169e9105c328c803e9112cf/canon/L1/L1-02-ouverture.md) |
+| L1-03 | v3 | validé | le petit frère | [canon/L1/L1-03-silence-et-petit-frere.md](https://github.com/yj000018/LUDIVINE/blob/1dd1b8f1133fc5dba169e9105c328c803e9112cf/canon/L1/L1-03-silence-et-petit-frere.md) |
+| L1-06 | v2 | validé | mort en horizon | [canon/L1/L1-06-noel-d-apres-et-divorce.md](https://github.com/yj000018/LUDIVINE/blob/1dd1b8f1133fc5dba169e9105c328c803e9112cf/canon/L1/L1-06-noel-d-apres-et-divorce.md) |
+| L1-07 | v2 | validé | visages qui interrogent | [canon/L1/L1-07-visages-de-la-vie.md](https://github.com/yj000018/LUDIVINE/blob/1dd1b8f1133fc5dba169e9105c328c803e9112cf/canon/L1/L1-07-visages-de-la-vie.md) |
+| L0-10 v3 (Rilke pour le carnet) | v3 | **proposé**, à fusionner | adresse du carnet | [LUDIVINE PR #21](https://github.com/yj000018/LUDIVINE/pull/21) ; décision DY-28 |
+
+Ce que ce document ajoute aux nœuds (la lecture des procédés, les 12 effets, les indices) vient de l'assistant ; seule la grille a été validée par Yannick (DY-28). Les préréglages restent des propositions.

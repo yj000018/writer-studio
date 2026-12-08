@@ -15,7 +15,8 @@
 | Feuille de route 2027 | [spec/ROADMAP-2027.md](spec/ROADMAP-2027.md) |
 | Maïeute : questions L0 et premier test | [spec/maieutique/PROTOCOLE-L0.md](spec/maieutique/PROTOCOLE-L0.md) · [test T01](tests/T01-maieute-L0-ludivine.md) · [test T02](tests/T02-maieute-L0-suite-ludivine.md) |
 | Fiches d'agent | [Maïeute](agents/MAIEUTE.md) · [Gardien du canon](agents/GARDIEN.md) |
-| Outils du canon | `tools/canon_check.py` (vérificateur) · `tools/canon_pack.py` (canon pack) · `tools/canon_propagate.py` (propagateur : ce qu'un changement rend périmé) · `tools/canon_revalidate.py` (revalidation « toujours vrai ? ») · `tools/canon_selftest.py` |
+| Plateforme v1 (proposition) | [spec/PLATEFORME-v1.md](spec/PLATEFORME-v1.md) : Bible, personnages, lieux, visages, motifs, ossature, rythmes, tons |
+| Outils du canon | `tools/canon_check.py` (vérificateur) · `tools/canon_pack.py` (canon pack) · `tools/canon_propagate.py` (propagateur : ce qu'un changement rend périmé) · `tools/canon_revalidate.py` (revalidation « toujours vrai ? ») · `tools/canon_bible.py` (la Bible assemblée) · `tools/canon_outline.py` (colonne et Matrix) · `tools/canon_map.py` (carte interactive) · `tools/canon_mapping.py` (mapping du credo, L4) · `tools/canon_selftest.py` · gabarits : [Bible](templates/bible/README.md), [ossature](templates/ossature/README.md), [mapping](templates/mapping/README.md) |
 | Décisions | [Journal des décisions de Yannick](spec/decisions/JOURNAL-DECISIONS-Y.md) · [ADR-0001](spec/decisions/ADR-0001-noyau-generique-deux-modes.md) · [ADR-0002](spec/decisions/ADR-0002-fusion-v3.md) |
 | Ce qui vient d'où | [MERGE-LOG.md](MERGE-LOG.md) |
 | Ce qui a été écarté | [archive/](archive/README.md) |
@@ -58,6 +59,10 @@ python3 tools/canon_check.py ../LUDIVINE/canon          # vérificateur (moitié
 python3 tools/canon_pack.py ../LUDIVINE/canon --max-level L2 -o pack.md   # canon pack + empreinte
 python3 tools/canon_propagate.py ../LUDIVINE/canon LUD-L1-01             # simulation : nœuds dérivés ; --apply les passe en stale
 python3 tools/canon_revalidate.py ../LUDIVINE/canon --list          # nœuds stale à présenter à l'auteur
+python3 tools/canon_bible.py ../LUDIVINE/canon -o bible.md            # la Bible : vision, arc, personnages, lieux, visages, motifs
+python3 tools/canon_outline.py ../LUDIVINE/canon -o ossature.md       # la colonne et la Matrix de chaque livre
+python3 tools/canon_map.py ../LUDIVINE/canon -o carte.html             # la carte interactive, avec simulation de propagation
+python3 tools/canon_mapping.py ../LUDIVINE/canon -o mapping.md       # grille, fils d'ascension, alertes et suggestions du mapping
 python3 tools/canon_selftest.py                          # auto-test sur un canon volontairement défectueux
 ```
 
