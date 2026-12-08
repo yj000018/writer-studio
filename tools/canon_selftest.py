@@ -257,6 +257,7 @@ carnet_cases = [
     (any(g["target"] == "T-A1" and g["entries"][0]["role"] == "critiques" for g in cn["notebook"]), "entrée groupée par cible et rôle"),
     (any(a["kind"] == "corriger" for a in cn["agenda"]), "erreurs à l'ordre du jour"),
     (any(a["kind"] == "choisir" for a in carnet_model(demo, "x")["agenda"]), "variantes à choisir à l'ordre du jour"),
+    (all(a.get("targets") for a in carnet_model(demo, "x")["agenda"] if a["kind"] in ("choisir", "valider", "poser")), "ordre du jour : chaque décision porte ses ws_id (targets)"),
     (not any("C-1" in str(a["items"]) for a in cn["agenda"] if a["kind"] == "valider"), "entrées de carnet hors des validations"),
     (any("r-bad.md" in str(a["items"]) for a in cn["agenda"] if a["kind"] == "valider"), "réglage proposé à valider"),
 ]

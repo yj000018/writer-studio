@@ -71,17 +71,17 @@ def model(canon_dir, title):
             groups.setdefault(str(fm["ws_variant_group"]), []).append(i)
     for g, ids in sorted(groups.items()):
         if len(ids) > 1 and not any(nodes[i].get("ws_status") in DONE for i in ids):
-            agenda.append({"kind": "choisir", "title": f"Choisir une variante ({g})", "items": [t(i) for i in sorted(ids)]})
+            agenda.append({"kind": "choisir", "title": f"Choisir une variante ({g})", "items": [t(i) for i in sorted(ids)], "targets": sorted(ids)})
     # Retirés des « valider » : seulement les membres d'un groupe déjà à choisir ou déjà tranché.
     grouped = {i for ids in groups.values() if len(ids) > 1 or any(nodes[x].get("ws_status") in DONE for x in ids) for i in ids}
     for i, fm in sorted(nodes.items()):
         if fm.get("ws_status") == "proposed" and fm.get("ws_type") not in PASSIVE and i not in grouped:
-            agenda.append({"kind": "valider", "title": f"Valider ou corriger : {t(i)}", "items": [rels[i]]})
+            agenda.append({"kind": "valider", "title": f"Valider ou corriger : {t(i)}", "items": [rels[i]], "targets": [i]})
     for i, fm in sorted(nodes.items()):
         if fm.get("ws_status") in DONE:
             gaps = open_sections(fm.get("ws_type"), bodies[i], fm.get("ws_marche"))
             if gaps:
-                agenda.append({"kind": "poser", "title": f"À poser en Maïeute : {t(i)}", "items": gaps})
+                agenda.append({"kind": "poser", "title": f"À poser en Maïeute : {t(i)}", "items": gaps, "targets": [i]})
     if errs:
         agenda.append({"kind": "corriger", "title": f"Corriger {len(errs)} erreur(s) du vérificateur", "items": errs})
     rest = [w for w in warns if "section ouverte" not in w and not w.startswith("C13")]
