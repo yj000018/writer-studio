@@ -204,6 +204,8 @@ for bucket, fname, needle in c14:
 import canon_critiques as CRT  # noqa: E402
 knodes = CRT.load(crit)
 eff = CRT.effective_settings(knodes, "T-A1")
+if any("r-t1.md" in e for e in k_err) or CRT.effective_settings(knodes, "T-A1").get("ouvert") != (40, "T-A1"):
+    missing.append(("REGLAGES", "réglage porté par un bloc de texte refusé"))
 if eff.get("nu") != (80, "V-AIR") or eff.get("humour") != (50, "U-A1"):
     missing.append(("REGLAGES", f"héritage faux : {eff}"))
 _, kunit, _ = CRT.notes(knodes)
@@ -216,8 +218,12 @@ liaison_cases = [
     (any(k == "neige" and n == 3 for _, k, n, _ in lf.get("tics", [])), "tic du livre « neige »"),
     (any(g == "flocon tombe doucement" for g, _ in lf.get("reprises", [])), "reprise « flocon tombe doucement »"),
 ]
+liaison_cases += [
+    (not any(i.startswith("E-") for i, _, _ in lf.get("echoes", [])), "évaluations exclues du rapport"),
+    (all(d >= 8 for i, w, d in lf.get("echoes", []) if i == "T-A1" and w == "neige"), "distance comptée sur tous les mots"),
+]
 missing += [("LIAISON", label) for ok, label in liaison_cases if not ok]
-c14 += [None, None] + [None] * len(liaison_cases)
+c14 += [None, None, None] + [None] * len(liaison_cases)
 if master_model(crit, "x")["books"][0]["chapters"][0]["scores"]["mean"] is None:
     missing.append(("CARTE", "notes absentes de la carte"))
 c14.append(None)

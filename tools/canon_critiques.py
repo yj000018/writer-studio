@@ -71,7 +71,7 @@ def check(nodes):
         t = fm.get("ws_type")
         if t == "settings":
             scope = str(fm.get("ws_scope", "")).strip()
-            if scope != "oeuvre" and (scope not in nodes or nodes[scope][1].get("ws_type") not in ("volume", "unit", "storyboard_block")):
+            if scope != "oeuvre" and (scope not in nodes or nodes[scope][1].get("ws_type") not in ("volume", "unit", "storyboard_block", "text_block")):
                 errors.append(f"C14 {rel}: ws_scope doit valoir « oeuvre » ou viser un livre, une unité ou un bloc : {scope or '(vide)'}")
             elif fm.get("ws_status") in ("validated", "frozen"):
                 if scope in scopes:
