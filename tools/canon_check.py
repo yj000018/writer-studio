@@ -150,7 +150,7 @@ def check(canon_dir):
         if len(chosen) > 1:
             errors.append(f"C13 variantes {group} : plusieurs variantes validées ({', '.join(str(r) for r in chosen)}) ; une seule peut l'être")
         elif not chosen and len(members) > 1:
-            warnings.append(f"C13 variantes {group} : {len(members)} variantes en concurrence, aucune choisie")
+            warnings.append(f"C13 variantes {group} : {len(members)} variantes en concurrence, aucune choisie ({', '.join(str(r) for r, _ in members)})")
     for rel, unit in blocks_to_check:
         if not unit or unit not in nodes or nodes[unit][1].get("ws_type") != "unit":
             errors.append(f"C10 {rel}: bloc de trame sans unité valide (ws_unit) : {unit}")
