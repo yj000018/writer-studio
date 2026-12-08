@@ -1,6 +1,6 @@
 # Writer Studio — Style v1 : sources, effets et curseurs
 
-> Statut : **proposition `IA`, non validée.** Demande de Yannick du 2026-12-08 (15:41) : analyser les sources de style retenues, dégager ce qui fait leur beauté, et permettre au studio d'**accentuer un effet** (« plus d'Anna, plus de poésie Petit Prince, plus sobre ») avec des **curseurs** qui règlent le style de la structure et du texte.
+> Statut : **grille validée par Yannick le 2026-12-08, réponse reçue entre 15:44 et 15:47** (boutons « ⭐ Oui, valider » pour les 12 effets et les garde-fous, « ⭐ Page à curseurs », « ⭐ Oui, pour le carnet » pour Rilke ; journal DY-28). Les préréglages et l'« Équilibre Ludivine » restent à fixer. Demande de Yannick du 2026-12-08 (15:41) : analyser les sources de style retenues, dégager ce qui fait leur beauté, et permettre au studio d'**accentuer un effet** (« plus d'Anna, plus de poésie Petit Prince, plus sobre ») avec des **curseurs** qui règlent le style de la structure et du texte.
 > Ancrage canon : LUDIVINE L0-10 (ton : sagesse d'*Anna et Mister God*, intemporalité poétique du *Petit Prince*, exergues à la manière d'*Illusions* de Richard Bach ; v2 : style de Christian Bobin, regard de Thich Nhat Hanh, sagesse de Khalil Gibran sans sa solennité ; Rilke en proposition). Garde-fou : L0-03 (jamais de new age bon marché).
 > Aucune citation des œuvres : ce document décrit des procédés, avec les mots de l'assistant. Les faits sur les livres sont sourcés en fin de document ; l'analyse des procédés est une lecture, à discuter.
 
@@ -14,7 +14,7 @@
 | **Christian Bobin** | Écriture **en fragments** ; pas d'intrigue forte ; le livre avance par éclats d'attention. | Phrases courtes, travaillées, presque chuchotées ; très peu d'adjectifs ; une chose minuscule regardée jusqu'à ce qu'elle s'ouvre ; le sacré jamais nommé, toujours montré. | Le **style** de la phrase (L0-10 v2) ; les blancs ; le flocon dans la main. |
 | **Thich Nhat Hanh** | Courtes méditations guidées ; retour constant au geste présent. | Présent de l'indicatif ; respiration ; verbes de perception ; gestes ordinaires (laver, marcher, boire) comme lieu de l'éveil ; images d'interdépendance (le nuage dans la feuille). | Le **regard** (L0-10 v2) : voir chaque chose comme reliée au tout ; les signes de l'éveil (L0-04). |
 | **Khalil Gibran** (*Le Prophète*), **sans la solennité** | Un sage répond, thème après thème, aux questions des habitants. | Paradoxes lumineux, parallélismes, images de nature ; **à écarter** : la cadence oraculaire, le ton de chaire. | La **sagesse** (L0-10 v2) en paradoxes simples, jamais prêchée. |
-| **Rilke** (*Lettres à un jeune poète*) — proposition | Des lettres à un inconnu. | Tutoiement intime ; patience ; « vivre les questions ». | Proposé pour l'**adresse du carnet** au lecteur en « tu » (L0-06). |
+| **Rilke** (*Lettres à un jeune poète*) — retenu pour le carnet | Des lettres à un inconnu. | Tutoiement intime ; patience ; « vivre les questions ». | Retenu pour l'**adresse du carnet** au lecteur en « tu » (L0-06), pas pour le ton général. |
 
 ## 2. Les effets : des curseurs de 0 à 100
 
