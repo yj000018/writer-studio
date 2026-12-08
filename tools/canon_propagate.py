@@ -3,8 +3,13 @@
 Usage :
   python3 tools/canon_propagate.py CHEMIN/VERS/canon ID_MODIFIÉ [ID_MODIFIÉ …] [--apply]
 
-Lit le graphe des relations `ws_derives_from` et `depends_on` (CONTRATS-v3 §2.1) et liste, par niveau, tous les nœuds qui dérivent
+Lit le graphe des relations du canon et liste, par niveau, tous les nœuds qui dérivent
 (directement ou transitivement) des nœuds modifiés.
+
+Deux sortes de liens :
+- liens forts `ws_derives_from` et `depends_on` (CONTRATS-v3 §2.1) : ils propagent, transitivement ;
+- lien faible `ws_informed_by` : le nœud est seulement signalé « à relire », il ne passe
+  pas en stale et la propagation ne continue pas au-delà.
 
 Par défaut : simulation, rien n'est écrit.
 Avec --apply : les nœuds `validated` ou `proposed` qui en dérivent passent en `ws_status: stale`.
@@ -27,6 +32,7 @@ STATUS_LINE = re.compile(r"^ws_status:.*$", re.MULTILINE)
 
 
 EDGE_FIELDS = ("ws_derives_from", "depends_on")
+WEAK_FIELDS = ("ws_informed_by",)
 
 
 def _as_list(value):
@@ -36,8 +42,8 @@ def _as_list(value):
 
 
 def load_graph(canon_dir):
-    """Retourne (nœuds, enfants, erreurs). Un nœud illisible ou sans ws_id est une erreur."""
-    nodes, children, errors = {}, {}, []
+    """Retourne (nœuds, enfants forts, enfants faibles, erreurs). Un nœud illisible ou sans ws_id est une erreur."""
+    nodes, children, weak, errors = {}, {}, {}, []
     for path in iter_nodes(canon_dir):
         fm, _, err = parse_node(path)
         if err:
@@ -51,7 +57,10 @@ def load_graph(canon_dir):
         for field in EDGE_FIELDS:
             for parent in _as_list(fm.get(field)):
                 children.setdefault(parent, set()).add(nid)
-    return nodes, children, errors
+        for field in WEAK_FIELDS:
+            for parent in _as_list(fm.get(field)):
+                weak.setdefault(parent, set()).add(nid)
+    return nodes, children, weak, errors
 
 
 def impacted(changed, children):
@@ -82,7 +91,7 @@ def main(argv):
         return 1
     canon_dir, changed = args[0], set(args[1:])
     try:
-        nodes, children, errors = load_graph(canon_dir)
+        nodes, children, weak, errors = load_graph(canon_dir)
     except CanonPathError as exc:
         print(f"ERREUR : {exc}")
         return 1
@@ -98,9 +107,18 @@ def main(argv):
 
     hits = sorted(impacted(changed, children),
                   key=lambda i: (level_rank(nodes[i][1].get("ws_level", "")), i))
+    hit_set = set(hits)
+    soft = sorted({c for src in changed | hit_set for c in weak.get(src, ())} - hit_set - changed,
+                  key=lambda i: (level_rank(nodes[i][1].get("ws_level", "")), i) if i in nodes else (99, i))
     print("Modifié(s) : " + ", ".join(sorted(changed)))
+    if soft:
+        print(f"{len(soft)} nœud(s) à relire (lien faible, statut inchangé) :")
+        for nid in soft:
+            if nid in nodes:
+                path, fm = nodes[nid]
+                print(f"  {fm.get('ws_level', '?')}  {nid}  [{fm.get('ws_status', '?')}]  {path.name}")
     if not hits:
-        print("Aucun nœud ne dérive de ce changement.")
+        print("Aucun nœud ne dérive de ce changement (lien fort).")
         return 0
     print(f"{len(hits)} nœud(s) dérivé(s) :")
     marked, frozen = 0, []

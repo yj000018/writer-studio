@@ -7,7 +7,7 @@ Contrôles (règles issues de SPEC-v3, CONTRATS-v3 et du test T01) :
   C2  champs du vault : title, type, element, status, updated
   C3  champs du studio : ws_id, ws_type, ws_level, ws_origin, ws_status, ws_version
   C4  valeurs autorisées (ws_level, ws_origin, ws_status)
-  C5  ws_id unique ; ws_derives_from pointe vers des ws_id existants
+  C5  ws_id unique ; ws_derives_from, depends_on et ws_informed_by pointent vers des ws_id existants
   C6  cohérence status (vault) / ws_status (studio) : validated -> active, proposed -> draft
   C7  nœud validated d'origine Y : section « Source » avec citation « … » et horodatage HH:MM (T01, A3)
   C8  une section « Proposition » dans un nœud validated doit être marquée « non validée » (T01, A6)
@@ -94,9 +94,11 @@ def check(canon_dir):
                 errors.append(f"C9 {rel}: lien relatif cassé : {target}")
 
     for ws_id, (rel, fm) in nodes.items():
-        for parent in fm.get("ws_derives_from") or []:
-            if parent not in nodes:
-                errors.append(f"C5 {rel}: ws_derives_from pointe vers un ws_id inconnu : {parent}")
+        for field in ("ws_derives_from", "depends_on", "ws_informed_by"):
+            refs = fm.get(field) or []
+            for parent in [refs] if isinstance(refs, str) else refs:
+                if parent not in nodes:
+                    errors.append(f"C5 {rel}: {field} pointe vers un ws_id inconnu : {parent}")
     return errors, warnings, len(nodes)
 
 
