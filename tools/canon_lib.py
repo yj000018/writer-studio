@@ -141,7 +141,10 @@ BIBLE_SECTIONS = {
     # Mapping (L4)
     "binding": ["Comment"],
     "situation": ["Ce qui se passe"],
+    # Marche 3 : synopsis-trame (ARCHITECTURE-v1 §2, journal des manques M-04)
+    "storyboard_block": ["Flux", "Message", "Situation", "Contexte", "Métaphore", "Trame"],
 }
+OPEN_SECTION = re.compile(r"^\s*(?:non\s+décidée?s?|à\s+décider|à\s+poser)\b", re.IGNORECASE)
 UNIT_LINKS = {"Visage": {"teacher"}, "Lieu": {"place"}, "Motifs": {"motif", "visual_anchor"}}
 REF_SECTIONS = ("Apparitions", "Occurrences")
 SECTION_HEAD = re.compile(r"^\*\*([^*:]+?)\s*(?:\([^)]*\))?\s*:\s*\*\*")
@@ -180,6 +183,12 @@ def missing_sections(ws_type, body):
     expected = BIBLE_SECTIONS.get(ws_type, [])
     found = body_sections(body)
     return [label for label in expected if not found.get(_norm(label))]
+
+
+def open_sections(ws_type, body):
+    """Sections du gabarit écrites mais encore ouvertes (« non décidé », « à décider », « à poser ») — M-02."""
+    found = body_sections(body)
+    return [label for label in BIBLE_SECTIONS.get(ws_type, []) if OPEN_SECTION.match(found.get(_norm(label), ""))]
 
 
 def section_refs(body):

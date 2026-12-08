@@ -35,3 +35,5 @@ ws_version: 1
 **Credo :** <!-- numéros des messages portés, ex. 1, 4 -->
 
 **Moment :** <!-- « Quand, dans le temps de l'histoire ? » (distinct de l'ordre du récit) -->
+
+**Passeur (facultatif) :** <!-- `ID-PERSONNAGE` qui voit ou transmet avant le héros (journal des manques M-03) -->

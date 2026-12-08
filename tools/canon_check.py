@@ -12,7 +12,8 @@ Contrôles (règles issues de SPEC-v3, CONTRATS-v3 et du test T01) :
   C7  nœud validated d'origine Y : section « Source » avec citation « … » et horodatage HH:MM (T01, A3)
   C8  une section « Proposition » dans un nœud validated doit être marquée « non validée » (T01, A6)
   C9  liens [[wikilink]] et liens Markdown relatifs résolus
-  C10 gabarits de la plateforme (spec/PLATEFORME-v1.md) : sections attendues par type
+  C10 gabarits de la plateforme (spec/PLATEFORME-v1.md) : sections attendues par type ; sections
+      ouvertes (« non décidé ») en avertissement ; bloc de trame (marche 3) rattaché à une unité
       (character, place, teacher, motif) — erreur si le nœud est validé, avertissement sinon ;
       renvois `ws_id` des sections Apparitions / Occurrences (avertissement s'ils sont inconnus
       ou ne visent pas une unité `unit` / `beat`) ;
@@ -38,7 +39,7 @@ import urllib.parse
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from canon_arcs import ARCS, expected_step, step_matches  # noqa: E402
 import canon_mapping_rules  # noqa: E402
-from canon_lib import UNIT_LINKS, MDLINK, WIKILINK, CanonPathError, body_sections, credo_numbers, unit_links, iter_nodes, missing_sections, parse_node, require_canon_dir, section_refs  # noqa: E402
+from canon_lib import open_sections, UNIT_LINKS, MDLINK, WIKILINK, CanonPathError, body_sections, credo_numbers, unit_links, iter_nodes, missing_sections, parse_node, require_canon_dir, section_refs  # noqa: E402
 
 VAULT_FIELDS = ["title", "type", "element", "status", "updated"]
 WS_FIELDS = ["ws_id", "ws_type", "ws_level", "ws_origin", "ws_status", "ws_version"]
@@ -57,6 +58,7 @@ def check(canon_dir):
     errors, warnings = [], []
     nodes = {}
     refs_to_check = []
+    blocks_to_check = []
     bodies = {}
     stems = {p.stem for p in canon_dir.rglob("*.md")}
 
@@ -108,6 +110,10 @@ def check(canon_dir):
         for label in missing_sections(ws_type, body):
             line = f"C10 {rel}: section du gabarit {ws_type} absente ou vide : {label}"
             (errors if ws_status == "validated" else warnings).append(line)
+        for label in open_sections(ws_type, body):
+            warnings.append(f"C10 {rel}: section ouverte (non décidée) : {label}")
+        if ws_type == "storyboard_block":
+            blocks_to_check.append((rel, fm.get("ws_unit")))
         refs_to_check += [(rel, ref) for ref in section_refs(body)]
         if fm.get("ws_id"):
             bodies[fm["ws_id"]] = body
@@ -133,6 +139,9 @@ def check(canon_dir):
             for parent in [refs] if isinstance(refs, str) else refs:
                 if parent not in nodes:
                     errors.append(f"C5 {rel}: {field} pointe vers un ws_id inconnu : {parent}")
+    for rel, unit in blocks_to_check:
+        if not unit or unit not in nodes or nodes[unit][1].get("ws_type") != "unit":
+            errors.append(f"C10 {rel}: bloc de trame sans unité valide (ws_unit) : {unit}")
     for rel, ref in refs_to_check:
         if ref not in nodes:
             warnings.append(f"C10 {rel}: renvoi vers un ws_id inconnu : {ref}")

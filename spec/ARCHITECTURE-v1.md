@@ -92,7 +92,7 @@ Demande de Yannick (16:27, annexe A) : développer l'approche en tenant compte d
 
 Validé (bouton « ⭐ Tranche verticale », DY-34) : **une tranche verticale d'abord**, jusqu'à la marche 5 (texte synthétique), pour éprouver la chaîne entière, portes et rôles compris ; on élargit ensuite.
 
-**Construire l'avion pendant le vol** (Yannick, 16:37, annexe A ; DY-36, qui remplace DY-23 « Plateforme seule » et le choix du Feu fictif de DY-35) : le studio évolue **en parallèle** de la création. La tranche verticale se fait sur le **vrai chapitre 1 de l'Eau** (LUDIVINE). Rythme **moitié-moitié** : des séances œuvre et des séances plateforme en alternance ; ce qui manque au studio pendant une séance œuvre est noté dans le [journal des manques](JOURNAL-MANQUES.md), traité à la séance plateforme suivante. Les canons fictifs restent des **jeux d'essai** (auto-test, démonstration), plus des terrains de création.
+**Construire l'avion pendant le vol** (Yannick, 16:37, annexe A ; DY-36, qui remplace DY-23 « Plateforme seule » et le choix du Feu fictif de DY-35) : le studio évolue **en parallèle** de la création. La tranche verticale se fait sur le **vrai chapitre 1 de l'Eau** (LUDIVINE). Rythme : d'abord **moitié-moitié** (DY-36), puis **75 % plateforme, 25 % tranche verticale** (Yannick, 16:45, DY-37) ; la tranche verticale sert d'abord à **valider les améliorations de la plateforme**, et le texte de l'œuvre sera **réécrit** quand la plateforme sera en v3 ou v4 ; ce qui manque au studio pendant une séance œuvre est noté dans le [journal des manques](JOURNAL-MANQUES.md), traité à la séance plateforme suivante. Les canons fictifs restent des **jeux d'essai** (auto-test, démonstration), plus des terrains de création.
 
 ## Annexe A — Demandes de Yannick, texte original
 
@@ -113,3 +113,7 @@ Session `session_01FjaTHV2aZ8zrejhUzuSss3`, 2026-12-08, heure de Zurich, reprodu
 **16:37**
 
 > « Le studio doitevolier Vec la creation enmparallel / On construit avions. Pendant le vol »
+
+**16:45**
+
+> « On avance 75%platforme  25% vertical (but validation améliorations platform on reecrira tout quand plat v3 ou v4 »
