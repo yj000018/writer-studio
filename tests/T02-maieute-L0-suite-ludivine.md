@@ -23,4 +23,16 @@ Pour chaque défaut trouvé : qui l'a trouvé (vérificateur, Gardien, Codex, Ya
 
 ## Déroulé
 
-*(à compléter au fil de la séance)*
+| Étape | Ce qui s'est passé | Qui a attrapé quoi |
+|---|---|---|
+| Tour 1 | Rappel du canon, propositions (lecteur, credo), Q6 forme en options rédigées, Q7 ton | Codex : l'étape 1 de la fiche transformait un silence en validation → fiche corrigée |
+| Tour 1 bis | Lecteur et credo redemandés explicitement | — |
+| Réponses | « 1o / 2:3 / 3 ton sagesse d Anna. Intemporalité poétique petit prince … Messie récalcitrant de bach … » (05:27) | — |
+| Écriture | L0-07 lecteur, L0-08 credo, L0-09 forme : validés ; L0-10 ton : proposé | **Vérificateur** : PASS 11 nœuds avant poussée |
+| Relecture Gardien (sémantique) | La Maïeute avait glissé dans la **Décision** de L0-10 une précision à elle (« de courtes sentences… ») | **Gardien, avant poussée** : déplacée en « Proposition, non validée » (règle A6) |
+| Relecture Gardien (sémantique) | L0-08 : l'élément porteur de chaque message (dans le corpus) n'est pas validé par « 1o » | **Gardien, avant poussée** : laissé en « Proposition, non validée », renvoyé à L1 |
+
+## Bilan provisoire
+
+- Défauts de nœuds attrapés **avant** Codex : 2 sur 2 (Gardien).
+- Défaut de **conception** attrapé par Codex seulement : 1 (fiche Maïeute, étape 1). Un outil ne peut pas trouver une faille dans sa propre règle ; la revue externe reste nécessaire pour les fiches.
