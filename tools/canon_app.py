@@ -326,8 +326,9 @@ function renderQs(){const box=document.getElementById('mai-qs');if(!box)return;b
 document.addEventListener('click',async e=>{if(e.target.id!=='mai-send')return;const m=document.getElementById('mai-sent');const ans=maiQs.filter(q=>q.free||q.choice!=null);
  if(!ans.length){m.textContent='Choisis au moins une réponse.';return}if(!db){m.textContent='Pas de sauvegarde ici : recopie tes réponses dans le chat.';return}
  let ok=0;for(const q of ans){const label=q.free?q.free:(q.choice===0?'⭐ ':'')+q.options[q.choice].label;const desc=q.free?'':q.options[q.choice].description;
-  try{await db.collection('reponses').doc(new Date().toISOString().replace(/[:.]/g,'-')+'-'+ok).set({target:q.target,section:q.section||'',question:q.question,options:q.options.map((o,j)=>(j===0?'⭐ ':'')+o.label),choice:q.free?q.free:(label+(desc?' : '+desc:'')),free:!!q.free,from:q.from,at:new Date().toISOString(),status:'nouveau'});ok++}catch(err){}}
- m.textContent=ok?`${ok} réponse(s) envoyée(s). Elles entreront au canon, sourcées et datées.`:'L\'envoi a échoué : recopie tes réponses dans le chat.';if(ok){maiQs=[];renderQs()}});
+  try{await db.collection('reponses').doc(new Date().toISOString().replace(/[:.]/g,'-')+'-'+Math.random().toString(36).slice(2,7)).set({target:q.target,section:q.section||'',question:q.question,options:q.options.map((o,j)=>(j===0?'⭐ ':'')+o.label),choice:q.free?q.free:(label+(desc?' : '+desc:'')),free:!!q.free,from:q.from,at:new Date().toISOString(),status:'nouveau'});q.sent=true;ok++}catch(err){q.sent=false}}
+ const failed=ans.filter(q=>!q.sent).length;maiQs=maiQs.filter(q=>!q.sent);renderQs();
+ m.textContent=failed?`${ok} réponse(s) envoyée(s) ; ${failed} n'ont pas pu l'être et restent affichées : réessaie, ou recopie-les dans le chat.`:`${ok} réponse(s) envoyée(s). Elles entreront au canon, sourcées et datées.`});
 /* ---------- vues ---------- */
 function showView(v){view=v;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  if(v==='mind')drawMind();if(v==='levels')renderLevels();if(v==='settings')renderSettings();if(v==='editor')renderEditor();if(v==='maieute')renderMai();if(v==='agenda')renderAgenda()}
