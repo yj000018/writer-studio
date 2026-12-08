@@ -90,7 +90,9 @@ Demande de Yannick (16:27, annexe A) : développer l'approche en tenant compte d
 
 ## 6. Ordre de construction
 
-Validé (bouton « ⭐ Tranche verticale », DY-34) : **une tranche verticale d'abord**. Le chapitre `U-1` du livre du Feu de démonstration (`tests/fixtures/mapping-demo`, choisi par DY-35) descend jusqu'à la marche 5 (texte synthétique) pour éprouver la chaîne entière, portes et rôles compris ; on élargit ensuite. Cette tranche ne produit aucune prose de l'œuvre réelle : elle sert à tester la plateforme.
+Validé (bouton « ⭐ Tranche verticale », DY-34) : **une tranche verticale d'abord**, jusqu'à la marche 5 (texte synthétique), pour éprouver la chaîne entière, portes et rôles compris ; on élargit ensuite.
+
+**Construire l'avion pendant le vol** (Yannick, 16:37, annexe A ; DY-36, qui remplace DY-23 « Plateforme seule » et le choix du Feu fictif de DY-35) : le studio évolue **en parallèle** de la création. La tranche verticale se fait sur le **vrai chapitre 1 de l'Eau** (LUDIVINE). Rythme **moitié-moitié** : des séances œuvre et des séances plateforme en alternance ; ce qui manque au studio pendant une séance œuvre est noté dans un journal des manques, traité à la séance plateforme suivante. Les canons fictifs restent des **jeux d'essai** (auto-test, démonstration), plus des terrains de création.
 
 ## Annexe A — Demandes de Yannick, texte original
 
@@ -107,3 +109,7 @@ Session `session_01FjaTHV2aZ8zrejhUzuSss3`, 2026-12-08, heure de Zurich, reprodu
 **16:27**
 
 > « Que pense tu approche et mes specs rapides... a développer en tenant compte capacité AI a coucher guider me torer faire accoucher critiquer driver etc et avec idees des benchmark... »
+
+**16:37**
+
+> « Le studio doitevolier Vec la creation enmparallel / On construit avions. Pendant le vol »
