@@ -44,7 +44,7 @@ Tous restent dans le périmètre actuel : lecture et écriture locales du canon,
 ## 3. Ordre proposé
 
 1. **Gabarits + C10** pour personnages, lieux, visages, motifs. — *Fait (2026-12-08) : `templates/bible/`, contrôle C10 dans `canon_check.py`, jeu d'essai `tests/fixtures/bible-demo/`.*
-2. **`canon_bible.py`** : la Bible assemblée.
+2. **`canon_bible.py`** : la Bible assemblée. — *Fait (2026-12-08) : Markdown d'abord (choix de Yannick du 2026-12-08) ; refuse un canon dont un nœud est illisible.*
 3. **Ossature** : livre, unités, colonne, contrôles d'arc et de couverture du credo.
 4. **Rythmes et tons** : règles de variation, diapason positif / négatif.
 
