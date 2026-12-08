@@ -225,6 +225,7 @@ liaison_cases = [
 ]
 liaison_cases += [
     (not any(i.startswith("E-") for i, _, _ in lf.get("echoes", [])), "évaluations exclues du rapport"),
+    (not any(w == "maison" and i == "T-A2" for i, w, _ in lf.get("echoes", [])), "notes en citation exclues du rapport"),
     (all(d >= 8 for i, w, d in lf.get("echoes", []) if i == "T-A1" and w == "neige"), "distance comptée sur tous les mots"),
 ]
 missing += [("LIAISON", label) for ok, label in liaison_cases if not ok]
