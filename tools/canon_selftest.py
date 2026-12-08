@@ -277,6 +277,7 @@ fid_cases = [
     (any(r["section"] == "Contexte" and r["flag"] and "lanterne" in r["missing"] for r in fa.get("T-A1", {}).get("rows", [])), "oubli possible du Contexte signalé"),
     (any(r["section"] == "Situation" and not r["flag"] for r in fa.get("T-A1", {}).get("rows", [])), "Situation tenue non signalée"),
     (all(not r["flag"] for r in fa.get("T-A1", {}).get("rows", []) if r["section"] == "Image"), "Image jamais signalée"),
+    (all("silhouettes" not in r["missing"] for r in fa.get("T-A1", {}).get("rows", [])), "notes d'auteur entre parenthèses ignorées"),
 ]
 missing += [("FIDELITE", label) for ok, label in fid_cases if not ok]
 c14 += [None] * len(fid_cases)

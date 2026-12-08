@@ -19,7 +19,7 @@ ws_version: 1
 
 **Message :** 1.
 
-**Situation :** un flocon tombe doucement sur la main ouverte.
+**Situation :** un flocon tombe doucement sur la main ouverte (note d'auteur : prévoir silhouettes nombreuses).
 
 **Contexte :** une lanterne rouge brille près du portail.
 

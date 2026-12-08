@@ -11,7 +11,8 @@ c'est le brief d'illustration), on relève ses mots pleins et on cherche s'ils
 reviennent dans le texte (même racine de 5 lettres, sans accents ni casse). Une section dont la
 part retrouvée passe sous le seuil (défaut 60 %) est signalée comme **oubli possible**, avec les
 mots manquants. C'est une aide de lecture, pas un verdict : une image peut être rendue sans ses
-mots. Contrôle C16 (dans canon_check) : un texte des marches 5 ou 6 doit dériver d'un bloc de
+mots. Ce qui est entre parenthèses est une note d'auteur et n'est pas compté (DY-44).
+Contrôle C16 (dans canon_check) : un texte des marches 5 ou 6 doit dériver d'un bloc de
 storyboard (avertissement sinon).
 """
 import pathlib
@@ -24,6 +25,7 @@ from canon_liaison import _fold, is_text, words  # noqa: E402
 
 SECTIONS = ["Flux", "Situation", "Contexte", "Image", "Visage", "Métaphore"]
 NOT_FLAGGED = {"Image"}  # brief d'illustration (L0-09, L7) : montré, jamais signalé
+AUTHOR_NOTE = re.compile(r"\([^()]*\)")  # notes d'auteur entre parenthèses, non comptées (DY-44)
 NODE_ID = re.compile(r"\b[A-Z]{2,}(?:-[A-Z0-9]+)+\b")
 STORY = {"storyboard_block"}
 
@@ -74,7 +76,7 @@ def analyse(canon_dir, threshold=0.6):
             rows = []
             for label in SECTIONS:
                 raw = secs.get(label.lower(), "") or secs.get(label, "")
-                raw = NODE_ID.sub(" ", BACKTICK_REF.sub(" ", raw))
+                raw = AUTHOR_NOTE.sub(" ", NODE_ID.sub(" ", BACKTICK_REF.sub(" ", raw)))
                 key = sorted({w for _, w in words(raw) if len(w) >= 5})
                 if not key:
                     continue
