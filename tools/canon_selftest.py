@@ -69,6 +69,29 @@ from canon_arcs import step_matches  # noqa: E402
 if step_matches("trois-actes", 2, "Acte III"):
     missing.append(("C11", "« Acte III » accepté pour « Acte II »"))
 c11 += [None, None]
+# Livre sans unité : l'arc déclaré est vérifié quand même ; ws_id en double refusé par l'ossature
+import shutil, tempfile  # noqa: E402
+from canon_outline import build as build_outline  # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    vide = pathlib.Path(tmp, "vide")
+    (vide / "L2").mkdir(parents=True)
+    livre = (root / "tests/fixtures/ossature-demo/L2/livre.md").read_text(encoding="utf-8")
+    (vide / "L2/livre.md").write_text(livre, encoding="utf-8")
+    (vide / "L2/inconnu.md").write_text(livre.replace("DEMO-V-FORGE", "DEMO-V-BIS").replace("trois-actes", "arc-inexistant"), encoding="utf-8")
+    v_err, v_warn, _ = check(vide)
+    if not any("livre.md" in w and "0 unité(s) sur 3" in w for w in v_warn):
+        missing.append(("C11", "livre sans unité : ossature incomplète non signalée"))
+    if not any("inconnu.md" in e and "arc inconnu" in e for e in v_err):
+        missing.append(("C11", "livre sans unité : arc inconnu non signalé"))
+    double = pathlib.Path(tmp, "double")
+    shutil.copytree(root / "tests/fixtures/ossature-demo", double)
+    (double / "L2/copie.md").write_text(livre, encoding="utf-8")
+    try:
+        build_outline(double)
+        missing.append(("OSSATURE", "ws_id en double accepté"))
+    except ValueError:
+        pass
+c11 += [None, None, None]
 
 # Bible assemblée (étape 2) — mêmes jeux d'essai
 from canon_bible import build as build_bible  # noqa: E402

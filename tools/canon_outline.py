@@ -38,9 +38,11 @@ def build(canon_dir):
         if err:
             errors.append(f"{path}: {err}")
         elif fm.get("ws_id"):
+            if fm["ws_id"] in nodes:
+                errors.append(f"{path}: ws_id en double : {fm['ws_id']}")
             nodes[fm["ws_id"]] = (fm, body)
     if errors:
-        raise ValueError("nœud(s) illisible(s) :\n  " + "\n  ".join(errors))
+        raise ValueError("canon refusé :\n  " + "\n  ".join(errors))
 
     title = lambda i: nodes[i][0].get("title", i) if i in nodes else i  # noqa: E731
     volumes = sorted((i for i, (fm, _) in nodes.items() if fm.get("ws_type") == "volume"),

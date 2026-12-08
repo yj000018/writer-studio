@@ -171,7 +171,8 @@ def check_ossature(nodes, bodies, errors, warnings):
                 elif nodes[ref][1].get("ws_type") not in UNIT_LINKS[label]:
                     warnings.append(f"C11 {rel}: {label} renvoie à {ref}, qui n'est pas du type attendu ({nodes[ref][1].get('ws_type')})")
 
-    for vol, units in units_by_volume.items():
+    for vol in sorted(i for i, (_, f) in nodes.items() if f.get("ws_type") == "volume"):
+        units = units_by_volume.get(vol, [])
         vrel, vfm = nodes[vol]
         seen = {}
         for order, ws_id, rel in units:
