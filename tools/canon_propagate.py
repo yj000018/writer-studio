@@ -3,7 +3,7 @@
 Usage :
   python3 tools/canon_propagate.py CHEMIN/VERS/canon ID_MODIFIÉ [ID_MODIFIÉ …] [--apply]
 
-Lit le graphe `ws_derives_from` et liste, par niveau, tous les nœuds qui dérivent
+Lit le graphe des relations `ws_derives_from` et `depends_on` (CONTRATS-v3 §2.1) et liste, par niveau, tous les nœuds qui dérivent
 (directement ou transitivement) des nœuds modifiés.
 
 Par défaut : simulation, rien n'est écrit.
@@ -11,7 +11,9 @@ Avec --apply : les nœuds `validated` ou `proposed` qui en dérivent passent en 
 Un nœud `frozen` n'est jamais modifié : il est signalé, la décision revient à l'auteur.
 Les nœuds modifiés eux-mêmes ne changent pas de statut.
 
-Code de sortie : 0 si tout va bien, 1 si un identifiant est inconnu ou si le canon est illisible.
+Code de sortie : 0 si tout va bien, 1 si un identifiant est inconnu, si le canon est
+illisible ou si un nœud a un frontmatter illisible (rien n'est écrit dans ce cas :
+un graphe incomplet cacherait des descendants).
 Aucun réseau ; n'exécute aucun code de l'œuvre.
 """
 import pathlib
@@ -24,20 +26,32 @@ from canon_lib import CanonPathError, iter_nodes, level_rank, parse_node  # noqa
 STATUS_LINE = re.compile(r"^ws_status:.*$", re.MULTILINE)
 
 
+EDGE_FIELDS = ("ws_derives_from", "depends_on")
+
+
+def _as_list(value):
+    if not value:
+        return []
+    return [value] if isinstance(value, str) else list(value)
+
+
 def load_graph(canon_dir):
-    nodes, children = {}, {}
+    """Retourne (nœuds, enfants, erreurs). Un nœud illisible ou sans ws_id est une erreur."""
+    nodes, children, errors = {}, {}, []
     for path in iter_nodes(canon_dir):
         fm, _, err = parse_node(path)
-        if err or not fm.get("ws_id"):
+        if err:
+            errors.append(f"{path}: {err}")
+            continue
+        if not fm.get("ws_id"):
+            errors.append(f"{path}: ws_id absent")
             continue
         nid = fm["ws_id"]
         nodes[nid] = (path, fm)
-        parents = fm.get("ws_derives_from") or []
-        if isinstance(parents, str):
-            parents = [parents]
-        for parent in parents:
-            children.setdefault(parent, set()).add(nid)
-    return nodes, children
+        for field in EDGE_FIELDS:
+            for parent in _as_list(fm.get(field)):
+                children.setdefault(parent, set()).add(nid)
+    return nodes, children, errors
 
 
 def impacted(changed, children):
@@ -68,9 +82,14 @@ def main(argv):
         return 1
     canon_dir, changed = args[0], set(args[1:])
     try:
-        nodes, children = load_graph(canon_dir)
+        nodes, children, errors = load_graph(canon_dir)
     except CanonPathError as exc:
         print(f"ERREUR : {exc}")
+        return 1
+    if errors:
+        print("ERREUR : graphe incomplet, rien n'est calculé ni écrit :")
+        for line in errors:
+            print(f"  {line}")
         return 1
     unknown = sorted(changed - nodes.keys())
     if unknown:
