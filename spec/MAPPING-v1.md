@@ -1,6 +1,6 @@
 # Writer Studio — Mapping v1 : orchestrer credo, éléments, chapitres, histoires, métaphores et visages
 
-> Statut : **modèle validé par Yannick le 2026-12-08, réponse reçue entre 15:49 et 15:51** (boutons « ⭐ Oui, valider » pour la cellule `binding`, « ⭐ Avertissements » pour les règles, « ⭐ Mapping puis curseurs » ; journal DY-30). Les seuils N et K restent à fixer. Demande de Yannick du 2026-12-08 (15:48) : un module dédié pour **choisir, définir, prioriser et mapper** les éléments du credo avec les éléments, les chapitres, les histoires, les métaphores et les visages ; varier les métaphores et les éléments pour **ne pas se répéter** ; garder la **cohérence** et l'**ascension** d'un chapitre à l'autre.
+> Statut : **modèle validé par Yannick le 2026-12-08, réponse reçue entre 15:49 et 15:51** (boutons « ⭐ Oui, valider » pour la cellule `binding`, « ⭐ Avertissements » pour les règles, « ⭐ Mapping puis curseurs » ; journal DY-30). Les seuils N et K restent à fixer. Demande de Yannick du 2026-12-08 (15:48), texte original en annexe « Source de la demande » : un module dédié pour **choisir, définir, prioriser et mapper** les éléments du credo avec les éléments, les chapitres, les histoires, les métaphores et les visages ; varier les métaphores et les éléments pour **ne pas se répéter** ; garder la **cohérence** et l'**ascension** d'un chapitre à l'autre.
 > Place dans la spécification : c'est le niveau **L4 Association** de SPEC-v3 §3 (nœuds `binding` : leçon × motif × situation × credo), entre l'ossature (L3) et le storyboard (L5).
 
 ## 1. Les inventaires (ce qu'on mappe)
@@ -62,3 +62,11 @@ Comme tout nœud : proposé par le studio, validé par l'auteur, propagé s'il c
 ## 6. Outils à construire
 
 `canon_mapping.py` (grille, fils, alertes C12, suggestions), gabarit `templates/mapping/binding.md`, jeu d'essai fictif. Tout reste local, sans réseau ni prose générée.
+
+## Annexe — Source de la demande
+
+Message de Yannick, session `session_01FjaTHV2aZ8zrejhUzuSss3`, 2026-12-08 à 15:48 (heure de Zurich), reproduit tel quel, fautes de frappe comprises :
+
+> « Pour les mapping on a un modulE dédié / Map elements de credo avec elements et chapitre et histoire et métaphore et visage etc / But choisir et définir ces. Risques les prioritkser et les mapper au mieux...une économie peut etre donnee par diff métaphore ou elements il faudra bien orchestrer ca pour ne pas se répéter et garder cohérence elements t et Ascension entre cbapitre »
+
+Lecture de l'assistant, que Yannick a validée par le modèle (DY-30) : « Risques » lu comme « ceux-ci » (les éléments du credo) ; « économie » lu comme variation des métaphores et des éléments. Tout le reste de ce document (inventaires, cellule `binding`, règles, seuils) est une proposition de l'assistant ; seuls le modèle de cellule, le choix des avertissements et l'ordre « mapping puis curseurs » sont validés (DY-30).
