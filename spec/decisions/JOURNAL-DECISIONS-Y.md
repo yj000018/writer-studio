@@ -19,5 +19,7 @@ Source commune : session Claude `session_01FjaTHV2aZ8zrejhUzuSss3` (https://clau
 | DY-11 | 2026-12-08 03:16 | « 2 les 2 serait le mieux non? 3 je sais pas ... reco » | Nœuds de l'œuvre dans le dépôt de l'œuvre, comptes rendus de test dans `writer-studio` | tests/, LUDIVINE ADR-0003 |
 | DY-12 | 2026-12-08 03:20 | « Q3 ok » (réponse à la recommandation : stockage Markdown + frontmatter dans Git) | Stockage du graphe tranché | SPEC-v3 §4 |
 | DY-13 | 2026-12-08 03:20–03:24 | Réponses L0 et « 1oui. » | L0-01 à L0-03 validés | [T01](../../tests/T01-maieute-L0-ludivine.md) |
+| DY-14 | 2026-12-08 03:30 | « 1ok w je pense elle parle au lecteur .mieux non?3oui wxactement » | L0-04 validé ; maître unique = la Vie, les Divines sont ses visages (L0-05) | T01 |
+| DY-15 | 2026-12-08 03:33 | « 1 oui:3 » ; « 2 1 des visage de la eau oui il apparaît aussi sœur / S autres formes a divers chapitre goutte rosée glace etc » | Voix narrative option 3 (L0-06) ; le Flocon, un des visages de l'Eau (proposé) | T01 |
 
 Les besoins plus anciens repris par la v3 (lecteur, budget « un chapitre puis pause », famille de studios) ont leurs preuves dans le dossier de récupération ([DOSSIER-RECUPERATION.md](../../DOSSIER-RECUPERATION.md)).

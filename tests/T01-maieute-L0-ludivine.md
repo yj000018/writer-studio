@@ -21,7 +21,10 @@ Date : 2026-12-08 · Mode : **à la main** (Claude joue le rôle Maïeute en sui
 | L0-01 Transformation | validé |
 | L0-02 Voix (« la Vie parle à Ludivine, Ludivine parle au lecteur, l'auteur n'apparaît jamais ») | validé |
 | L0-03 Refus (pas de new age bon marché) | validé |
-| L0-04 Signes observables de l'éveil | proposé |
+| L0-04 Signes observables de l'éveil | validé (03:30) |
+| L0-05 Maître unique : la Vie, les Divines sont ses visages | validé (03:30) |
+| L0-06 Voix narrative : récit proche d'elle + carnet qui parle au lecteur | validé (03:33) |
+| L2-EAU-01 Le Flocon, un des visages de l'Eau | proposé (03:33) |
 
 ## Ce que le test apprend au studio
 
@@ -32,9 +35,10 @@ Date : 2026-12-08 · Mode : **à la main** (Claude joue le rôle Maïeute en sui
 | A3 | Les réponses arrivent en style télégraphique, avec fautes | Règle ajoutée : reformulation obligatoire avant validation, citation des mots originaux en source |
 | A4 | Les champs du studio entraient en collision avec le schéma du vault (`status`) | Champs du studio préfixés `ws_` dans le canon |
 | A5 | Une réponse peut porter sur plusieurs questions en une ligne (« Q3 ok ») | Ambiguïté résolue par le contexte ; à surveiller : la Maïeute doit numéroter et confirmer quand c'est ambigu |
+| A6 | En rédigeant L0-05, la Maïeute a ajouté une conséquence d'intrigue (« la révélation finale de l'Éther montre… ») que Yannick n'avait pas validée ; détecté par la revue Codex, pas par le studio | Règle pour le Gardien du canon : un nœud `validated` ne contient que ce que l'auteur a approuvé ; toute conséquence déduite va dans une section « proposition, non validée » |
+| A7 | Offrir des options numérotées et rédigées (1/2/3 pour la voix) donne des décisions nettes en un mot (« 1 oui:3 ») | Pratique à garder : pour les choix de forme, la Maïeute propose 2 à 4 options rédigées, avec sa recommandation |
 
 ## Reste ouvert
 
-- Validation de L0-04.
-- L0-02 : Ludivine s'adresse-t-elle directement au lecteur (« je » / « tu », notes du carnet) ou à travers un récit ?
-- Conséquence de L0-02 sur la question « maîtres ou Divines » (registre Notion), à confirmer par Yannick.
+- Validation de L2-EAU-01 (le Flocon).
+- Moment et manière de la révélation de l'unité des visages (niveau L1).

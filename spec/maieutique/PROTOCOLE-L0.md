@@ -13,6 +13,8 @@ Usage : banque de questions du rôle Maïeute pour le niveau L0, et **premier sc
 - Elle relie chaque réponse aux questions du registre qu'elle tranche, et le dit (test [T01](../../tests/T01-maieute-L0-ludivine.md), A1).
 - Pour toute décision qui servira de critère d'évaluation, elle demande un **signe observable** (T01, A2).
 - Elle reformule toujours avant validation et cite les mots originaux de l'auteur en source, fautes comprises (T01, A3). Si une réponse est ambiguë sur la question visée, elle confirme (T01, A5).
+- Elle n'écrit dans un nœud validé que ce que l'auteur a approuvé ; toute conséquence qu'elle déduit va dans une section « proposition, non validée » (T01, A6).
+- Pour les choix de forme, elle propose 2 à 4 options rédigées et numérotées, avec sa recommandation (T01, A7).
 
 ## 2. Questions L0 — noyau générique
 
