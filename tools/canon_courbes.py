@@ -23,7 +23,8 @@ import canon_critiques as CR  # noqa: E402
 from canon_arcs import ARCS  # noqa: E402
 from canon_lib import CanonPathError, HTML_COMMENT, iter_nodes, parse_node  # noqa: E402
 
-# Profils de tension attendus (1 calme … 5 sommet) — proposition de l'assistant, à valider.
+# Profils de tension attendus (1 calme … 5 sommet). initiatique-12 validé par Yannick (DY-42) ;
+# les autres restent des propositions de l'assistant.
 ARC_TENSION = {
     "initiatique-12": [1, 1, 2, 2, 3, 3, 4, 5, 3, 3, 4, 2],
     "trois-actes": [2, 4, 3],
@@ -115,7 +116,7 @@ table{border-collapse:collapse;font-size:13px;margin-top:6px}td,th{padding:4px 8
 .empty{color:var(--text-secondary)}
 </style></head><body><div class="viz-root">
 <h1>Courbes du livre — __TITLE__</h1>
-<p class="sub">Généré depuis le canon par <code>canon_courbes.py</code>, en lecture seule. Échelle 1 à 5. Un trou dans une courbe signifie que rien n'est déclaré ni mesuré pour ce chapitre : on ne l'invente pas. La tension attendue est une proposition, à valider.</p>
+<p class="sub">Généré depuis le canon par <code>canon_courbes.py</code>, en lecture seule. Échelle 1 à 5. Un trou dans une courbe signifie que rien n'est déclaré ni mesuré pour ce chapitre : on ne l'invente pas. La tension attendue de l'arc initiatique-12 est validée (DY-42) ; celle des autres arcs reste une proposition.</p>
 <div id="books"></div>
 <script>
 {
