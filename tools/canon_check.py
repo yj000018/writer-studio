@@ -24,6 +24,8 @@ Contrôles (règles issues de SPEC-v3, CONTRATS-v3 et du test T01) :
       `ws_credo_messages: N` et que son ossature est complète, chaque message 1..N est porté par une
       unité au moins ; renvois Visage / Lieu / Motifs vers des nœuds du bon type. Sans arc déclaré,
       aucun nombre d'unités n'est imposé (ADR-0001).
+  C12 mapping L4 (spec/MAPPING-v1.md) : nœuds `binding` valides (erreurs) ; couverture, priorités,
+      non-répétition, ascension, cohérence d'élément, équilibre (avertissements, DY-30)
 
 Sortie : une ligne par constat, puis un résumé. Code de sortie 1 s'il y a au moins une erreur
 (ou un avertissement avec --strict). Lecture seule : ne modifie aucun fichier, aucun réseau.
@@ -35,6 +37,7 @@ import urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from canon_arcs import ARCS, expected_step, step_matches  # noqa: E402
+import canon_mapping_rules  # noqa: E402
 from canon_lib import UNIT_LINKS, MDLINK, WIKILINK, CanonPathError, body_sections, credo_numbers, unit_links, iter_nodes, missing_sections, parse_node, require_canon_dir, section_refs  # noqa: E402
 
 VAULT_FIELDS = ["title", "type", "element", "status", "updated"]
@@ -136,6 +139,9 @@ def check(canon_dir):
         elif nodes[ref][1].get("ws_type") not in UNIT_TYPES:
             warnings.append(f"C10 {rel}: le renvoi {ref} ne vise pas une unité (ws_type {nodes[ref][1].get('ws_type')})")
     check_ossature(nodes, bodies, errors, warnings)
+    bindings, rules, map_errors = canon_mapping_rules.load(nodes)
+    errors += map_errors
+    warnings += canon_mapping_rules.warnings_for(nodes, bindings, rules)
     return errors, warnings, len(nodes)
 
 

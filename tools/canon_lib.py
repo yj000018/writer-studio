@@ -138,6 +138,9 @@ BIBLE_SECTIONS = {
     # Ossature (étape 3)
     "volume": ["Élément", "Dilemme", "Résolution", "Joyau"],
     "unit": ["Étape", "Leçon", "Porte", "Clé", "Visage", "Lieu", "Motifs", "Credo", "Moment"],
+    # Mapping (L4)
+    "binding": ["Comment"],
+    "situation": ["Ce qui se passe"],
 }
 UNIT_LINKS = {"Visage": {"teacher"}, "Lieu": {"place"}, "Motifs": {"motif", "visual_anchor"}}
 REF_SECTIONS = ("Apparitions", "Occurrences")
