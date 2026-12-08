@@ -32,6 +32,7 @@ Source commune : session Claude `session_01FjaTHV2aZ8zrejhUzuSss3` (https://clau
 | DY-24 | 2026-12-08 12:25 | boutons « ⭐ Oui, valider » · « ⭐ Ordre proposé » · « ⭐ Avertissement » · « ⭐ Règles suffisent » | Carte Plateforme v1 validée ; ordre gabarits + C10 → Bible → ossature → rythmes et tons ; signature des visages en avertissement ; rythmes = règles de variation | [PLATEFORME-v1](../PLATEFORME-v1.md) |
 | DY-25 | 2026-12-08, entre 12:25 et 12:29 | boutons « ⭐ Oui, fusionner » (#6) · « ⭐ Oui, la Bible » · « ⭐ Markdown d'abord » | Étape 2 : la Bible assemblée, en Markdown d'abord | [PLATEFORME-v1](../PLATEFORME-v1.md) |
 | DY-26 | 2026-12-08, entre 12:29 et 12:30 | boutons « ⭐ Oui, fusionner » (#7) · « ⭐ Le laisser ainsi » (Flocon) · « ⭐ Oui, l'ossature » | Étape 3 : l'ossature ; le Flocon reste une décision tant qu'on ne travaille pas l'Eau | [PLATEFORME-v1](../PLATEFORME-v1.md) |
+| DY-27 | 2026-12-08, réponse reçue entre 12:35 et 13:32 | boutons « ⭐ OK, tous les ⭐ » · « ⭐ Oui, dans l'ossature » · « ⭐ Oui, fusionner » | Les 5 ajouts ⭐ du benchmark entrent dans la Plateforme v1 (progressions, bibliothèque d'arcs, Matrix, heatmap et graphe des relations, fiche d'évaluation de scène) ; bibliothèque d'arcs et Matrix intégrées à l'étape 3 (ossature) ; fusion de la PR #8 | [BENCHMARK](../BENCHMARK-OUTILS-ECRITURE.md) |
 
 Les besoins plus anciens repris par la v3 (lecteur, budget « un chapitre puis pause », famille de studios) ont leurs preuves dans le dossier de récupération ([DOSSIER-RECUPERATION.md](../../DOSSIER-RECUPERATION.md)).
 
