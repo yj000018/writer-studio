@@ -5,7 +5,9 @@ Usage :
   python3 tools/canon_revalidate.py CHEMIN/VERS/canon ID --source "« mot de l'auteur » (AAAA-MM-JJ HH:MM)"
 
 --list affiche les nœuds `stale`, avec la question à poser à l'auteur : « toujours vrai ? ».
-Avec un ID, le nœud repasse de `stale` à `validated` et reçoit une ligne
+Avec un ID, le nœud retrouve le statut qu'il avait avant de passer en stale
+(`ws_stale_from` : validated ou proposed ; jamais une promotion) ; le statut du vault
+suit (validated → active, proposed → draft), et le nœud reçoit une ligne
 « **Revalidation :** » qui cite la réponse de l'auteur. La source est obligatoire :
 pas de revalidation sans les mots de l'auteur, citée entre « » avec date et heure.
 Un nœud qui n'est pas `stale` est refusé. Si l'auteur répond « à revoir », on ne lance
@@ -18,7 +20,9 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import CanonPathError, iter_nodes, level_rank, parse_node  # noqa: E402
+from canon_lib import CanonPathError, FrontmatterEditError, drop_field, iter_nodes, level_rank, parse_node, set_field  # noqa: E402
+
+VAULT_STATUS = {"validated": "active", "proposed": "draft"}
 
 SOURCE_OK = re.compile(r"«[^»]+».*\d{4}-\d{2}-\d{2} \d{2}:\d{2}")
 
@@ -60,14 +64,22 @@ def main(argv):
     if not matches:
         print(f"ERREUR : {nid} " + ("n'est pas stale." if known else "est inconnu."))
         return 1
-    path = matches[0][2]
-    text = path.read_text(encoding="utf-8")
-    end = text.find("\n---", 4)
-    head, body = text[:end], text[end:]
-    head = re.sub(r"^ws_status:.*$", "ws_status: validated", head, count=1, flags=re.MULTILINE)
-    body = body.rstrip("\n") + f"\n\n**Revalidation :** {source}.\n"
-    path.write_text(head + body, encoding="utf-8")
-    print(f"{nid} : stale → validated ({path.name}).")
+    _, _, path, fm = matches[0]
+    target = fm.get("ws_stale_from")
+    if target not in VAULT_STATUS:
+        print(f"ERREUR : {nid} n'indique pas son statut d'avant (ws_stale_from) ; décision à l'auteur.")
+        return 1
+    try:
+        text = path.read_text(encoding="utf-8")
+        text = set_field(text, "ws_status", target)
+        text = set_field(text, "status", VAULT_STATUS[target])
+        text = drop_field(text, "ws_stale_from")
+    except FrontmatterEditError as exc:
+        print(f"ERREUR : {path}: {exc} ; rien n'est écrit.")
+        return 1
+    text = text.rstrip("\n") + f"\n\n**Revalidation :** {source}.\n"
+    path.write_text(text, encoding="utf-8")
+    print(f"{nid} : stale → {target} ({path.name}).")
     return 0
 
 

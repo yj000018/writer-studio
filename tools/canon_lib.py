@@ -85,3 +85,45 @@ def level_rank(level):
 
 WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]")
 MDLINK = re.compile(r"\]\(([^)]+)\)")
+
+
+class FrontmatterEditError(ValueError):
+    """Le champ à modifier est introuvable dans le frontmatter."""
+
+
+def _fm_bounds(text):
+    if not text.startswith("---\n"):
+        raise FrontmatterEditError("frontmatter absent")
+    end = text.find("\n---", 4)
+    if end == -1:
+        raise FrontmatterEditError("frontmatter non fermé")
+    return end
+
+
+def set_field(text, key, value, add_after=None):
+    """Remplace `key: …` dans le frontmatter (mêmes espacements que parse_node).
+
+    Si la clé manque : l'ajoute après la ligne `add_after` si elle est donnée, sinon lève
+    FrontmatterEditError. Ne touche jamais au corps du nœud.
+    """
+    end = _fm_bounds(text)
+    head, rest = text[:end], text[end:]
+    pattern = re.compile(rf"^[ \t]*{re.escape(key)}[ \t]*:.*$", re.MULTILINE)
+    head, n = pattern.subn(f"{key}: {value}", head, count=1)
+    if not n:
+        if add_after is None:
+            raise FrontmatterEditError(f"champ {key} introuvable")
+        anchor = re.compile(rf"^[ \t]*{re.escape(add_after)}[ \t]*:.*$", re.MULTILINE)
+        m = anchor.search(head)
+        if not m:
+            raise FrontmatterEditError(f"champ {add_after} introuvable")
+        head = head[:m.end()] + f"\n{key}: {value}" + head[m.end():]
+    return head + rest
+
+
+def drop_field(text, key):
+    """Supprime la ligne `key: …` du frontmatter si elle existe."""
+    end = _fm_bounds(text)
+    head, rest = text[:end], text[end:]
+    head = re.sub(rf"^[ \t]*{re.escape(key)}[ \t]*:.*\n?", "", head, count=1, flags=re.MULTILINE)
+    return head.rstrip("\n") + rest

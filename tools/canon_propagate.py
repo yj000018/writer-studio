@@ -12,7 +12,8 @@ Deux sortes de liens :
   pas en stale et la propagation ne continue pas au-delà.
 
 Par défaut : simulation, rien n'est écrit.
-Avec --apply : les nœuds `validated` ou `proposed` qui en dérivent passent en `ws_status: stale`.
+Avec --apply : les nœuds `validated` ou `proposed` qui en dérivent passent en `ws_status: stale`,
+  et `ws_stale_from` garde leur statut d'avant. Tout est vérifié avant la première écriture.
 Un nœud `frozen` n'est jamais modifié : il est signalé, la décision revient à l'auteur.
 Les nœuds modifiés eux-mêmes ne changent pas de statut.
 
@@ -22,13 +23,10 @@ un graphe incomplet cacherait des descendants).
 Aucun réseau ; n'exécute aucun code de l'œuvre.
 """
 import pathlib
-import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import CanonPathError, iter_nodes, level_rank, parse_node  # noqa: E402
-
-STATUS_LINE = re.compile(r"^ws_status:.*$", re.MULTILINE)
+from canon_lib import CanonPathError, FrontmatterEditError, iter_nodes, level_rank, parse_node, set_field  # noqa: E402
 
 
 EDGE_FIELDS = ("ws_derives_from", "depends_on")
@@ -73,14 +71,11 @@ def impacted(changed, children):
     return seen
 
 
-def set_stale(path):
+def stale_text(path, previous):
+    """Texte du nœud passé en stale ; `ws_stale_from` garde le statut d'avant pour la revalidation."""
     text = path.read_text(encoding="utf-8")
-    end = text.find("\n---", 4)
-    head, rest = text[:end], text[end:]
-    head, n = STATUS_LINE.subn("ws_status: stale", head, count=1)
-    if n:
-        path.write_text(head + rest, encoding="utf-8")
-    return bool(n)
+    text = set_field(text, "ws_status", "stale")
+    return set_field(text, "ws_stale_from", previous, add_after="ws_status")
 
 
 def main(argv):
@@ -120,6 +115,16 @@ def main(argv):
     if not hits:
         print("Aucun nœud ne dérive de ce changement (lien fort).")
         return 0
+    planned = {}
+    if apply:
+        for nid in hits:
+            path, fm = nodes[nid]
+            if fm.get("ws_status") in {"validated", "proposed"}:
+                try:
+                    planned[nid] = stale_text(path, fm["ws_status"])
+                except FrontmatterEditError as exc:
+                    print(f"ERREUR : {path}: {exc} ; rien n'est écrit.")
+                    return 1
     print(f"{len(hits)} nœud(s) dérivé(s) :")
     marked, frozen = 0, []
     for nid in hits:
@@ -129,10 +134,10 @@ def main(argv):
         if status == "frozen":
             frozen.append(nid)
             action = "  → figé : à l'auteur de décider"
-        elif apply and status in {"validated", "proposed"}:
-            if set_stale(path):
-                marked += 1
-                action = "  → stale"
+        elif nid in planned:
+            path.write_text(planned[nid], encoding="utf-8")
+            marked += 1
+            action = "  → stale"
         print(f"  {fm.get('ws_level', '?')}  {nid}  [{status}]  {path.name}{action}")
     if apply:
         print(f"Appliqué : {marked} nœud(s) passé(s) en stale.")
