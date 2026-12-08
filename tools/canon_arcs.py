@@ -4,6 +4,7 @@ Plateforme v1, étape 3 (spec/PLATEFORME-v1.md ; ajout validé du benchmark, DY-
 Un arc n'est jamais imposé : seuls les livres qui le déclarent sont contrôlés (ADR-0001).
 Chaque arc est une liste d'étapes ; l'étape attendue d'une unité dépend de son rang (`ws_order`).
 """
+import re
 import unicodedata
 
 ARCS = {
@@ -45,5 +46,8 @@ def expected_step(arc, order):
 
 
 def step_matches(arc, order, text):
+    """Vrai si le texte de la section Étape nomme l'étape attendue (mot entier, sans accents ni casse)."""
     step = expected_step(arc, order)
-    return step is not None and norm(step) in norm(text)
+    if step is None:
+        return False
+    return re.search(r"(?<![\w'])" + re.escape(norm(step)) + r"(?![\w'])", norm(text)) is not None

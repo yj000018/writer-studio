@@ -45,7 +45,7 @@ Tous restent dans le périmètre actuel : lecture et écriture locales du canon,
 
 1. **Gabarits + C10** pour personnages, lieux, visages, motifs. — *Fait (2026-12-08) : `templates/bible/`, contrôle C10 dans `canon_check.py`, jeu d'essai `tests/fixtures/bible-demo/`.*
 2. **`canon_bible.py`** : la Bible assemblée. — *Fait (2026-12-08) : Markdown d'abord (choix de Yannick du 2026-12-08) ; refuse un canon dont un nœud est illisible.*
-3. **Ossature** : livre, unités, colonne, contrôles d'arc et de couverture du credo.
+3. **Ossature** : livre, unités, colonne, contrôles d'arc et de couverture du credo. — *Fait (2026-12-08) : gabarits `templates/ossature/`, bibliothèque d'arcs `tools/canon_arcs.py` (déclarée par livre, jamais imposée), contrôle C11, `canon_outline.py` (colonne et Matrix), `canon_map.py` (carte interactive permanente, DY-29), jeu d'essai `tests/fixtures/ossature-demo/`.*
 4. **Rythmes et tons** : règles de variation, diapason positif / négatif.
 
 Chaque étape : spécification courte → outil → auto-test sur un canon de démonstration fictif (`tests/fixtures/`), conformément au choix « Plateforme seule » (pas de cas réel de l'Eau à ce stade).
