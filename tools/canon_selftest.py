@@ -268,6 +268,18 @@ with _tf.TemporaryDirectory() as tmp:
                          "variante seule de son groupe gardée à valider"))
 missing += [("CARNET", label) for ok, label in carnet_cases if not ok]
 c14 += [None, None] + [None] * len(carnet_cases)
+# Fidélité au storyboard (C16, DOC)
+from canon_fidelite import analyse as fid_analyse  # noqa: E402
+fa = {r["text"]: r for r in fid_analyse(crit)}
+fid_cases = [
+    (any(w.startswith("C16") and "t2.md" in w for w in k_warn), "C16 : texte sans storyboard source"),
+    (not any(w.startswith("C16") and "t1.md" in w for w in k_warn), "C16 : texte avec source accepté"),
+    (any(r["section"] == "Contexte" and r["flag"] and "lanterne" in r["missing"] for r in fa.get("T-A1", {}).get("rows", [])), "oubli possible du Contexte signalé"),
+    (any(r["section"] == "Situation" and not r["flag"] for r in fa.get("T-A1", {}).get("rows", [])), "Situation tenue non signalée"),
+    (all(not r["flag"] for r in fa.get("T-A1", {}).get("rows", []) if r["section"] == "Image"), "Image jamais signalée"),
+]
+missing += [("FIDELITE", label) for ok, label in fid_cases if not ok]
+c14 += [None] * len(fid_cases)
 c12 += c14
 
 # Bible assemblée (étape 2) — mêmes jeux d'essai
