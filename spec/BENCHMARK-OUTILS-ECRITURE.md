@@ -1,6 +1,6 @@
 # Benchmark — logiciels d'écriture : ce que le Writer Studio reprend, ce qu'il fait mieux
 
-> Statut : **proposition `IA`, non validée.** Demande de Yannick du 2026-12-08 (12:30) : vérifier qu'on a repris le meilleur de Sudowrite, l'analyser sinon, et identifier d'autres plateformes dont s'inspirer, pour faire nettement mieux sans réinventer la roue.
+> Statut : **ajouts ⭐ validés par Yannick le 2026-12-08** (réponse reçue entre 12:35 et 13:32 : boutons « ⭐ OK, tous les ⭐ », « ⭐ Oui, dans l'ossature », « ⭐ Oui, fusionner ») ; le reste du document reste une analyse `IA`. Demande de Yannick du 2026-12-08 (12:30) : vérifier qu'on a repris le meilleur de Sudowrite, l'analyser sinon, et identifier d'autres plateformes dont s'inspirer, pour faire nettement mieux sans réinventer la roue.
 > Recherche faite le 2026-12-08 sur les pages officielles et des revues publiques (liens en fin de document). Les fonctions évoluent vite : chaque ligne est un instantané à cette date.
 
 ## 0. Constat de départ
