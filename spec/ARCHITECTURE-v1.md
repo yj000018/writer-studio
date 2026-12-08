@@ -16,7 +16,7 @@ Demande de Yannick (15:55, annexe A) : une couche de conception qui « orchestre
 | | A5 Carte maîtresse | la vue qui orchestre A1–A4 | 🔴 brique suivante (§4) |
 | **B. L'Atelier** (écrire, réviser) | B1 Zoom | mini-arcs dans le chapitre, scènes, battements | 🔴 |
 | | B2 Tension | rebondissements, aventure, suspense | 🔴 (étape 4 de la plateforme) |
-| | B3 Style | effets réglables comme les filtres d'un éditeur d'image | ✅ STYLE-v1, Atelier de style à curseurs |
+| | B3 Style | effets réglables comme les filtres d'un éditeur d'image | 🟡 grille validée (STYLE-v1, DY-28) ; Atelier à curseurs : prototype publié le 2026-12-08 comme page artifact privée de Yannick, **hors de ce dépôt**, non versionné ici ni relié au canon (le profil exporté se copie à la main) |
 | | B4 Analyse et révision | Critiques typées, relecteurs simulés | 🟡 spécifiées |
 | | B5 Notation | qualité dans un texte, entre chapitres, entre livres | 🔴 |
 | | B6 Liaison | liens, fluidité, continuité, non-répétition | 🟡 non-répétition des métaphores (C12) ; continuité du texte à faire |
