@@ -13,7 +13,8 @@ Contrôles (règles issues de SPEC-v3, CONTRATS-v3 et du test T01) :
   C8  une section « Proposition » dans un nœud validated doit être marquée « non validée » (T01, A6)
   C9  liens [[wikilink]] et liens Markdown relatifs résolus
   C10 gabarits de la plateforme (spec/PLATEFORME-v1.md) : sections attendues par type ; sections
-      ouvertes (« non décidé ») en avertissement ; bloc de trame (marche 3) rattaché à une unité
+      ouvertes (« non décidé ») en avertissement ; bloc de trame (marche 3) rattaché à une unité ;
+      à la marche 4 (storyboard détaillé), sections Image et Visage en plus
   C13 variantes (ARCHITECTURE-v1, ajout ⭐ « variantes à chaque marche ») : les nœuds qui partagent
       `ws_variant_group` sont des alternatives ; au plus une validée (erreur), sinon « à choisir »
       (avertissement). Les variantes non choisies restent gardées, en proposition.
@@ -114,10 +115,10 @@ def check(canon_dir):
                     errors.append(f"C8 {rel}: section « Proposition » dans un nœud validé sans la mention « non validée »")
 
         ws_type = fm.get("ws_type")
-        for label in missing_sections(ws_type, body):
+        for label in missing_sections(ws_type, body, fm.get("ws_marche")):
             line = f"C10 {rel}: section du gabarit {ws_type} absente ou vide : {label}"
             (errors if ws_status == "validated" else warnings).append(line)
-        for label in open_sections(ws_type, body):
+        for label in open_sections(ws_type, body, fm.get("ws_marche")):
             warnings.append(f"C10 {rel}: section ouverte (non décidée) : {label}")
         if ws_type == "storyboard_block":
             blocks_to_check.append((rel, fm.get("ws_unit")))

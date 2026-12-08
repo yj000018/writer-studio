@@ -10,3 +10,4 @@ Canon **fictif** pour l'auto-test du contrôle C12 (spec/MAPPING-v1.md).
 | `B-5` : intensité 9 | erreur |
 | `S-1` : bloc de storyboard `ws_marche: 3` validé, rattaché à `U-1` | carte maîtresse : U-1 atteint la marche 3 |
 | `S-1A`, `S-1B` : deux variantes proposées du même bloc (`ws_variant_group: G-S1`) | C13 : variantes en concurrence, aucune choisie (avertissement) |
+| `S-1D` : bloc 1 à la marche 4, proposé, sans Image ni Visage | C10 : sections Image et Visage manquantes (avertissements) |

@@ -111,7 +111,7 @@ def model(canon_dir, title):
             kids = attached.get(u, [])
             binds = [binding(b) for b in kids if nodes[b].get("ws_type") == "binding"]
             blocks = [{"id": k, "title": t(k), "marche": marche(nodes[k]), "status": nodes[k].get("ws_status", "?"),
-                       "open": open_sections(nodes[k].get("ws_type"), bodies[k]),
+                       "open": open_sections(nodes[k].get("ws_type"), bodies[k], nodes[k].get("ws_marche")),
                        "group": str(nodes[k].get("ws_variant_group") or ""),
                        "flux": " ".join(body_sections(bodies[k]).get("flux", "").split())[:140]}
                       for k in kids if nodes[k].get("ws_type") != "binding"]
