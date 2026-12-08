@@ -14,13 +14,13 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import LEVEL_ORDER, iter_nodes, level_rank, parse_node  # noqa: E402
+from canon_lib import LEVEL_ORDER, CanonPathError, iter_nodes, level_rank, parse_node, require_canon_dir, split_proposals  # noqa: E402
 
 CANON_STATUSES = {"validated", "frozen"}
 
 
 def build(canon_dir, max_level="L7", include_proposed=False):
-    canon_dir = pathlib.Path(canon_dir)
+    canon_dir = require_canon_dir(canon_dir)
     limit = level_rank(max_level)
     canon, proposed = [], []
     for path in iter_nodes(canon_dir):
@@ -48,21 +48,28 @@ def build(canon_dir, max_level="L7", include_proposed=False):
         f"- Nœuds canon inclus : {len(canon)}",
         f"- canon_pack_hash : `{pack_hash}`",
         "",
-        "Règle : tout ce qui suit est canon. Ne rien contredire, ne rien ajouter qui n'y soit pas,",
-        "signaler toute lacune au lieu de la combler.",
+        "Règle : les sections L0 à L7 ci-dessous sont canon. Ne rien contredire, ne rien ajouter qui",
+        "n'y soit pas, signaler toute lacune au lieu de la combler. L'annexe NON CANON, si elle existe,",
+        "n'engage rien : ce sont des propositions que l'auteur n'a pas validées.",
         "",
     ]
     current = None
+    embedded = []
     for rank, ws_id, path, fm, body in canon:
         level = fm.get("ws_level", "?")
         if level != current:
             out += [f"## {level}", ""]
             current = level
-        out += [f"### {ws_id} — {fm.get('title', path.stem)}", "", body.strip(), ""]
-    if include_proposed and proposed:
-        out += ["## Annexe — NON CANON (propositions en attente de validation)", ""]
-        for rank, ws_id, path, fm, body in proposed:
-            out += [f"### {ws_id} — {fm.get('title', path.stem)} (proposé)", "", body.strip(), ""]
+        kept, props = split_proposals(body)
+        embedded += [(ws_id, fm.get("title", path.stem), p) for p in props]
+        out += [f"### {ws_id} — {fm.get('title', path.stem)}", "", kept, ""]
+    if embedded or (include_proposed and proposed):
+        out += ["## Annexe — NON CANON (propositions non validées par l'auteur)", ""]
+        for ws_id, title, prop in embedded:
+            out += [f"### {ws_id} — {title} (proposition incluse dans un nœud validé)", "", prop, ""]
+        if include_proposed:
+            for rank, ws_id, path, fm, body in proposed:
+                out += [f"### {ws_id} — {fm.get('title', path.stem)} (nœud proposé)", "", body.strip(), ""]
     return "\n".join(out).rstrip() + "\n", pack_hash
 
 
@@ -74,7 +81,11 @@ def main(argv):
     if max_level not in LEVEL_ORDER:
         print(f"Niveau inconnu : {max_level}")
         return 2
-    text, pack_hash = build(argv[1], max_level, "--include-proposed" in argv)
+    try:
+        text, pack_hash = build(argv[1], max_level, "--include-proposed" in argv)
+    except CanonPathError as exc:
+        print(f"ERREUR {exc}")
+        return 1
     if "-o" in argv:
         pathlib.Path(argv[argv.index("-o") + 1]).write_text(text, encoding="utf-8")
         print(f"canon_pack_hash {pack_hash}")

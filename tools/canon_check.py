@@ -22,7 +22,7 @@ import sys
 import urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import MDLINK, WIKILINK, iter_nodes, parse_node  # noqa: E402
+from canon_lib import MDLINK, WIKILINK, CanonPathError, iter_nodes, parse_node, require_canon_dir  # noqa: E402
 
 VAULT_FIELDS = ["title", "type", "element", "status", "updated"]
 WS_FIELDS = ["ws_id", "ws_type", "ws_level", "ws_origin", "ws_status", "ws_version"]
@@ -35,7 +35,7 @@ TIME = re.compile(r"\b\d{1,2}:\d{2}\b")
 
 
 def check(canon_dir):
-    canon_dir = pathlib.Path(canon_dir)
+    canon_dir = require_canon_dir(canon_dir)
     errors, warnings = [], []
     nodes = {}
     stems = {p.stem for p in canon_dir.rglob("*.md")}
@@ -105,7 +105,12 @@ def main(argv):
         print(__doc__)
         return 2
     strict = "--strict" in argv
-    errors, warnings, count = check(argv[1])
+    try:
+        errors, warnings, count = check(argv[1])
+    except CanonPathError as exc:
+        print(f"ERREUR  C0 {exc}")
+        print("FAIL: chemin du canon invalide")
+        return 1
     for line in errors:
         print("ERREUR  " + line)
     for line in warnings:

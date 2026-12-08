@@ -33,13 +33,13 @@ title: "<id court> — <titre>"
 tags: [type/meta, project/<œuvre>, status/active]
 type: meta
 element: <élément ou UNIVERSEL>
-status: active            # draft si proposé
+status: active
 updated: AAAA-MM-JJ
 ws_id: <PROJET>-<niveau>-<nn>
 ws_type: decision
 ws_level: L<n>
 ws_origin: Y
-ws_status: validated      # proposed tant que non validé
+ws_status: validated
 ws_derives_from: [<ws_id parents>]
 ws_version: 1
 ---
@@ -52,6 +52,8 @@ ws_version: 1
 
 **Proposition, non validée :** <toute conséquence que tu déduis — facultatif>
 ```
+
+Tant que le nœud n'est pas validé : `status: draft` et `ws_status: proposed`.
 
 ## Interdits
 
