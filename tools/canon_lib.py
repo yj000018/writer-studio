@@ -135,7 +135,11 @@ BIBLE_SECTIONS = {
     "place": ["Sensations", "Saison et élément", "Ce qui y est possible", "Charge émotionnelle", "Apparitions"],
     "teacher": ["Élément", "Formes", "Question", "Dilemme", "Apparitions"],
     "motif": ["Ce qu'il est", "Occurrences", "Évolution"],
+    # Ossature (étape 3)
+    "volume": ["Élément", "Dilemme", "Résolution", "Joyau"],
+    "unit": ["Étape", "Leçon", "Porte", "Clé", "Visage", "Lieu", "Motifs", "Credo", "Moment"],
 }
+UNIT_LINKS = {"Visage": {"teacher"}, "Lieu": {"place"}, "Motifs": {"motif", "visual_anchor"}}
 REF_SECTIONS = ("Apparitions", "Occurrences")
 SECTION_HEAD = re.compile(r"^\*\*([^*:]+?)\s*(?:\([^)]*\))?\s*:\s*\*\*")
 BACKTICK_REF = re.compile(r"`([^`\s]+)`")
@@ -182,3 +186,14 @@ def section_refs(body):
     for label in REF_SECTIONS:
         refs += BACKTICK_REF.findall(found.get(_norm(label), ""))
     return refs
+
+
+def unit_links(body):
+    """{section: [ws_id…]} des renvois entre accents graves dans Visage / Lieu / Motifs d'une unité."""
+    found = body_sections(body)
+    return {label: BACKTICK_REF.findall(found.get(_norm(label), "")) for label in UNIT_LINKS}
+
+
+def credo_numbers(body):
+    """Numéros de messages du credo cités dans la section Credo d'une unité (ex. « 1, 4 »)."""
+    return {int(n) for n in re.findall(r"\b(\d{1,2})\b", body_sections(body).get(_norm("Credo"), ""))}

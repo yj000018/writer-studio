@@ -18,6 +18,12 @@ Contrôles (règles issues de SPEC-v3, CONTRATS-v3 et du test T01) :
       ou ne visent pas une unité `unit` / `beat`) ;
       signature des visages (teacher) : la Question pose une question et ne dit pas « je »
       (avertissement, l'auteur tranche — décision du 2026-12-08)
+  C11 ossature (étape 3) : chaque unité (`unit`) a un livre `ws_volume` existant et un rang `ws_order`
+      unique dans ce livre ; si le livre déclare un arc (`ws_arc`, voir tools/canon_arcs.py), le
+      nombre d'unités, les rangs et l'étape de chaque unité suivent cet arc ; si le livre déclare
+      `ws_credo_messages: N` et que son ossature est complète, chaque message 1..N est porté par une
+      unité au moins ; renvois Visage / Lieu / Motifs vers des nœuds du bon type. Sans arc déclaré,
+      aucun nombre d'unités n'est imposé (ADR-0001).
 
 Sortie : une ligne par constat, puis un résumé. Code de sortie 1 s'il y a au moins une erreur
 (ou un avertissement avec --strict). Lecture seule : ne modifie aucun fichier, aucun réseau.
@@ -28,7 +34,8 @@ import sys
 import urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import MDLINK, WIKILINK, CanonPathError, body_sections, iter_nodes, missing_sections, parse_node, require_canon_dir, section_refs  # noqa: E402
+from canon_arcs import ARCS, expected_step, step_matches  # noqa: E402
+from canon_lib import UNIT_LINKS, MDLINK, WIKILINK, CanonPathError, body_sections, credo_numbers, unit_links, iter_nodes, missing_sections, parse_node, require_canon_dir, section_refs  # noqa: E402
 
 VAULT_FIELDS = ["title", "type", "element", "status", "updated"]
 WS_FIELDS = ["ws_id", "ws_type", "ws_level", "ws_origin", "ws_status", "ws_version"]
@@ -47,6 +54,7 @@ def check(canon_dir):
     errors, warnings = [], []
     nodes = {}
     refs_to_check = []
+    bodies = {}
     stems = {p.stem for p in canon_dir.rglob("*.md")}
 
     for path in iter_nodes(canon_dir):
@@ -98,6 +106,8 @@ def check(canon_dir):
             line = f"C10 {rel}: section du gabarit {ws_type} absente ou vide : {label}"
             (errors if ws_status == "validated" else warnings).append(line)
         refs_to_check += [(rel, ref) for ref in section_refs(body)]
+        if fm.get("ws_id"):
+            bodies[fm["ws_id"]] = body
         if ws_type == "teacher":
             question = body_sections(body).get("question", "")
             if question and "?" not in question:
@@ -125,7 +135,74 @@ def check(canon_dir):
             warnings.append(f"C10 {rel}: renvoi vers un ws_id inconnu : {ref}")
         elif nodes[ref][1].get("ws_type") not in UNIT_TYPES:
             warnings.append(f"C10 {rel}: le renvoi {ref} ne vise pas une unité (ws_type {nodes[ref][1].get('ws_type')})")
+    check_ossature(nodes, bodies, errors, warnings)
     return errors, warnings, len(nodes)
+
+
+def _order(fm):
+    try:
+        return int(str(fm.get("ws_order", "")).strip())
+    except ValueError:
+        return None
+
+
+def check_ossature(nodes, bodies, errors, warnings):
+    """C11 — livres, unités, arcs déclarés, couverture du credo, renvois des unités."""
+    units_by_volume = {}
+    for ws_id, (rel, fm) in nodes.items():
+        if fm.get("ws_type") != "unit":
+            continue
+        vol = fm.get("ws_volume")
+        if not vol:
+            errors.append(f"C11 {rel}: unité sans livre (ws_volume)")
+            continue
+        if vol not in nodes or nodes[vol][1].get("ws_type") != "volume":
+            errors.append(f"C11 {rel}: ws_volume ne vise pas un livre existant : {vol}")
+            continue
+        order = _order(fm)
+        if order is None:
+            errors.append(f"C11 {rel}: rang ws_order absent ou non entier")
+            continue
+        units_by_volume.setdefault(vol, []).append((order, ws_id, rel))
+        for label, links in unit_links(bodies.get(ws_id, "")).items():
+            for ref in links:
+                if ref not in nodes:
+                    warnings.append(f"C11 {rel}: {label} renvoie à un ws_id inconnu : {ref}")
+                elif nodes[ref][1].get("ws_type") not in UNIT_LINKS[label]:
+                    warnings.append(f"C11 {rel}: {label} renvoie à {ref}, qui n'est pas du type attendu ({nodes[ref][1].get('ws_type')})")
+
+    for vol, units in units_by_volume.items():
+        vrel, vfm = nodes[vol]
+        seen = {}
+        for order, ws_id, rel in units:
+            if order in seen:
+                errors.append(f"C11 {rel}: rang {order} déjà pris dans {vol} par {seen[order]}")
+            seen.setdefault(order, ws_id)
+        arc = vfm.get("ws_arc")
+        if not arc:
+            continue
+        if arc not in ARCS:
+            errors.append(f"C11 {vrel}: arc inconnu : {arc} (connus : {', '.join(sorted(ARCS))})")
+            continue
+        size = len(ARCS[arc]["steps"])
+        for order, ws_id, rel in sorted(units):
+            if expected_step(arc, order) is None:
+                errors.append(f"C11 {rel}: rang {order} hors de l'arc {arc} (1 à {size})")
+            elif not step_matches(arc, order, body_sections(bodies.get(ws_id, "")).get("étape", "")):
+                warnings.append(f"C11 {rel}: l'étape ne correspond pas à l'arc {arc} (attendu au rang {order} : « {expected_step(arc, order)} »)")
+        filled = {o for o, _, _ in units if expected_step(arc, o) is not None}
+        if len(filled) < size:
+            warnings.append(f"C11 {vrel}: ossature incomplète : {len(filled)} unité(s) sur {size} pour l'arc {arc}")
+        else:
+            try:
+                total = int(str(vfm.get("ws_credo_messages", "")).strip())
+            except ValueError:
+                total = 0
+            if total:
+                carried = set().union(*(credo_numbers(bodies.get(w, "")) for _, w, _ in units))
+                missing = [str(n) for n in range(1, total + 1) if n not in carried]
+                if missing:
+                    warnings.append(f"C11 {vrel}: message(s) du credo porté(s) par aucune unité : {', '.join(missing)}")
 
 
 def main(argv):
