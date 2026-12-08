@@ -37,7 +37,7 @@ WS_STATUSES = {"proposed", "validated", "frozen", "stale"}
 EXPECTED_VAULT_STATUS = {"validated": "active", "frozen": "active", "proposed": "draft"}
 QUOTE = re.compile(r"«[^»]{2,}»")
 TIME = re.compile(r"\b\d{1,2}:\d{2}\b")
-FIRST_PERSON = re.compile(r"(?<![\w'’])(je|j['’])(?=\W)", re.IGNORECASE)
+FIRST_PERSON = re.compile(r"(?<![\w'’])(?:je\b|j['’])", re.IGNORECASE)
 
 
 def check(canon_dir):
