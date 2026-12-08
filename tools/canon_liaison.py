@@ -11,7 +11,8 @@ rien modifier :
   (défaut la moitié), à partir de 3 textes ;
 - **reprises** : une même suite de trois mots pleins dans deux textes différents.
 Une répétition peut être voulue (refrain, anaphore) : le rapport signale, l'auteur tranche.
-Les sections de commande (« **Libellé :** ») et les commentaires HTML sont ignorés.
+Les sections de commande (« **Libellé :** »), les notes éditoriales en citation (lignes « > ») et
+les commentaires HTML sont ignorés.
 """
 import pathlib
 import re
@@ -43,6 +44,7 @@ def words(text):
     """[(position dans le texte complet, mot plein)] : les positions comptent tous les mots."""
     text = HTML_COMMENT.sub(" ", text)
     text = re.sub(r"^#.*$", " ", text, flags=re.MULTILINE)
+    text = re.sub(r"^>.*$", " ", text, flags=re.MULTILINE)  # notes éditoriales en citation (M-06)
     text = LABEL.sub(" ", text)
     out = []
     for pos, w in enumerate(WORD.findall(text)):

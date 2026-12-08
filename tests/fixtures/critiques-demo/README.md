@@ -12,3 +12,4 @@ Canon **fictif** pour l'auto-test de C14, des réglages hérités, des notes et 
 | « neige » dans les trois textes | tic du livre |
 | « flocon tombe doucement » dans `T-A1` et `T-A2` | reprise |
 | `R-T1` : réglage porté par le bloc de texte `T-A1` (ouvert 40) | portée acceptée ; profil effectif de `T-A1` : ouvert 40 (bloc) |
+| `T-A2` : note éditoriale en citation (« maison » ×3) | ignorée par le rapport de liaison |
