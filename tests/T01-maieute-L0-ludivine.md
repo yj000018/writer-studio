@@ -24,7 +24,7 @@ Date : 2026-12-08 · Mode : **à la main** (Claude joue le rôle Maïeute en sui
 | L0-04 Signes observables de l'éveil | validé (03:30) |
 | L0-05 Maître unique : la Vie, les Divines sont ses visages | validé (03:30) |
 | L0-06 Voix narrative : récit proche d'elle + carnet qui parle au lecteur | validé (03:33) |
-| L2-EAU-01 Le Flocon, un des visages de l'Eau | proposé (03:33) |
+| L2-EAU-01 Le Flocon, un des visages de l'Eau | validé (03:36) |
 
 ## Ce que le test apprend au studio
 
@@ -40,5 +40,4 @@ Date : 2026-12-08 · Mode : **à la main** (Claude joue le rôle Maïeute en sui
 
 ## Reste ouvert
 
-- Validation de L2-EAU-01 (le Flocon).
 - Moment et manière de la révélation de l'unité des visages (niveau L1).
