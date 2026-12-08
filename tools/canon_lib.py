@@ -147,17 +147,24 @@ def _norm(label):
 
 
 def body_sections(body):
-    """Retourne {libellé normalisé: texte} pour les blocs « **Libellé :** … » du corps.
+    """Retourne {libellé normalisé: texte} pour les sections « **Libellé :** … » du corps.
 
-    Les commentaires HTML (aides des gabarits) sont retirés : une section qui ne contient
-    que l'aide du gabarit compte comme vide, et ses exemples ne sont pas des renvois.
+    Une section court du libellé jusqu'au libellé suivant ou au prochain titre Markdown,
+    paragraphes et listes compris. Les commentaires HTML (aides des gabarits) sont retirés :
+    une section qui ne contient que l'aide du gabarit compte comme vide, et ses exemples ne
+    sont pas des renvois.
     """
-    out = {}
-    body = HTML_COMMENT.sub("", body)
-    for block in body.split("\n\n"):
-        m = SECTION_HEAD.match(block.lstrip())
-        if m:
-            out[_norm(m.group(1))] = block.lstrip()[m.end():].strip()
+    out, label, buf = {}, None, []
+    for line in HTML_COMMENT.sub("", body).splitlines():
+        m = SECTION_HEAD.match(line.lstrip())
+        if m or line.lstrip().startswith("#"):
+            if label is not None:
+                out[label] = "\n".join(buf).strip()
+            label, buf = (_norm(m.group(1)), [line.lstrip()[m.end():]]) if m else (None, [])
+        elif label is not None:
+            buf.append(line)
+    if label is not None:
+        out[label] = "\n".join(buf).strip()
     return out
 
 

@@ -43,6 +43,11 @@ for tpl in ("character", "place", "teacher", "motif"):
     if not missing_sections(tpl, blank) or section_refs(blank):
         missing.append(("C10", f"gabarit vierge {tpl} : l'aide HTML compte comme contenu"))
     c10.append(None)
+from canon_lib import body_sections  # noqa: E402
+multi = body_sections("**Occurrences :**\n\n- `DEMO-U-01`\n- `DEMO-U-99`\n\n**Évolution :** brute")
+if "DEMO-U-99" not in multi.get("occurrences", "") or multi.get("évolution") != "brute":
+    missing.append(("C10", "section sur plusieurs paragraphes mal lue"))
+c10.append(None)
 if any("C-oren.md" in line for line in b_err + b_warn):
     missing.append(("C10", "C-oren.md complet signalé à tort"))
 print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1} cas attendus détectés")
