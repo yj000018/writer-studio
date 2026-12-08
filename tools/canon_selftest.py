@@ -309,6 +309,43 @@ with _tf.TemporaryDirectory() as tmp:
     f3.write_text(f3.read_text(encoding="utf-8") + "\nDeuxième paragraphe.\n" + "mot " * 1500 + "fin\n", encoding="utf-8")
     tx = canon_export(lt, "x")["nodes"]["T-A3"]["text"]
     app_cases.append(("\n\nDeuxième paragraphe." in tx and tx.endswith("fin"), "export : texte entier, paragraphes gardés"))
+# A2 : boîte d'arrivée (propositions et manques venus de l'application)
+import json as _json, subprocess as _sp  # noqa: E402
+with _tf.TemporaryDirectory() as tmp:
+    ib = pathlib.Path(tmp, "ib")
+    _sh.copytree(crit, ib)
+    jm = pathlib.Path(tmp, "manques.md")
+    jm.write_text("| # | Date |\n|---|---|\n", encoding="utf-8")
+    env = pathlib.Path(tmp, "envois.json")
+    env.write_text(_json.dumps({
+        "propositions": [
+            {"id": "p1", "data": {"kind": "settings", "scope": "U-A1", "fx": {"nu": 70, "inconnu": 5}, "at": "2026-12-08T20:00:00Z", "status": "nouveau"}},
+            {"id": "p2", "data": {"kind": "text", "target": "T-A1", "text": "Nouvelle version.\n\nDeux paragraphes.", "at": "2026-12-08T20:01:00Z", "status": "nouveau"}},
+            {"id": "p3", "data": {"kind": "text", "target": "T-404", "text": "x", "status": "nouveau"}},
+            {"id": "p4", "data": {"kind": "settings", "scope": "U-A1", "fx": {"nu": 10}, "status": "versé"}}],
+        "manques": [{"id": "m1", "data": {"view": "editor", "target": "T-A1", "targetTitle": "T-A1", "text": "Trouver | un synonyme", "at": "2026-12-08T20:02:00Z", "status": "nouveau"}}],
+    }), encoding="utf-8")
+    r = _sp.run([sys.executable, str(root / "tools/canon_inbox.py"), str(ib), str(env), "--manques", str(jm), "--apply"], capture_output=True, text=True)
+    i_err, i_warn, _ = check(ib)
+    inbox_cases = [
+        (r.returncode == 0 and "p1, p2, m1" in r.stdout and "ignoré : p3" in r.stdout and "p4" not in r.stdout.split("Traités")[-1], "envois traités, inconnus ignorés, déjà versés sautés"),
+        ((ib / "inbox/R-APP-p1.md").exists() and "fx_nu: 70" in (ib / "inbox/R-APP-p1.md").read_text(encoding="utf-8") and "inconnu" not in (ib / "inbox/R-APP-p1.md").read_text(encoding="utf-8"), "réglage proposé versé, effets inconnus écartés"),
+        ("ws_variant_group: G-T-A1" in (ib / "L6/t1.md").read_text(encoding="utf-8") and (ib / "inbox/V-APP-p2.md").exists(), "variante proposée liée au bloc visé"),
+        (not any(x.startswith(("C13", "C14", "C10")) and "inbox" in x for x in i_err), "nœuds versés conformes"),
+        ("APP-m1" in jm.read_text(encoding="utf-8") and "Trouver / un synonyme" in jm.read_text(encoding="utf-8"), "manque ajouté au journal"),
+    ]
+    # storyboard : sections rétablies ; journal absent : rien n'est écrit
+    ib2 = pathlib.Path(tmp, "ib2")
+    _sh.copytree(demo, ib2)
+    env2 = pathlib.Path(tmp, "env2.json")
+    env2.write_text(_json.dumps({"propositions": [{"id": "s1", "data": {"kind": "text", "target": "S-1", "text": "Flux : a\n\nMessage : 1\n\nSituation : b\n\nContexte : c\n\nMétaphore : d\n\nTrame : e", "status": "nouveau"}}],
+                                 "manques": [{"id": "m2", "data": {"text": "x", "status": "nouveau"}}]}), encoding="utf-8")
+    r2 = _sp.run([sys.executable, str(root / "tools/canon_inbox.py"), str(ib2), str(env2), "--manques", str(pathlib.Path(tmp, "absent.md")), "--apply"], capture_output=True, text=True)
+    inbox_cases.append((r2.returncode == 1 and not (ib2 / "inbox").exists(), "journal illisible : rien n'est écrit"))
+    r3 = _sp.run([sys.executable, str(root / "tools/canon_inbox.py"), str(ib2), str(env2), "--manques", str(jm), "--apply"], capture_output=True, text=True)
+    inbox_cases.append((r3.returncode == 0 and "**Situation :** b" in (ib2 / "inbox/V-APP-s1.md").read_text(encoding="utf-8")
+                        and not any("V-APP-s1" in x and "absente" in x for x in check(ib2)[1]), "storyboard : sections rétablies"))
+    app_cases += inbox_cases
 missing += [("APP", label) for ok, label in app_cases if not ok]
 c14 += [None] * len(app_cases)
 c12 += c14
