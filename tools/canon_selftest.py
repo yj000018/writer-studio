@@ -247,6 +247,27 @@ courbes_cases = [
 ]
 missing += [("COURBES", label) for ok, label in courbes_cases if not ok]
 c14 += [None] * (1 + len(courbes_cases))
+# Carnet partagé (C15, ordre du jour)
+from canon_carnet import model as carnet_model  # noqa: E402
+for needle in ("ws_role inconnu : sorcier", "ws_target ne vise pas un nœud existant : T-404"):
+    if not any(x.startswith("C15") and "C-3.md" in x and needle in x for x in k_err):
+        missing.append(("C15", needle))
+cn = carnet_model(crit, "x")
+carnet_cases = [
+    (any(g["target"] == "T-A1" and g["entries"][0]["role"] == "critiques" for g in cn["notebook"]), "entrée groupée par cible et rôle"),
+    (any(a["kind"] == "corriger" for a in cn["agenda"]), "erreurs à l'ordre du jour"),
+    (any(a["kind"] == "choisir" for a in carnet_model(demo, "x")["agenda"]), "variantes à choisir à l'ordre du jour"),
+    (not any("C-1" in str(a["items"]) for a in cn["agenda"] if a["kind"] == "valider"), "entrées de carnet hors des validations"),
+    (any("r-bad.md" in str(a["items"]) for a in cn["agenda"] if a["kind"] == "valider"), "réglage proposé à valider"),
+]
+with _tf.TemporaryDirectory() as tmp:
+    sg = pathlib.Path(tmp, "sg")
+    _sh.copytree(demo, sg)
+    (sg / "L4/S-1B.md").unlink()
+    carnet_cases.append((any("S-1A.md" in str(a["items"]) for a in carnet_model(sg, "x")["agenda"] if a["kind"] == "valider"),
+                         "variante seule de son groupe gardée à valider"))
+missing += [("CARNET", label) for ok, label in carnet_cases if not ok]
+c14 += [None, None] + [None] * len(carnet_cases)
 c12 += c14
 
 # Bible assemblée (étape 2) — mêmes jeux d'essai

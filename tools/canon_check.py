@@ -20,6 +20,8 @@ Contrôles (règles issues de SPEC-v3, CONTRATS-v3 et du test T01) :
       (avertissement). Les variantes non choisies restent gardées, en proposition.
   C14 critiques (spec/CRITIQUES-v1.md) : réglages (`settings`, portée, effets fx_ 0..100, un seul
       validé par portée) et évaluations (`evaluation`, cible, notes sc_ 1..5) bien formés
+  C15 carnet partagé (tools/canon_carnet.py) : entrées `carnet` avec rôle et genre connus, cible
+      existante, jamais validées
       (character, place, teacher, motif) — erreur si le nœud est validé, avertissement sinon ;
       renvois `ws_id` des sections Apparitions / Occurrences (avertissement s'ils sont inconnus
       ou ne visent pas une unité `unit` / `beat`) ;
@@ -170,6 +172,10 @@ def check(canon_dir):
     crit_errors, crit_warnings = canon_critiques.check(nodes)
     errors += crit_errors
     warnings += crit_warnings
+    from canon_carnet import check_carnet  # import tardif : canon_carnet importe ce module
+    carnet_errors, carnet_warnings = check_carnet(nodes)
+    errors += carnet_errors
+    warnings += carnet_warnings
     return errors, warnings, len(nodes)
 
 

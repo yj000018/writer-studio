@@ -14,3 +14,4 @@ Canon **fictif** pour l'auto-test de C14, des réglages hérités, des notes et 
 | `R-T1` : réglage porté par le bloc de texte `T-A1` (ouvert 40) | portée acceptée ; profil effectif de `T-A1` : ouvert 40 (bloc) |
 | `T-A2` : note éditoriale en citation (« maison » ×3) | ignorée par le rapport de liaison |
 | `U-A1` : ws_tension 2 ; `U-A2` : ws_tension 9 | courbe : tension 2 au rang 1 ; C11 : tension hors 1..5 (avertissement), trou au rang 2 |
+| `C-1`, `C-2` : entrées de carnet (Critiques, Maïeute) ; `C-3` : rôle inconnu, cible inconnue | carnet groupé par cible ; C15 : deux erreurs |
