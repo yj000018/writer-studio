@@ -8,6 +8,7 @@
 
 | Besoin | Document |
 |---|---|
+| Ouvrir l'application (version publiée, lecture du canon Ludivine ; envois en issues GitHub) | https://writer-studio-theta.vercel.app/ · [STUDIO-APP-v1 §4 bis](spec/STUDIO-APP-v1.md) |
 | Comprendre le studio | [spec/SPEC-v3.md](spec/SPEC-v3.md) |
 | Contrats (objets, frontières, états) | [spec/CONTRATS-v3.md](spec/CONTRATS-v3.md) |
 | Fiction initiatique (Ludivine) | [spec/packs/fiction-initiatique.md](spec/packs/fiction-initiatique.md) |
