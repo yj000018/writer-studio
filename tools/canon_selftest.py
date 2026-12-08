@@ -345,6 +345,15 @@ with _tf.TemporaryDirectory() as tmp:
     r3 = _sp.run([sys.executable, str(root / "tools/canon_inbox.py"), str(ib2), str(env2), "--manques", str(jm), "--apply"], capture_output=True, text=True)
     inbox_cases.append((r3.returncode == 0 and "**Situation :** b" in (ib2 / "inbox/V-APP-s1.md").read_text(encoding="utf-8")
                         and not any("V-APP-s1" in x and "absente" in x for x in check(ib2)[1]), "storyboard : sections rétablies"))
+    # Réponses de la Maïeute de l'application
+    env3 = pathlib.Path(tmp, "env3.json")
+    env3.write_text(_json.dumps({"reponses": [
+        {"id": "r1", "data": {"target": "U-A1", "section": "Leçon", "question": "Quelle leçon ?", "choice": "⭐ Laisser passer", "at": "2026-12-08T20:50:00Z", "status": "nouveau"}},
+        {"id": "r2", "data": {"target": "U-A1", "section": "", "question": "Une note ?", "choice": "Oui", "status": "nouveau"}}]}), encoding="utf-8")
+    r4 = _sp.run([sys.executable, str(root / "tools/canon_inbox.py"), str(ib), str(env3), "--apply"], capture_output=True, text=True)
+    u1 = (ib / "L3/u1.md").read_text(encoding="utf-8")
+    inbox_cases.append((r4.returncode == 0 and "**Leçon :** ⭐ Laisser passer" in u1 and "en réponse à « Quelle leçon ? »" in u1
+                        and "ws_version: 2" in u1 and (ib / "inbox/C-APP-r2.md").exists(), "réponse versée : section remplie, sourcée, version montée ; sans section : carnet"))
     app_cases += inbox_cases
 missing += [("APP", label) for ok, label in app_cases if not ok]
 c14 += [None] * len(app_cases)

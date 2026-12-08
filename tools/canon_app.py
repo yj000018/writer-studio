@@ -9,6 +9,10 @@ chapitre (marches 2 à 6), réglages hérités, ordre du jour du Coach. Lecture 
 A3 : vue Éditeur — un bloc, synonymes et réécriture selon le profil (capacité `sample`), variantes
 côte à côte, rapports en marge (échos, fidélité au storyboard, notes, profil effectif) ; une version
 proposée va dans `propositions` (jamais une validation).
+Maïeute (DY-51) : questions à boutons comme dans le chat — les sections ouvertes du canon, et trois
+questions de Claude sur un nœud, recommandation marquée ⭐, réponse libre possible ; chaque réponse
+est gardée (collection `reponses`) avec la question, les options et l'heure, puis versée au canon
+par `canon_inbox.py` comme décision sourcée.
 A1 : un bouton « Il me manque… » dans chaque vue garde la demande (vue, élément, texte) dans la
 base de la page (capacité `db`, collection `manques`) ; l'assistant la lit et la construit.
 Les réglages proposés sont gardés de même (collection `propositions`) : ce sont des propositions,
@@ -30,7 +34,7 @@ PAGE = r"""<!DOCTYPE html>
 /* VOICE: atelier calme, outil d'auteur ; IDEA: l'œuvre comme un classeur vivant ; PICTURE: arbre à gauche, liège ou carte au centre ;
    COLOUR and TYPE: bleu d'eau profonde, glace, corail pour l'action ; Georgia pour les titres, système pour l'outil ; LAYOUT: barre de vues, panneau, contenu */
 :root{color-scheme:light dark;--bg:light-dark(#f7fafc,#08131f);--ink:light-dark(#0e1b2a,#e6eef6);--mute:light-dark(#4d6075,#9fb2c6);--deep:light-dark(#0d3b66,#2f6ea5);--ice:light-dark(#e3eef7,#12273b);--card:light-dark(#fffdf7,#10202f);--line:light-dark(#c6d6e4,#24405a);--coral:#e4572e;--cork:light-dark(#e9dcc3,#2a2318);--gold:light-dark(#9a6f0c,#e3b54a)}
-*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%}body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%}body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Georgia,serif;font-weight:600;line-height:1.15;margin:0}
 button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -88,6 +92,13 @@ pre{background:var(--ice);border-radius:10px;padding:12px;font-size:13px;overflo
 .side .box{background:var(--ice);border-radius:12px;padding:12px;margin-bottom:12px}.side h3{font-size:15px;margin-bottom:6px}.side ul{margin:0;padding-left:18px;font-size:14px}
 .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}.vs .v{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font:15px/1.6 Georgia,serif;white-space:pre-wrap}
 .vs .v h4{font:600 13px system-ui;margin:0 0 6px;color:var(--mute)}
+/* Maïeute */
+.mai{height:100%;overflow:auto;padding:14px max(2vw,14px) 90px;max-width:860px}
+.mai select{min-height:40px;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.q{background:var(--ice);border-radius:14px;padding:14px;margin:12px 0}.q h3{font-size:17px;margin-bottom:4px}.q .hdr{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.opts{display:grid;gap:8px;margin-top:10px}.opt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:48px}
+.opt b{display:block}.opt span{font-size:13.5px;color:var(--mute)}.opt[aria-pressed=true]{border:2px solid var(--coral);background:light-dark(#fff1ec,#3a1a12)}
+.q input[type=text]{width:100%;min-height:44px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:8px}
 /* Ordre du jour */
 .agenda{padding:14px max(2vw,14px) 40px;overflow:auto;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-content:start}@media(max-width:860px){.agenda{grid-template-columns:1fr}}
 .agenda ol{padding-left:22px}.agenda li{margin-bottom:10px}.agenda li ul{color:var(--mute);font-size:14px;padding-left:18px}
@@ -101,6 +112,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}dialog textarea{width:100%;min-heigh
 </style></head><body>
 <header><h1>Writer Studio · __TITLE__ <small>instantané du __GEN__</small></h1>
 <nav class="tabs" role="tablist" aria-label="Vues">
+<button role="tab" data-v="maieute" aria-selected="false">Maïeute</button>
 <button role="tab" data-v="binder" aria-selected="true">Classeur</button>
 <button role="tab" data-v="mind" aria-selected="false">Carte mentale</button>
 <button role="tab" data-v="levels" aria-selected="false">Niveaux</button>
@@ -112,6 +124,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}dialog textarea{width:100%;min-heigh
 <section class="view on" id="v-binder" role="tabpanel"><div class="binder"><div class="tree" id="tree" aria-label="Classeur de l'œuvre"></div><div class="pane" id="pane" aria-live="polite"></div></div></section>
 <section class="view" id="v-mind" role="tabpanel"><div class="mm"><svg id="mm" role="img" aria-label="Carte mentale de l'œuvre"></svg><div class="hint">Clique un nœud pour l'ouvrir dans le classeur · glisse pour déplacer · molette ou pincement pour zoomer</div></div></section>
 <section class="view" id="v-levels" role="tabpanel"><div class="levels" id="levels"></div></section>
+<section class="view" id="v-maieute" role="tabpanel"><div class="mai" id="mai"></div></section>
 <section class="view" id="v-editor" role="tabpanel"><div class="editor" id="editor"></div></section>
 <section class="view" id="v-settings" role="tabpanel"><div class="settings" id="settings"></div></section>
 <section class="view" id="v-agenda" role="tabpanel"><div class="agenda" id="agenda"></div></section>
@@ -282,15 +295,48 @@ async function proposeText(){const m=document.getElementById('ed-msg');const t=e
  if(!db){m.textContent='Pas de sauvegarde ici : copie le texte dans le chat.';return}
  try{await db.collection('propositions').doc(new Date().toISOString().replace(/[:.]/g,'-')).set({kind:'text',target:edId,text:t,at:new Date().toISOString(),status:'nouveau'});m.textContent='Proposition envoyée : l\'assistant la versera au canon comme variante, à valider.'}
  catch(e){m.textContent='L\'envoi a échoué : copie le texte dans le chat.'}}
-(async()=>{try{sample=window.claude?await window.claude.use('sample'):null}catch(e){sample=null}if(view==='editor')renderEditor()})();
+(async()=>{try{sample=window.claude?await window.claude.use('sample'):null}catch(e){sample=null}if(view==='editor')renderEditor();if(view==='maieute')renderMai()})();
+/* ---------- Maïeute (questions à boutons) ---------- */
+const OPEN=/^\s*(non\s+décidée?s?|à\s+décider|à\s+poser)/i;let maiTarget=null,maiQs=[],maiBusy=false;
+function openQuestions(){const out=[];for(const n of Object.values(N)){if(PASSIVE.has(n.type))continue;for(const sct of n.sections){if(OPEN.test(sct.t))out.push({target:n.id,section:sct.l,question:`${sct.l} — ${n.title} : qu'en décides-tu ?`,header:sct.l,options:[],from:'canon'})}}return out}
+function contextOf(id){const n=N[id];if(!n)return'';const up=[...n.derives,n.unit,n.volume].filter(Boolean).map(i=>N[i]).filter(Boolean);
+ const show=x=>`[${x.id}] ${x.title} (${x.type}, ${x.status}) : `+x.sections.filter(s=>!/^Source|^Révision|^Revalidation/.test(s.l)).map(s=>s.l+' : '+s.t).join(' | ').slice(0,900);
+ const vision=Object.values(N).filter(x=>x.level==='L0').map(x=>x.title+' : '+(x.sections.find(s=>s.l==='Décision')?.t||'')).join(' | ').slice(0,1500);
+ return `Vision (L0) : ${vision}\nNœud : ${show(n)}${n.text?'\nTexte : '+n.text.slice(0,800):''}\nAu-dessus : ${up.map(show).join('\n')}`}
+async function askClaude(target,openOne){const r=await sample.json(`Tu es la Maïeute d'un studio d'écriture : tu fais accoucher l'auteur, tu ne décides jamais à sa place. ${openOne?`Prépare UNE question pour décider la section « ${openOne} » du nœud ci-dessous`:'Pose les TROIS questions les plus utiles pour avancer le nœud ci-dessous'}, chacune avec 2 ou 3 options courtes et distinctes, la première étant ta recommandation. Ne propose rien qui contredise la vision ; jamais de morale énoncée, de solennité ni de consolation facile. Chaque option : un libellé de 1 à 5 mots et une description d'une ligne. Indique pour chaque question la section du nœud qu'elle remplit (son libellé exact) si elle en remplit une, sinon une chaîne vide.\n\n${contextOf(target)}\n\nRéponds en JSON : {"questions":[{"header":"…","question":"…","section":"…","options":[{"label":"…","description":"…"}]}]}`);
+ return (r&&Array.isArray(r.questions)?r.questions:[]).slice(0,3).map(q=>({target,section:String(q.section||openOne||''),header:String(q.header||'Question').slice(0,24),question:String(q.question||''),options:(Array.isArray(q.options)?q.options:[]).slice(0,4).map(o=>({label:String(o.label||''),description:String(o.description||'')})),from:'claude'})).filter(q=>q.question&&q.options.length)}
+function renderMai(){const el=document.getElementById('mai');const nodesList=Object.values(N).filter(n=>!PASSIVE.has(n.type)).sort((a,b)=>(a.level||'').localeCompare(b.level||'')||a.title.localeCompare(b.title));
+ if(!maiTarget)maiTarget=(Object.values(N).find(n=>n.type==='unit')||nodesList[0]||{}).id;const open=openQuestions();
+ el.innerHTML=`<h2 style="font-size:22px">Maïeute</h2><p class="mute">Comme dans le chat : trois questions à la fois, la recommandation marquée ⭐, un clic pour répondre ou ta propre réponse. Tes réponses sont gardées avec la question et l'heure ; elles entrent au canon comme décisions sourcées (ta réponse fait foi), au plus tard à la tâche du soir.</p>
+ ${open.length?`<h3 style="font-size:16px;margin-top:14px">Ce qui reste ouvert dans le canon</h3>${open.map((q,i)=>`<div class="q"><div class="hdr">${esc(q.header)}</div><h3>${esc(q.question)}</h3><div class="row"><button class="btn ghost" type="button" data-prep="${i}">Proposer des réponses</button></div></div>`).join('')}`:''}
+ <h3 style="font-size:16px;margin-top:18px">Avancer un nœud</h3><label for="mai-sel" class="mute">Nœud :</label> <select id="mai-sel">${nodesList.map(n=>`<option value="${esc(n.id)}" ${n.id===maiTarget?'selected':''}>${esc((n.level||'')+' · '+n.title)}</option>`).join('')}</select>
+ <div class="row"><button class="btn" id="mai-ask" type="button" ${maiBusy?'disabled':''}>Trois questions sur ce nœud</button><span class="mute" id="mai-msg" aria-live="polite">${sample?'':'Les questions de Claude sont indisponibles dans cette vue ; les questions ouvertes du canon restent, à remplir en texte libre.'}</span></div>
+ <div id="mai-qs"></div><div class="row" id="mai-send-row" hidden><button class="btn" id="mai-send" type="button">Envoyer mes réponses</button><span class="mute" id="mai-sent" aria-live="polite"></span></div>`;
+ document.getElementById('mai-sel').onchange=e=>{maiTarget=e.target.value};
+ document.getElementById('mai-ask').onclick=async()=>{if(!sample){return}maiBusy=true;const m=document.getElementById('mai-msg');m.textContent='La Maïeute prépare ses questions…';document.getElementById('mai-ask').disabled=true;
+  try{maiQs=await askClaude(maiTarget,null);m.textContent=maiQs.length?'':'Aucune question reçue.'}catch(e){m.textContent=e&&e.code==='rate_limited'?'Trop de demandes : réessaie dans un moment.':'La Maïeute n\'a pas répondu.'}maiBusy=false;document.getElementById('mai-ask').disabled=false;renderQs()};
+ el.querySelectorAll('[data-prep]').forEach(b=>b.onclick=async()=>{const q=open[+b.dataset.prep];if(!sample){maiQs=[{...q,options:[]}];renderQs();return}b.disabled=true;b.textContent='Préparation…';
+  try{const got=await askClaude(q.target,q.section);maiQs=got.length?got:[{...q,options:[]}]}catch(e){maiQs=[{...q,options:[]}]}renderQs();document.getElementById('mai-qs').scrollIntoView({behavior:'smooth'})});
+ renderQs()}
+function renderQs(){const box=document.getElementById('mai-qs');if(!box)return;box.innerHTML=maiQs.map((q,i)=>`<div class="q" data-q="${i}"><div class="hdr">${esc(q.header)} · ${esc(N[q.target]?.title||q.target)}${q.section?' · section '+esc(q.section):''}</div><h3>${esc(q.question)}</h3>
+ <div class="opts">${q.options.map((o,j)=>`<button type="button" class="opt" data-o="${j}" aria-pressed="${q.choice===j}"><b>${j===0?'⭐ ':''}${esc(o.label)}</b><span>${esc(o.description)}</span></button>`).join('')}</div>
+ <input type="text" data-free="${i}" placeholder="Ta propre réponse (facultatif)" value="${esc(q.free||'')}"></div>`).join('');
+ box.querySelectorAll('.q').forEach(d=>{const q=maiQs[+d.dataset.q];d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{q.choice=+b.dataset.o;q.free='';renderQs()});d.querySelector('[data-free]').oninput=e=>{q.free=e.target.value;if(q.free)q.choice=null;d.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed','false'))}});
+ document.getElementById('mai-send-row').hidden=!maiQs.length}
+document.addEventListener('click',async e=>{if(e.target.id!=='mai-send')return;const m=document.getElementById('mai-sent');const ans=maiQs.filter(q=>q.free||q.choice!=null);
+ if(!ans.length){m.textContent='Choisis au moins une réponse.';return}if(!db){m.textContent='Pas de sauvegarde ici : recopie tes réponses dans le chat.';return}
+ let ok=0;for(const q of ans){const label=q.free?q.free:(q.choice===0?'⭐ ':'')+q.options[q.choice].label;const desc=q.free?'':q.options[q.choice].description;
+  try{await db.collection('reponses').doc(new Date().toISOString().replace(/[:.]/g,'-')+'-'+Math.random().toString(36).slice(2,7)).set({target:q.target,section:q.section||'',question:q.question,options:q.options.map((o,j)=>(j===0?'⭐ ':'')+o.label),choice:q.free?q.free:(label+(desc?' : '+desc:'')),free:!!q.free,from:q.from,at:new Date().toISOString(),status:'nouveau'});q.sent=true;ok++}catch(err){q.sent=false}}
+ const failed=ans.filter(q=>!q.sent).length;maiQs=maiQs.filter(q=>!q.sent);renderQs();
+ m.textContent=failed?`${ok} réponse(s) envoyée(s) ; ${failed} n'ont pas pu l'être et restent affichées : réessaie, ou recopie-les dans le chat.`:`${ok} réponse(s) envoyée(s). Elles entreront au canon, sourcées et datées.`});
 /* ---------- vues ---------- */
 function showView(v){view=v;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- if(v==='mind')drawMind();if(v==='levels')renderLevels();if(v==='settings')renderSettings();if(v==='editor')renderEditor();if(v==='agenda')renderAgenda()}
+ if(v==='mind')drawMind();if(v==='levels')renderLevels();if(v==='settings')renderSettings();if(v==='editor')renderEditor();if(v==='maieute')renderMai();if(v==='agenda')renderAgenda()}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.v)});
 new ResizeObserver(()=>{if(view==='mind')drawMind()}).observe(mm);
 renderTree();renderPane();
 /* ---------- A1 : « Il me manque… » et propositions (db) ---------- */
-let db=null,uid=null;const VIEWNAME={editor:'Éditeur',binder:'Classeur',mind:'Carte mentale',levels:'Niveaux',settings:'Réglages',agenda:'Ordre du jour'};
+let db=null,uid=null;const VIEWNAME={maieute:'Maïeute',editor:'Éditeur',binder:'Classeur',mind:'Carte mentale',levels:'Niveaux',settings:'Réglages',agenda:'Ordre du jour'};
 const dlg=document.getElementById('dlg'),msg=document.getElementById('dlg-msg');
 function ctx(){const target=view==='levels'?lvUnit:view==='settings'?scope:view==='editor'?edId:cur;return {view,target:target||'',targetTitle:target&&N[target]?N[target].title:(target||'')}}
 document.getElementById('fab').onclick=()=>{const c=ctx();document.getElementById('dlg-ctx').textContent=`Vue : ${VIEWNAME[c.view]}${c.targetTitle?' · élément : '+c.targetTitle:''}`;msg.textContent=db?'':'La sauvegarde n\'est pas disponible dans cette vue : copie ton texte dans le chat.';dlg.showModal();loadMine()};
