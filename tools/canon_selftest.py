@@ -293,6 +293,16 @@ with _tf.TemporaryDirectory() as tmp:
     fid_cases.append((any("loop.md" in w and w.startswith("C16") for w in f6w), "boucle de dérivation sans source signalée"))
 missing += [("FIDELITE", label) for ok, label in fid_cases if not ok]
 c14 += [None] * len(fid_cases)
+# Application (A0) : export et page
+from canon_export import export as canon_export  # noqa: E402
+ex = canon_export(demo, "démo")
+app_cases = [
+    (ex["nodes"]["S-1"]["marche"] == 3 and ex["nodes"]["S-1"]["unit"] == "U-1", "export : marche et unité d'un bloc"),
+    ("G-S1" in {n.get("variant_group") for n in ex["nodes"].values()}, "export : groupes de variantes"),
+    (ex["books"] and ex["agenda"] is not None and ex["curves"], "export : carte, ordre du jour, courbes"),
+]
+missing += [("APP", label) for ok, label in app_cases if not ok]
+c14 += [None] * len(app_cases)
 c12 += c14
 
 # Bible assemblée (étape 2) — mêmes jeux d'essai
