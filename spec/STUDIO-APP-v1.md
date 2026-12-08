@@ -44,6 +44,7 @@ Les outils construits aujourd'hui sont le **moteur** de l'application ; leurs pa
 - `tools/canon_export.py` : instantané JSON du canon (nœuds, sections, marches, carte maîtresse, ordre du jour, courbes, réglages effectifs).
 - `tools/canon_app.py` : l'application d'une page, qui embarque l'export. Vues : **Classeur** (arbre de l'œuvre, liège de fiches ou document), **Carte mentale** (arbre radial, couleur = statut, déplacement et zoom), **Niveaux** (un chapitre, marches 2 à 6 côte à côte, variantes comprises), **Réglages** (12 curseurs, valeur héritée et son origine, proposition), **Ordre du jour** (Coach et carnet).
 - **A1** : bouton « Il me manque… » dans chaque vue ; la demande (vue, élément, texte, date) est gardée dans la base de la page (collection `manques`) ; les réglages proposés vont dans `propositions`. L'assistant les lit, les verse au journal des manques ou au canon, à valider.
+- **A3 (premier jet)** : vue **Éditeur** — un bloc (texte ou storyboard) ; **synonymes** du mot sélectionné et **réécriture** selon le profil effectif, par Claude depuis la page (capacité `sample`), avec avant / après ; **variantes** de la séance côte à côte ; **rapports en marge** (profil effectif, échos, fidélité au storyboard, notes des Critiques) ; « Proposer la version en cours » l'envoie dans `propositions`, jamais au canon directement (décision DY-49 : synonymes, réécriture, variantes, rapports en marge).
 - Limite : l'application lit un instantané ; elle se régénère après chaque changement du canon (A4 : synchronisation directe).
 
 ## 5. Contraintes gardées
