@@ -300,7 +300,15 @@ app_cases = [
     (ex["nodes"]["S-1"]["marche"] == 3 and ex["nodes"]["S-1"]["unit"] == "U-1", "export : marche et unité d'un bloc"),
     ("G-S1" in {n.get("variant_group") for n in ex["nodes"].values()}, "export : groupes de variantes"),
     (ex["books"] and ex["agenda"] is not None and ex["curves"], "export : carte, ordre du jour, courbes"),
+
 ]
+with _tf.TemporaryDirectory() as tmp:
+    lt = pathlib.Path(tmp, "lt")
+    _sh.copytree(crit, lt)
+    f3 = lt / "L6/t3.md"
+    f3.write_text(f3.read_text(encoding="utf-8") + "\nDeuxième paragraphe.\n" + "mot " * 1500 + "fin\n", encoding="utf-8")
+    tx = canon_export(lt, "x")["nodes"]["T-A3"]["text"]
+    app_cases.append(("\n\nDeuxième paragraphe." in tx and tx.endswith("fin"), "export : texte entier, paragraphes gardés"))
 missing += [("APP", label) for ok, label in app_cases if not ok]
 c14 += [None] * len(app_cases)
 c12 += c14

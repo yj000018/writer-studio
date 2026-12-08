@@ -47,12 +47,13 @@ def sections_in_order(body):
             label, buf = None, []
         elif label:
             buf.append(line)
-        elif line.strip() and not line.lstrip().startswith(">"):
-            free.append(line.strip())
+        elif not line.lstrip().startswith(">"):
+            free.append(line.rstrip())
     if label:
         out.append((label, " ".join(" ".join(buf).split())))
     notes = [l.lstrip()[1:].strip() for l in body.splitlines() if l.lstrip().startswith(">")]
-    return out, " ".join(free), " ".join(notes)
+    prose = re.sub(r"\n{3,}", "\n\n", "\n".join(free)).strip()  # paragraphes gardés
+    return out, prose, " ".join(notes)
 
 
 def export(canon_dir, title):
@@ -73,7 +74,7 @@ def export(canon_dir, title):
             "informed": _list(fm.get("ws_informed_by")),
             "fx": {k[3:]: fm[k] for k in fm if k.startswith("fx_")},
             "sc": {k[3:]: fm[k] for k in fm if k.startswith("sc_")},
-            "sections": [{"l": l, "t": t} for l, t in secs], "text": free[:4000], "notes": notes[:600],
+            "sections": [{"l": l, "t": t} for l, t in secs], "text": free, "notes": notes[:600],
             **{k.replace("ws_", ""): fm.get(k) for k in KEEP if fm.get(k) not in (None, "")},
         }
     master = canon_master.model(canon_dir, title)
