@@ -302,7 +302,7 @@ async function proposeText(){const m=document.getElementById('ed-msg');const t=e
  catch(e){m.textContent='L\'envoi a échoué : copie le texte dans le chat.'}}
 (async()=>{try{sample=window.claude?await window.claude.use('sample'):null}catch(e){sample=null}if(view==='editor')renderEditor();if(view==='maieute')renderMai()})();
 /* ---------- Maïeute (questions à boutons) ---------- */
-const OPEN=/^\s*(non\s+décidée?s?|à\s+décider|à\s+poser)/i;let maiTarget=null,maiQs=[],maiBusy=false,maiChain=true,maiRounds=0;const MAI_HIST=[],MAI_DONE=new Set();const CHAIN_MAX=3;
+const OPEN=/^\s*(non\s+décidée?s?|à\s+décider|à\s+poser)/i;let maiTarget=null,maiQs=[],maiBusy=false,maiChain=true,maiRounds=0,maiPending=null;const MAI_HIST=[],MAI_DONE=new Set();const CHAIN_MAX=3;
 function openQuestions(){const out=[];for(const n of Object.values(N)){if(PASSIVE.has(n.type))continue;for(const sct of n.sections){if(OPEN.test(sct.t))out.push({target:n.id,section:sct.l,question:`${sct.l} — ${n.title} : qu'en décides-tu ?`,header:sct.l,options:[],from:'canon'})}}return out}
 function contextOf(id){const n=N[id];if(!n)return'';const up=[...n.derives,n.unit,n.volume].filter(Boolean).map(i=>N[i]).filter(Boolean);
  const show=x=>`[${x.id}] ${x.title} (${x.type}, ${x.status}) : `+x.sections.filter(s=>!/^Source|^Révision|^Revalidation/.test(s.l)).map(s=>s.l+' : '+s.t).join(' | ').slice(0,900);
@@ -319,27 +319,27 @@ function renderMai(){const el=document.getElementById('mai');const nodesList=Obj
  <div class="row"><button class="btn" id="mai-ask" type="button" ${maiBusy?'disabled':''}>Trois questions sur ce nœud</button><span class="mute" id="mai-msg" aria-live="polite">${sample?'':'Les questions de Claude sont indisponibles dans cette vue ; les questions ouvertes du canon restent, à remplir en texte libre.'}</span></div>
  <div id="mai-qs"></div><div class="row" id="mai-send-row" hidden><button class="btn" id="mai-send" type="button">Envoyer mes réponses</button><label class="mute"><input type="checkbox" id="mai-chain" ${maiChain?'checked':''} ${sample?'':'disabled'}> Enchaîner trois nouvelles questions</label><span class="mute" id="mai-sent" aria-live="polite"></span></div>
  <div id="mai-next"></div><div id="mai-hist"></div>`;
- document.getElementById('mai-chain').onchange=e=>{maiChain=e.target.checked};renderHist();
+ document.getElementById('mai-chain').onchange=e=>{maiChain=e.target.checked};renderHist();if(maiPending)(maiPending.kind==='pause'?offerPause:offerNext)(maiPending.target);
  document.getElementById('mai-sel').onchange=e=>{maiTarget=e.target.value};
- document.getElementById('mai-ask').onclick=async()=>{if(!sample){return}maiRounds=0;const nb=document.getElementById('mai-next');if(nb)nb.innerHTML='';maiBusy=true;const m=document.getElementById('mai-msg');m.textContent='La Maïeute prépare ses questions…';document.getElementById('mai-ask').disabled=true;
+ document.getElementById('mai-ask').onclick=async()=>{if(!sample){return}maiRounds=0;maiPending=null;const nb=document.getElementById('mai-next');if(nb)nb.innerHTML='';maiBusy=true;const m=document.getElementById('mai-msg');m.textContent='La Maïeute prépare ses questions…';document.getElementById('mai-ask').disabled=true;
   try{maiQs=await askClaude(maiTarget,null);maiRounds=maiQs.length?1:0;m.textContent=maiQs.length?'':'Aucune question reçue.'}catch(e){m.textContent=e&&e.code==='rate_limited'?'Trop de demandes : réessaie dans un moment.':'La Maïeute n\'a pas répondu.'}maiBusy=false;document.getElementById('mai-ask').disabled=false;renderQs()};
  el.querySelectorAll('[data-prep]').forEach(b=>b.onclick=async()=>{const q=open[+b.dataset.prep];if(!sample){maiQs=[{...q,options:[]}];renderQs();return}b.disabled=true;b.textContent='Préparation…';
   try{const got=await askClaude(q.target,q.section);maiQs=got.length?got:[{...q,options:[]}]}catch(e){maiQs=[{...q,options:[]}]}renderQs();document.getElementById('mai-qs').scrollIntoView({behavior:'smooth'})});
  renderQs()}
-function nextNode(cur){const byRel=Object.fromEntries(Object.values(N).map(n=>[n.rel,n.id]));const seen=new Set([cur,...MAI_DONE]);
- for(const a of D.agenda)if(a.kind!=='lire')for(const it of a.items){const id=byRel[it];if(id&&!seen.has(id)&&!PASSIVE.has(N[id].type))return id}
+function nextNode(cur){const seen=new Set([cur,...MAI_DONE]);
+ for(const a of D.agenda)for(const id of (a.targets||[]))if(N[id]&&!seen.has(id)&&!PASSIVE.has(N[id].type))return id
  for(const q of openQuestions())if(!seen.has(q.target))return q.target;return null}
 async function chainAsk(target,next,m){const ask=document.getElementById('mai-ask');maiBusy=true;maiTarget=target;const sel=document.getElementById('mai-sel');if(sel)sel.value=target;if(ask)ask.disabled=true;
- const box=document.getElementById('mai-next');if(box)box.innerHTML='';const before=maiQs;const tail=' La Maïeute prépare les trois suivantes…';m.textContent=(m.textContent||'')+tail;
+ maiPending=null;const box=document.getElementById('mai-next');if(box)box.innerHTML='';const before=maiQs;const tail=' La Maïeute prépare les trois suivantes…';m.textContent=(m.textContent||'')+tail;
  try{const got=await askClaude(target,null,next);m.textContent=m.textContent.replace(tail,'');if(got.length){if(maiQs===before)maiQs=got;maiRounds++}else{MAI_DONE.add(target);offerNext(target)}}
  catch(err){m.textContent=m.textContent.replace(tail,' La Maïeute n\'a pas répondu ; « Trois questions sur ce nœud » pour relancer.')}
  maiBusy=false;if(ask)ask.disabled=false;renderQs()}
-function offerNext(cur){const box=document.getElementById('mai-next');if(!box)return;const nn=nextNode(cur);
+function offerNext(cur){maiPending={kind:'next',target:cur};const box=document.getElementById('mai-next');if(!box)return;const nn=nextNode(cur);
  box.innerHTML=`<div class="q"><h3>Plus rien d'utile à demander sur « ${esc(N[cur]?.title||cur)} ».</h3>${nn?`<div class="row"><button class="btn" type="button" id="mai-go">⭐ Passer à « ${esc(N[nn].title)} »</button><button class="btn ghost" type="button" id="mai-stop">M'arrêter là</button></div>`:'<p class="mute">Rien d\'autre d\'ouvert dans l\'ordre du jour.</p>'}</div>`;
- if(nn){document.getElementById('mai-go').onclick=()=>{maiRounds=0;chainAsk(nn,false,document.getElementById('mai-sent'))};document.getElementById('mai-stop').onclick=()=>{box.innerHTML=''}}}
-function offerPause(target){const box=document.getElementById('mai-next');if(!box)return;
+ if(nn){document.getElementById('mai-go').onclick=()=>{maiPending=null;maiRounds=0;chainAsk(nn,false,document.getElementById('mai-sent'))};document.getElementById('mai-stop').onclick=()=>{maiPending=null;box.innerHTML=''}}}
+function offerPause(target){maiPending={kind:'pause',target};const box=document.getElementById('mai-next');if(!box)return;
  box.innerHTML=`<div class="q"><h3>${CHAIN_MAX} séries d'affilée sur ce nœud. On continue ?</h3><div class="row"><button class="btn" type="button" id="mai-more">⭐ Continuer (3 questions)</button><button class="btn ghost" type="button" id="mai-stop">Faire une pause</button></div></div>`;
- document.getElementById('mai-more').onclick=()=>{maiRounds=0;chainAsk(target,true,document.getElementById('mai-sent'))};document.getElementById('mai-stop').onclick=()=>{box.innerHTML=''}}
+ document.getElementById('mai-more').onclick=()=>{maiPending=null;maiRounds=0;chainAsk(target,true,document.getElementById('mai-sent'))};document.getElementById('mai-stop').onclick=()=>{maiPending=null;box.innerHTML=''}}
 function renderHist(){const el=document.getElementById('mai-hist');if(!el)return;el.innerHTML=MAI_HIST.length?`<h3 style="font-size:16px;margin-top:18px">Fil de la séance (${MAI_HIST.length})</h3><ol class="mute">${MAI_HIST.map(x=>`<li><b>${esc(x.question)}</b> → ${esc(x.choice)} <span>(${esc(N[x.target]?.title||x.target)})</span></li>`).join('')}</ol>`:''}
 function renderQs(){const box=document.getElementById('mai-qs');if(!box)return;box.innerHTML=maiQs.map((q,i)=>`<div class="q" data-q="${i}"><div class="hdr">${esc(q.header)} · ${esc(N[q.target]?.title||q.target)}${q.section?' · section '+esc(q.section):''}</div><h3>${esc(q.question)}</h3>
  <div class="opts">${q.options.map((o,j)=>`<button type="button" class="opt" data-o="${j}" aria-pressed="${q.choice===j}"><b>${j===0?'⭐ ':''}${esc(o.label)}</b><span>${esc(o.description)}</span></button>`).join('')}</div>
