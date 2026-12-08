@@ -3,12 +3,15 @@
 Usage :
   python3 tools/canon_inbox.py CHEMIN/VERS/canon ENVOIS.json [--manques spec/JOURNAL-MANQUES.md] [--apply]
 
-ENVOIS.json : {"manques": [{"id", "data"}…], "propositions": [{"id", "data"}…]}, tels que la base de
+ENVOIS.json : {"manques": […], "propositions": […], "reponses": […]} (chaque élément : {"id", "data"}), tels que la base de
 la page les rend (l'assistant les lit avec ses outils et les enregistre dans ce fichier).
 - Proposition `settings` → nœud `settings` proposé (`inbox/R-….md`), portée et effets fx_.
 - Proposition `text` → nœud de même type que le bloc visé, **variante proposée** (`inbox/V-….md`),
   même unité, même marche, mêmes parents ; le bloc visé et la variante partagent `ws_variant_group`
   (ajouté au bloc visé s'il n'en a pas). C13 garde au plus une variante validée.
+- Réponse de la Maïeute de l'application (collection `reponses`) : si elle vise une section d'un
+  nœud, la section est remplie avec le choix de Yannick, la source est citée et datée (T01) et la
+  version monte ; sinon, la réponse arrive au carnet pour l'assistant.
 - Demande « Il me manque… » → une ligne du journal des manques (`--manques`).
 Rien n'est jamais validé ici : tout arrive en `proposed`, avec la date d'envoi comme source.
 Par défaut : simulation (liste de ce qui serait écrit). Avec --apply : écrit, et affiche les id
@@ -35,6 +38,21 @@ def _when(at):
     return (m.group(1), m.group(2)) if m else ("AAAA-MM-JJ", "HH:MM")
 
 
+def answer_section(text, section, choice, src):
+    """Remplit (ou ajoute) la section « **section :** » avec la réponse choisie, ajoute la source
+    citée et datée, et monte ws_version d'un cran. Le statut du nœud ne change pas."""
+    head_end = text.find("\n---", 4) + 4
+    head, body = text[:head_end], text[head_end:]
+    pat = re.compile(rf"(?ms)^\*\*{re.escape(section)}(?:\s*\([^)]*\))?\s*:\*\*.*?(?=^\*\*[^*\n]+:\*\*|^#|\Z)")
+    line = f"**{section} :** {choice}\n\n"
+    body = pat.sub(lambda m: line, body, count=1) if pat.search(body) else body.rstrip("\n") + "\n\n" + line
+    body = body.rstrip("\n") + "\n\n" + src + "\n"
+    m = re.search(r"(?m)^ws_version:\s*(\d+)", head)
+    if m:
+        head = head[:m.start(1)] + str(int(m.group(1)) + 1) + head[m.end(1):]
+    return head + body
+
+
 def plan(canon_dir, envois, manques_path=None):
     root = require_canon_dir(canon_dir)
     nodes = {}
@@ -43,7 +61,7 @@ def plan(canon_dir, envois, manques_path=None):
         if err or not fm.get("ws_id"):
             raise ValueError(f"{path}: {err or 'ws_id absent'}")
         nodes[fm["ws_id"]] = (path, fm)
-    writes, edits, rows, done, skipped = [], [], [], [], []
+    writes, edits, rows, done, skipped, answers = [], [], [], [], [], []
     for item in envois.get("propositions", []):
         doc_id, d = item.get("id"), item.get("data") or {}
         if d.get("status") not in (None, "nouveau"):
@@ -92,6 +110,28 @@ def plan(canon_dir, envois, manques_path=None):
             done.append(doc_id)
         else:
             skipped.append((doc_id, f"genre inconnu : {d.get('kind')}"))
+    for item in envois.get("reponses", []):
+        doc_id, d = item.get("id"), item.get("data") or {}
+        if d.get("status") not in (None, "nouveau"):
+            continue
+        day, hm = _when(d.get("at"))
+        target, section = d.get("target"), str(d.get("section") or "").strip()
+        choice = " ".join(str(d.get("choice", "")).split())
+        question = " ".join(str(d.get("question", "")).split())
+        if target not in nodes or not choice:
+            skipped.append((doc_id, f"réponse sans cible connue ou sans choix : {target}"))
+            continue
+        tpath, tfm = nodes[target]
+        src = (f"**Source ({section or 'réponse'}, application) :** « {choice} » ({day} {hm}), en réponse à « {question} » "
+               f"(Maïeute de l'application, base de la page `reponses/{doc_id}`).")
+        if section:
+            answers.append((tpath, section, choice, src))
+        else:
+            wid = f"C-APP-{_slug(doc_id)}"
+            writes.append((root / "inbox" / f"{wid}.md", "\n".join(["---", f'title: "Réponse — {question[:60].replace(chr(34), "")}"', "tags: [type/meta, status/draft]", "type: meta",
+                          "element: UNIVERSEL", "status: draft", f"updated: {day}", f"ws_id: {wid}", "ws_type: carnet", "ws_level: L6", "ws_origin: Y",
+                          "ws_status: proposed", "ws_role: maieute", "ws_kind: note", f"ws_target: {target}", "ws_version: 1", "---", ""]) + f"\n{src}\n"))
+        done.append(doc_id)
     for item in envois.get("manques", []):
         doc_id, d = item.get("id"), item.get("data") or {}
         if d.get("status") not in (None, "nouveau"):
@@ -101,7 +141,7 @@ def plan(canon_dir, envois, manques_path=None):
         text = " ".join(str(d.get("text", "")).split()).replace("|", "/")
         rows.append(f"| APP-{_slug(doc_id)} | {day} {hm} | application ({where}) | « {text} » (demande de Yannick, base de la page `manques/{doc_id}`) | à analyser | ouvert |")
         done.append(doc_id)
-    return writes, edits, rows, done, skipped
+    return writes, edits, rows, done, skipped, answers
 
 
 def main(argv):
@@ -111,7 +151,7 @@ def main(argv):
     try:
         envois = json.loads(pathlib.Path(argv[2]).read_text(encoding="utf-8"))
         manques = argv[argv.index("--manques") + 1] if "--manques" in argv else None
-        writes, edits, rows, done, skipped = plan(argv[1], envois, manques)
+        writes, edits, rows, done, skipped, answers = plan(argv[1], envois, manques)
     except (CanonPathError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(f"ERREUR : {exc}")
         return 1
@@ -121,6 +161,8 @@ def main(argv):
         print(f"champ : {p} ← {k}: {v}")
     for r in rows:
         print(f"manque : {r}")
+    for p, sec, choice, _ in answers:
+        print(f"réponse : {p} ← {sec} : {choice}")
     for i, why in skipped:
         print(f"ignoré : {i} ({why})")
     if rows and not manques:
@@ -145,6 +187,8 @@ def main(argv):
             p.write_text(content, encoding="utf-8")
         for p, k, v in edits:
             p.write_text(set_field(p.read_text(encoding="utf-8"), k, v, add_after="ws_status"), encoding="utf-8")
+        for p, sec, choice, src in answers:
+            p.write_text(answer_section(p.read_text(encoding="utf-8"), sec, choice, src), encoding="utf-8")
         print("Traités (à marquer « versé ») : " + ", ".join(done) if done else "Rien à verser.")
     else:
         print("Simulation : rien n'est écrit (ajoute --apply).")
