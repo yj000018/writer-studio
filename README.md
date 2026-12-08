@@ -13,6 +13,7 @@
 | Fiction initiatique (Ludivine) | [spec/packs/fiction-initiatique.md](spec/packs/fiction-initiatique.md) |
 | Essais et visions (ELYSIUM…) | [spec/packs/essai-vision.md](spec/packs/essai-vision.md) |
 | Feuille de route 2027 | [spec/ROADMAP-2027.md](spec/ROADMAP-2027.md) |
+| Maïeute : questions L0 et premier test | [spec/maieutique/PROTOCOLE-L0.md](spec/maieutique/PROTOCOLE-L0.md) |
 | Décisions | [ADR-0001](spec/decisions/ADR-0001-noyau-generique-deux-modes.md) · [ADR-0002](spec/decisions/ADR-0002-fusion-v3.md) |
 | Ce qui vient d'où | [MERGE-LOG.md](MERGE-LOG.md) |
 | Ce qui a été écarté | [archive/](archive/README.md) |
