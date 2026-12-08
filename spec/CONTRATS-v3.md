@@ -8,9 +8,11 @@ Fusion des contrats proposés par l'ancien studio ([interfaces et contrats §9](
 
 ## 1. Trois frontières (PROP-BOUNDARY-01, conservé)
 
-1. **Lecture pure** : statut, catalogue, artefacts, graphe. Aucune mutation, aucun appel fournisseur, aucune sélection implicite. Le mode direct n'utilise que cette frontière.
+1. **Lecture pure** : statut, catalogue, artefacts, graphe. Aucune mutation, aucun appel fournisseur, aucune sélection implicite. Le mode direct lit le canon **uniquement** par cette frontière.
 2. **Préparation** : décisions, nœuds du graphe, demandes de run. Chaque mutation porte l'identité de l'œuvre et la révision attendue.
 3. **Exécution autorisée** : run borné avec limites, approbation, idempotence. Publication, mémoire, ticket et Git sont des étapes séparées avec reçu.
+
+**Mode direct** : il génère (réponses, pages à la demande) via la frontière 3, en mode `direct` : requête unitaire plafonnée, sous une autorisation permanente bornée (plafonds par requête et par période), **sans aucune écriture dans le canon** ni dans le graphe. Ses sorties sont des `Artifact` de provenance `generated-run`, hors canon.
 
 ## 2. Objets
 
@@ -34,7 +36,7 @@ version: 3
 | Objet | Champs minimaux | Changement v3 |
 |---|---|---|
 | `WorkRef` | `work_id`, `repository`, `canon_version` | Remplace `Book` : une œuvre peut compter plusieurs volumes |
-| `RunRequest` | `request_id`, `work_id`, `target_nodes[]`, `mode` (`single_unit` / `volume` / `work`), `limits`, `effects`, `approval_ref` | `target_nodes` pointe des nœuds du graphe |
+| `RunRequest` | `request_id`, `work_id`, `target_nodes[]`, `mode` (`single_unit` / `volume` / `work` / `direct`), `limits`, `effects`, `approval_ref` | `target_nodes` pointe des nœuds du graphe |
 | `Run` | `run_id`, `request_id`, `state`, `consumed`, `canon_pack_hash` | Le hash du canon pack prouve le contexte utilisé |
 | `Artifact` | `artifact_id`, `run_id`, `node_id`, `kind`, `media_type`, `sha256`, `provenance` | Lié à un nœud du graphe |
 | `AuditReceipt` | `audit_id`, `artifact_sha256`, `criteria_version`, `reviewer`, `verdict`, `evidence_refs` | `reviewer` ≠ rôle générateur |

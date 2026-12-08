@@ -142,7 +142,7 @@ Issu du besoin explicite de Yannick (« s'arrêter à un chapitre, pour ne pas m
 |---|---|
 | Chaque run déclare ses limites : unités max, cycles de révision max, durée, tokens, coût. **Une limite absente = refus**, jamais « illimité ». | H |
 | Les limites sont vérifiées **avant chaque appel** par l'exécuteur ; retry ou modèle de repli ne contournent pas le plafond. | H |
-| Modes d'exécution : `single_unit` (calibration, tests), `volume` (après gel L3), `work` (après gel de tous les L3). Le mode « tout en un sans arrêt » n'existe pas par défaut. | H + F |
+| Modes d'exécution : `single_unit` (calibration, tests), `volume` (après gel L3), `work` (après gel de tous les L3), `direct` (requête unitaire du mode direct, sans écriture dans le canon). Le mode « tout en un sans arrêt » n'existe pas par défaut. | H + F |
 | Un seul écrivain par unité ; idempotence ; écritures atomiques ; aucun écrasement d'un texte validé. | H |
 | Publication, ingestion mémoire, clôture de ticket et commit Git sont des **effets séparés**, chacun avec son reçu. | H |
 | Rapport de coût par run (consommé vs plafond) visible dans l'interface. | F |
@@ -177,7 +177,7 @@ Changement amont → nœuds aval marqués `stale` → rapport d'impact (niveaux,
 
 | | Mode auteur | Mode direct |
 |---|---|---|
-| Canon | Lecture et écriture | **Lecture seule** (frontière « lecture pure » de H) |
+| Canon | Lecture et écriture | **Lecture seule** (frontière « lecture pure » de H) ; la génération passe par des runs `direct` plafonnés, sans écriture dans le canon ([CONTRATS-v3 §1](CONTRATS-v3.md)) |
 | Exécution | Runs budgétés, validés | Requêtes unitaires plafonnées |
 | Exemples | Pentalogie Ludivine, essais | « Demander à Ludivine », My Magic Story Book |
 | Objectif | 2027 | T4 2027 (validé Y) |
