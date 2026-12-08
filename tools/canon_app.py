@@ -1,0 +1,257 @@
+"""L'application du studio, étapes A0 + A1 (STUDIO-APP-v1, décision DY-47).
+
+Usage :
+  python3 tools/canon_app.py CHEMIN/VERS/canon -o studio.html [--titre "Nom de l'œuvre"]
+
+Une page autonome qui embarque l'export du canon (`canon_export.py`) et réunit les vues :
+classeur et tableau de liège (à la manière de Scrivener), carte mentale, niveaux de détail d'un
+chapitre (marches 2 à 6), réglages hérités, ordre du jour du Coach. Lecture seule sur le canon.
+A1 : un bouton « Il me manque… » dans chaque vue garde la demande (vue, élément, texte) dans la
+base de la page (capacité `db`, collection `manques`) ; l'assistant la lit et la construit.
+Les réglages proposés sont gardés de même (collection `propositions`) : ce sont des propositions,
+jamais des validations.
+"""
+import json
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from canon_export import export  # noqa: E402
+from canon_lib import CanonPathError  # noqa: E402
+
+PAGE = r"""<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writer Studio — __TITLE__</title>
+<meta name="claude:search" content="Application du Writer Studio : classeur et tableau de liège à la Scrivener, carte mentale de l'œuvre, niveaux de détail d'un chapitre de la vision au texte, réglages de style hérités par curseurs, ordre du jour, et bouton « Il me manque » pour demander une fonction. Ressemble à un logiciel d'écriture avec un arbre à gauche et des cartes à droite.">
+<style>
+/* VOICE: atelier calme, outil d'auteur ; IDEA: l'œuvre comme un classeur vivant ; PICTURE: arbre à gauche, liège ou carte au centre ;
+   COLOUR and TYPE: bleu d'eau profonde, glace, corail pour l'action ; Georgia pour les titres, système pour l'outil ; LAYOUT: barre de vues, panneau, contenu */
+:root{color-scheme:light dark;--bg:light-dark(#f7fafc,#08131f);--ink:light-dark(#0e1b2a,#e6eef6);--mute:light-dark(#4d6075,#9fb2c6);--deep:light-dark(#0d3b66,#2f6ea5);--ice:light-dark(#e3eef7,#12273b);--card:light-dark(#fffdf7,#10202f);--line:light-dark(#c6d6e4,#24405a);--coral:#e4572e;--cork:light-dark(#e9dcc3,#2a2318);--gold:light-dark(#9a6f0c,#e3b54a)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%}body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+header{background:var(--deep);color:#eef5fb;padding:10px max(3vw,12px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;flex:1 1 200px}header small{color:#bcd2e6}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}nav.tabs button{background:transparent;border:1px solid #5e8db8;color:#fff;border-radius:99px;padding:6px 14px;min-height:40px}
+nav.tabs button[aria-selected=true]{background:#fff;color:var(--deep);border-color:#fff}
+main{flex:1 1 auto;min-height:0}header{flex:0 0 auto}@media(max-width:760px){header{padding:8px 10px}header h1{font-size:17px}header small{display:none}nav.tabs button{padding:4px 10px;min-height:36px;font-size:14px}}
+.view{height:100%;display:none}.view.on{display:block}
+/* Classeur */
+.binder{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);height:100%}
+.tree{border-right:1px solid var(--line);overflow:auto;padding:10px 6px;background:var(--ice)}
+.tree ul{list-style:none;margin:0;padding-left:14px}.tree>ul{padding-left:0}
+.tree li>div{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;cursor:pointer;min-height:34px}
+.tree li>div:hover{background:var(--bg)}.tree li>div[aria-current=true]{background:var(--deep);color:#fff}
+.tree .tw{width:18px;flex:0 0 18px;text-align:center;color:var(--mute);border:0;background:none;padding:0}
+.tree .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:var(--line)}.dot.validated,.dot.frozen{background:#00b894}.dot.proposed{background:var(--gold)}.dot.stale{background:var(--coral)}
+.pane{overflow:auto;padding:16px max(2vw,14px) 40px}
+.pane-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.pane-head h2{font-size:22px;flex:1 1 240px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.seg button{border:0;background:none;padding:6px 14px;min-height:38px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--ice);color:var(--mute);margin:2px 4px 2px 0}
+.tag.validated,.tag.frozen{background:#d6f5ec;color:#00684f}.tag.proposed{background:light-dark(#fff1d6,#3a2c0a);color:var(--gold)}.tag.stale{background:var(--coral);color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.validated{background:#0c3a2f;color:#7fe0c4}}
+.cork{background:var(--cork);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.idx{background:var(--card);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.18);padding:10px 12px 12px;border-top:6px solid var(--line);cursor:pointer;text-align:left;border-left:0;border-right:0;border-bottom:0;display:block;width:100%}
+.idx.validated,.idx.frozen{border-top-color:#00b894}.idx.proposed{border-top-color:var(--gold)}.idx.stale{border-top-color:var(--coral)}
+.idx h3{font-size:16px;margin:4px 0}.idx p{margin:4px 0 0;font-size:13.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.steps{display:flex;gap:2px;margin-top:8px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--coral)}
+.doc{max-width:760px}.doc dl{margin:0}.doc dt{font-weight:600;margin-top:12px;color:var(--deep)}:root .doc dt{color:light-dark(#0d3b66,#8fb9e0)}.doc dd{margin:2px 0 0}
+.doc .prose{font:17px/1.7 Georgia,serif;margin:14px 0;white-space:pre-wrap}.doc .note{color:var(--mute);font-size:13.5px;border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+.meta{font-size:13px;color:var(--mute);margin-top:18px}
+@media(max-width:760px){.binder{grid-template-columns:1fr;grid-template-rows:auto 1fr}.tree{max-height:34vh;border-right:0;border-bottom:1px solid var(--line)}}
+/* Carte mentale */
+.mm{height:100%;position:relative;overflow:hidden}.mm svg{width:100%;height:100%;display:block;touch-action:none}
+.mm .n circle{stroke:var(--bg);stroke-width:2;cursor:pointer}.mm .n text{font:12px system-ui;fill:var(--ink);pointer-events:none}.mm .e{stroke:var(--line);fill:none}
+.mm .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);background:var(--bg);padding:4px 8px;border-radius:8px}
+/* Niveaux */
+.levels{padding:14px max(2vw,14px) 40px;overflow:auto;height:100%}.levels select,.settings select{min-height:40px;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:12px;overflow-x:auto;margin-top:12px;padding-bottom:8px}
+.col{background:var(--ice);border-radius:12px;padding:10px}.col h3{font-size:15px;margin-bottom:8px}.col .idx{margin-bottom:10px;cursor:default}
+.col .empty{color:var(--mute);font-size:14px;border:1px dashed var(--line);border-radius:8px;padding:10px}
+/* Réglages */
+.settings{padding:14px max(2vw,14px) 40px;overflow:auto;height:100%;max-width:900px}
+.fx{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.fx label{font-weight:600}.fx small{grid-column:1/3;color:var(--mute);font-size:13px}
+.fx input{grid-column:1/3;width:100%;accent-color:var(--coral);height:28px}.fx output{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:var(--ice);border-radius:10px;padding:12px;font-size:13px;overflow-x:auto}
+.btn{min-height:44px;padding:9px 18px;border-radius:10px;border:0;background:var(--coral);color:#fff;font-weight:600}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+/* Ordre du jour */
+.agenda{padding:14px max(2vw,14px) 40px;overflow:auto;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-content:start}@media(max-width:860px){.agenda{grid-template-columns:1fr}}
+.agenda ol{padding-left:22px}.agenda li{margin-bottom:10px}.agenda li ul{color:var(--mute);font-size:14px;padding-left:18px}
+.entry{border-left:4px solid var(--line);padding:4px 0 4px 10px;margin:8px 0;font-size:14px}.entry b{display:block;font-size:12px;color:var(--mute)}
+/* Il me manque */
+.fab{position:fixed;right:16px;bottom:16px;z-index:5;background:var(--coral);color:#fff;border:0;border-radius:99px;padding:12px 18px;min-height:48px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);max-width:min(560px,92vw);width:100%;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}dialog textarea{width:100%;min-height:120px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.mute{color:var(--mute);font-size:13.5px}
+.mine li{font-size:14px;margin:4px 0}
+</style></head><body>
+<header><h1>Writer Studio · __TITLE__ <small>instantané du __GEN__</small></h1>
+<nav class="tabs" role="tablist" aria-label="Vues">
+<button role="tab" data-v="binder" aria-selected="true">Classeur</button>
+<button role="tab" data-v="mind" aria-selected="false">Carte mentale</button>
+<button role="tab" data-v="levels" aria-selected="false">Niveaux</button>
+<button role="tab" data-v="settings" aria-selected="false">Réglages</button>
+<button role="tab" data-v="agenda" aria-selected="false">Ordre du jour</button>
+</nav></header>
+<main>
+<section class="view on" id="v-binder" role="tabpanel"><div class="binder"><div class="tree" id="tree" aria-label="Classeur de l'œuvre"></div><div class="pane" id="pane" aria-live="polite"></div></div></section>
+<section class="view" id="v-mind" role="tabpanel"><div class="mm"><svg id="mm" role="img" aria-label="Carte mentale de l'œuvre"></svg><div class="hint">Clique un nœud pour l'ouvrir dans le classeur · glisse pour déplacer · molette ou pincement pour zoomer</div></div></section>
+<section class="view" id="v-levels" role="tabpanel"><div class="levels" id="levels"></div></section>
+<section class="view" id="v-settings" role="tabpanel"><div class="settings" id="settings"></div></section>
+<section class="view" id="v-agenda" role="tabpanel"><div class="agenda" id="agenda"></div></section>
+</main>
+<button class="fab" id="fab" type="button">Il me manque…</button>
+<dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t" style="font-size:20px">Il me manque…</h2>
+<p class="mute" id="dlg-ctx"></p>
+<label for="dlg-text" class="mute">Ce qui est difficile, ou la fonction qui te manque :</label>
+<textarea id="dlg-text" placeholder="Par exemple : trouver vite un synonyme quand je relis un bloc."></textarea>
+<div class="row"><button class="btn" id="dlg-send" type="button">Envoyer</button><button class="btn ghost" id="dlg-close" type="button">Fermer</button><span class="mute" id="dlg-msg" aria-live="polite"></span></div>
+<h3 style="font-size:15px;margin-top:16px">Mes demandes</h3><ul class="mine" id="mine"><li class="mute">Chargement…</li></ul></dialog>
+<script id="canon" type="application/json">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('canon').textContent);
+const N=D.nodes;const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=D.marches;let cur=null,view='binder',mode='cork';
+const ST={validated:'validé',frozen:'figé',proposed:'proposé',stale:'périmé'};
+const stat=s=>`<span class="tag ${esc(s)}">${esc(ST[s]||s||'?')}</span>`;
+const steps=m=>`<div class="steps" aria-label="Marche ${m||0} sur 7">${M.map((_,i)=>`<i class="${i<m?'on':''}"></i>`).join('')}</div>`;
+const ord=id=>parseInt(N[id]?.order)||999;
+const PASSIVE=new Set(['carnet','evaluation','settings','mapping_rules']);
+/* ---------- l'arbre de l'œuvre ---------- */
+function kidsOf(id){return Object.keys(N).filter(k=>N[k].unit===id&&!PASSIVE.has(N[k].type)).sort((a,b)=>(N[a].marche-N[b].marche)||ord(a)-ord(b)||a.localeCompare(b))}
+function buildTree(){
+ const root={id:'__root',title:D.title,kids:[]};
+ const grp=(id,title,ids)=>({id,title,kids:ids.map(i=>({id:i,kids:[]}))});
+ const lvl=l=>Object.keys(N).filter(k=>N[k].level===l&&!['volume','unit'].includes(N[k].type)&&!N[k].unit&&!PASSIVE.has(N[k].type)).sort();
+ root.kids.push(grp('__L0','Vision (L0)',lvl('L0')));
+ root.kids.push(grp('__L1','Méta-œuvre (L1)',lvl('L1')));
+ const books=Object.keys(N).filter(k=>N[k].type==='volume').sort((a,b)=>ord(a)-ord(b));
+ for(const b of books){
+  const units=Object.keys(N).filter(k=>N[k].type==='unit'&&N[k].volume===b).sort((x,y)=>ord(x)-ord(y));
+  const bible=Object.keys(N).filter(k=>N[k].level==='L2'&&N[k].type!=='volume'&&N[k].element===N[b].element&&!PASSIVE.has(N[k].type)).sort();
+  root.kids.push({id:b,kids:[{id:'__bible_'+b,title:'Bible du livre',kids:bible.map(i=>({id:i,kids:[]}))},...units.map(u=>({id:u,kids:kidsOf(u).map(k=>({id:k,kids:[]}))}))]});
+ }
+ return root}
+const TREE=buildTree();const BYID={};(function walk(n,p){n.parent=p;BYID[n.id]=n;n.kids.forEach(k=>walk(k,n))})(TREE,null);
+const titleOf=n=>n.title||N[n.id]?.title||n.id;
+const open=new Set(['__root',...TREE.kids.map(k=>k.id)]);
+function renderTree(){const li=n=>{const has=n.kids.length,o=open.has(n.id),st=N[n.id]?.status;
+  return `<li><div data-id="${esc(n.id)}" tabindex="0" aria-current="${cur===n.id}">${has?`<button class="tw" data-tw="${esc(n.id)}" aria-label="${o?'Replier':'Déplier'}">${o?'▾':'▸'}</button>`:'<span class="tw"></span>'}${st?`<span class="dot ${esc(st)}"></span>`:''}<span>${esc(titleOf(n))}</span></div>${has&&o?`<ul>${n.kids.map(li).join('')}</ul>`:''}</li>`};
+ document.getElementById('tree').innerHTML=`<ul>${li(TREE)}</ul>`}
+document.getElementById('tree').addEventListener('click',e=>{const t=e.target.closest('[data-tw]');if(t){const id=t.dataset.tw;open.has(id)?open.delete(id):open.add(id);renderTree();return}
+ const d=e.target.closest('[data-id]');if(d)select(d.dataset.id)});
+document.getElementById('tree').addEventListener('keydown',e=>{const d=e.target.closest('[data-id]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(d.dataset.id)}});
+function select(id){cur=id;let p=BYID[id]?.parent;while(p){open.add(p.id);p=p.parent}renderTree();renderPane()}
+function synopsis(id){const n=N[id];if(!n)return'';const pick=['Décision','Leçon','Situation','Dilemme','Ce qu\'il est','Question','Moment','Flux','Élément'];
+ for(const p of pick){const s=n.sections.find(x=>x.l===p);if(s&&s.t)return s.t}return n.text||n.sections[0]?.t||''}
+function card(id){const n=N[id],bn=BYID[id];const t=n?n.title:titleOf(bn);const st=n?.status||'';
+ return `<button type="button" class="idx ${esc(st)}" data-open="${esc(id)}"><span class="tag">${esc(n?(n.type+' · '+(n.level||'')):'dossier')}</span>${st?stat(st):''}<h3>${esc(t)}</h3><p>${esc(n?synopsis(id):(bn.kids.length+' élément(s)'))}</p>${n?steps(n.marche):''}</button>`}
+function renderPane(){const p=document.getElementById('pane');const bn=BYID[cur]||TREE;const n=N[bn.id];
+ const head=`<div class="pane-head"><h2>${esc(n?n.title:titleOf(bn))}</h2>${bn.kids.length&&n?`<div class="seg" role="group" aria-label="Affichage"><button type="button" data-mode="cork" aria-pressed="${mode==='cork'}">Liège</button><button type="button" data-mode="doc" aria-pressed="${mode==='doc'}">Document</button></div>`:''}</div>`;
+ if(bn.kids.length&&(!n||mode==='cork')){p.innerHTML=head+(n?docMeta(n):'')+`<div class="cork">${bn.kids.map(k=>card(k.id)).join('')}</div>`;return}
+ p.innerHTML=head+docView(n)}
+function docMeta(n){return `<p class="mute">${stat(n.status)} ${esc(n.type)} · ${esc(n.level||'')} · marche ${n.marche||0} (${esc(M[(n.marche||1)-1]||'')})${n.version?' · v'+esc(n.version):''}</p>`}
+function docView(n){if(!n)return'<p class="mute">Choisis un élément dans le classeur.</p>';
+ const secs=n.sections.filter(s=>!/^Source|^Révision|^Revalidation/.test(s.l));
+ return `<div class="doc">${docMeta(n)}${n.notes?`<div class="note">${esc(n.notes)}</div>`:''}${n.text?`<div class="prose">${esc(n.text)}</div>`:''}<dl>${secs.map(s=>`<dt>${esc(s.l)}</dt><dd>${esc(s.t)}</dd>`).join('')}</dl>`+
+  `<p class="meta">${esc(n.id)} · ${esc(n.rel)}${n.derives.length?' · dérive de '+n.derives.map(esc).join(', '):''}</p>`+
+  `<details class="meta"><summary>Sources</summary>${n.sections.filter(s=>/^Source|^Révision|^Revalidation/.test(s.l)).map(s=>`<p>${esc(s.t)}</p>`).join('')||'<p>Aucune.</p>'}</details></div>`}
+document.getElementById('pane').addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode;renderPane();return}const o=e.target.closest('[data-open]');if(o)select(o.dataset.open)});
+/* ---------- carte mentale ---------- */
+const mm=document.getElementById('mm');let tf={x:0,y:0,k:1};
+function leaves(n){return n.kids.length?n.kids.reduce((a,k)=>a+leaves(k),0):1}
+function drawMind(){const W=mm.clientWidth||800,H=mm.clientHeight||600,R=Math.min(W,H)/2-60,depth=4;const nodes=[];
+ (function lay(n,a0,a1,d){const a=(a0+a1)/2,r=d*R/depth;nodes.push({n,a,r,d});let s=a0;const tot=leaves(n);if(d<depth)n.kids.forEach(k=>{const w=(a1-a0)*leaves(k)/tot;lay(k,s,s+w,d+1);s+=w})})(TREE,0,2*Math.PI,0);
+ const pos=o=>[W/2+Math.cos(o.a)*o.r,H/2+Math.sin(o.a)*o.r];const by=new Map(nodes.map(o=>[o.n,o]));
+ const col=o=>{const st=N[o.n.id]?.status;return st==='validated'||st==='frozen'?'#00b894':st==='proposed'?'#e3b54a':st==='stale'?'#e4572e':o.d===0?'#0d3b66':'#7f9bb5'};
+ let g=`<g transform="translate(${tf.x} ${tf.y}) scale(${tf.k})">`;
+ for(const o of nodes)if(o.n.parent&&by.get(o.n.parent)){const [x1,y1]=pos(by.get(o.n.parent)),[x2,y2]=pos(o);g+=`<path class="e" d="M${x1} ${y1}L${x2} ${y2}"/>`}
+ for(const o of nodes){const [x,y]=pos(o),r=o.d===0?16:o.d===1?10:o.d===2?7:5;const lab=titleOf(o.n);const short=lab.length>(o.d<2?26:18)?lab.slice(0,(o.d<2?25:17))+'…':lab;
+  const right=Math.cos(o.a)>=0||o.d===0;g+=`<g class="n" data-id="${esc(o.n.id)}" tabindex="0" role="button" aria-label="${esc(lab)}"><circle cx="${x}" cy="${y}" r="${r}" fill="${col(o)}"/><text x="${x+(o.d===0?0:right?r+4:-r-4)}" y="${o.d===0?y+30:y+4}" text-anchor="${o.d===0?'middle':right?'start':'end'}">${esc(short)}</text></g>`}
+ mm.innerHTML=g+'</g>'}
+let drag=null;
+mm.addEventListener('pointerdown',e=>{if(e.target.closest('.n'))return;drag={x:e.clientX-tf.x,y:e.clientY-tf.y};mm.setPointerCapture(e.pointerId)});
+mm.addEventListener('pointermove',e=>{if(!drag)return;tf.x=e.clientX-drag.x;tf.y=e.clientY-drag.y;drawMind()});
+mm.addEventListener('pointerup',()=>drag=null);
+mm.addEventListener('wheel',e=>{e.preventDefault();const k=Math.min(4,Math.max(.4,tf.k*(e.deltaY<0?1.1:.9)));const bx=mm.getBoundingClientRect(),px=e.clientX-bx.left,py=e.clientY-bx.top;tf.x=px-(px-tf.x)*k/tf.k;tf.y=py-(py-tf.y)*k/tf.k;tf.k=k;drawMind()},{passive:false});
+mm.addEventListener('click',e=>{const g=e.target.closest('.n');if(g){showView('binder');select(g.dataset.id)}});
+mm.addEventListener('keydown',e=>{const g=e.target.closest('.n');if(g&&e.key==='Enter'){showView('binder');select(g.dataset.id)}});
+/* ---------- niveaux de détail ---------- */
+let lvUnit=Object.keys(N).find(k=>N[k].type==='unit');
+function renderLevels(){const el=document.getElementById('levels');const units=Object.keys(N).filter(k=>N[k].type==='unit').sort((a,b)=>(N[a].volume||'').localeCompare(N[b].volume||'')||ord(a)-ord(b));
+ if(!units.length){el.innerHTML='<p class="mute">Aucun chapitre pour l\'instant.</p>';return}
+ const kids=Object.keys(N).filter(k=>N[k].unit===lvUnit&&!PASSIVE.has(N[k].type));
+ const col=(m,label,ids)=>`<div class="col"><h3>${m} · ${esc(label)}</h3>${ids.length?ids.map(i=>{const n=N[i];return `<div class="idx ${esc(n.status)}"><span class="tag">${esc(n.variant_group?'variante':n.type)}</span>${stat(n.status)}<h3>${esc(n.title)}</h3><p style="-webkit-line-clamp:12">${esc(n.text||n.sections.filter(s=>!/^Source|^Révision/.test(s.l)).map(s=>s.l+' : '+s.t).join(' · '))}</p></div>`}).join(''):'<div class="empty">Rien encore à cette marche.</div>'}</div>`;
+ el.innerHTML=`<label for="lv-u" class="mute">Chapitre :</label> <select id="lv-u">${units.map(u=>`<option value="${esc(u)}" ${u===lvUnit?'selected':''}>${esc(N[N[u].volume]?.title||'')} · ${esc(N[u].title)}</option>`).join('')}</select>
+ <div class="cols">${col(2,M[1],[lvUnit])}${col(3,M[2],kids.filter(k=>N[k].marche===3))}${col(4,M[3],kids.filter(k=>N[k].marche===4))}${col(5,M[4],kids.filter(k=>N[k].marche===5))}${col(6,M[5],kids.filter(k=>N[k].marche===6))}</div>`;
+ document.getElementById('lv-u').onchange=e=>{lvUnit=e.target.value;renderLevels()}}
+/* ---------- réglages ---------- */
+let scope='oeuvre';const draft={};
+function inherited(sc){const eff=D.effective[sc]||D.effective.oeuvre||{};return eff}
+function renderSettings(){const el=document.getElementById('settings');const opts=['oeuvre',...Object.keys(N).filter(k=>['volume','unit','storyboard_block','text_block'].includes(N[k].type))];
+ const eff=inherited(scope);draft[scope]=draft[scope]||{};
+ el.innerHTML=`<h2 style="font-size:22px">Réglages hérités</h2><p class="mute">Le profil d'un nœud hérite de l'œuvre, puis du livre, du chapitre et du bloc. Un réglage modifié ici devient une <b>proposition</b> : il n'agit qu'une fois validé.</p>
+ <label for="sc" class="mute">Portée :</label> <select id="sc">${opts.map(o=>`<option value="${esc(o)}" ${o===scope?'selected':''}>${esc(o==='oeuvre'?'Toute l\'œuvre':(N[o].type+' · '+N[o].title))}</option>`).join('')}</select>
+ <div>${Object.entries(D.effects).map(([k,label])=>{const inh=eff[k];const v=draft[scope][k]??(inh?inh[0]:'');return `<div class="fx"><label for="fx-${k}">${esc(label)}</label><output id="o-${k}">${v===''?'—':v}</output><input type="range" min="0" max="100" step="5" id="fx-${k}" data-k="${k}" value="${v===''?50:v}"><small>${inh?`hérité : ${inh[0]} (de ${esc(inh[1]==='oeuvre'?'l\'œuvre':N[inh[1]]?.title||inh[1])})`:'rien d\'hérité'}${draft[scope][k]!=null?' · <b>modifié</b>':''}</small></div>`}).join('')}</div>
+ <div class="row"><button class="btn" id="propose" type="button">Proposer ce réglage</button><button class="btn ghost" id="reset" type="button">Annuler mes changements</button><span class="mute" id="pmsg" aria-live="polite"></span></div><pre id="pnode"></pre>`;
+ document.getElementById('sc').onchange=e=>{scope=e.target.value;renderSettings()};
+ el.querySelectorAll('input[type=range]').forEach(i=>i.oninput=e=>{draft[scope][e.target.dataset.k]=+e.target.value;document.getElementById('o-'+e.target.dataset.k).textContent=e.target.value;showNode()});
+ document.getElementById('reset').onclick=()=>{draft[scope]={};renderSettings()};
+ document.getElementById('propose').onclick=propose;showNode()}
+function nodeText(){const d=draft[scope]||{};return ['---',`title: "Réglage — ${scope==='oeuvre'?'œuvre':N[scope].title}"`,'ws_id: À_DÉFINIR','ws_type: settings',`ws_scope: ${scope}`,'ws_origin: Y','ws_status: proposed',...Object.entries(d).map(([k,v])=>`fx_${k}: ${v}`),'ws_version: 1','---'].join('\n')}
+function showNode(){const d=draft[scope]||{};document.getElementById('pnode').textContent=Object.keys(d).length?nodeText():'Déplace un curseur pour préparer une proposition.'}
+/* ---------- ordre du jour ---------- */
+function renderAgenda(){const el=document.getElementById('agenda');
+ el.innerHTML=`<section><h2 style="font-size:21px;margin-bottom:8px">Ordre du jour du Coach</h2>${D.agenda.length?'<ol>'+D.agenda.map(a=>`<li><b>${esc(a.title)}</b><ul>${a.items.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></li>`).join('')+'</ol>':'<p class="mute">Rien à trancher.</p>'}</section>
+ <section><h2 style="font-size:21px;margin-bottom:8px">Carnet des rôles</h2>${D.notebook.map(g=>`<h3 style="font-size:16px;margin-top:10px">${esc(g.title)}</h3>${g.entries.map(e=>`<div class="entry"><b>${esc(e.role_t)} · ${esc(e.kind)}</b>${esc(e.text)}</div>`).join('')}`).join('')||'<p class="mute">Aucune entrée.</p>'}</section>`}
+/* ---------- vues ---------- */
+function showView(v){view=v;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ if(v==='mind')drawMind();if(v==='levels')renderLevels();if(v==='settings')renderSettings();if(v==='agenda')renderAgenda()}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.v)});
+new ResizeObserver(()=>{if(view==='mind')drawMind()}).observe(mm);
+renderTree();renderPane();
+/* ---------- A1 : « Il me manque… » et propositions (db) ---------- */
+let db=null,uid=null;const VIEWNAME={binder:'Classeur',mind:'Carte mentale',levels:'Niveaux',settings:'Réglages',agenda:'Ordre du jour'};
+const dlg=document.getElementById('dlg'),msg=document.getElementById('dlg-msg');
+function ctx(){const target=view==='levels'?lvUnit:view==='settings'?scope:cur;return {view,target:target||'',targetTitle:target&&N[target]?N[target].title:(target||'')}}
+document.getElementById('fab').onclick=()=>{const c=ctx();document.getElementById('dlg-ctx').textContent=`Vue : ${VIEWNAME[c.view]}${c.targetTitle?' · élément : '+c.targetTitle:''}`;msg.textContent=db?'':'La sauvegarde n\'est pas disponible dans cette vue : copie ton texte dans le chat.';dlg.showModal();loadMine()};
+document.getElementById('dlg-close').onclick=()=>dlg.close();
+document.getElementById('dlg-send').onclick=async()=>{const t=document.getElementById('dlg-text').value.trim();if(!t){msg.textContent='Écris d\'abord ce qui manque.';return}
+ if(!db){msg.textContent='Pas de sauvegarde ici : copie ton texte dans le chat.';return}
+ const c=ctx();const id=new Date().toISOString().replace(/[:.]/g,'-');
+ try{await db.collection('manques').doc(id).set({...c,text:t,at:new Date().toISOString(),status:'nouveau',snapshot:D.generated});document.getElementById('dlg-text').value='';msg.textContent='Envoyé. L\'assistant le lira et l\'ajoutera au journal des manques.';loadMine()}
+ catch(e){msg.textContent='L\'envoi a échoué : copie ton texte dans le chat.'}};
+async function loadMine(){const ul=document.getElementById('mine');if(!db){ul.innerHTML='<li class="mute">Indisponible ici.</li>';return}
+ try{const snap=await db.collection('manques').orderBy('at','desc').limit(20).get();ul.innerHTML=snap.docs.length?snap.docs.map(d=>{const x=d.data();return `<li><span class="tag">${esc(x.status)}</span>${esc(x.text)} <span class="mute">(${esc(VIEWNAME[x.view]||x.view)})</span></li>`}).join(''):'<li class="mute">Aucune demande pour l\'instant.</li>'}
+ catch(e){ul.innerHTML='<li class="mute">Lecture impossible pour l\'instant.</li>'}}
+async function propose(){const pm=document.getElementById('pmsg');const d=draft[scope]||{};if(!Object.keys(d).length){pm.textContent='Rien de modifié.';return}
+ if(!db){pm.textContent='Pas de sauvegarde ici : copie le bloc ci-dessous dans le chat.';return}
+ try{await db.collection('propositions').doc(new Date().toISOString().replace(/[:.]/g,'-')).set({kind:'settings',scope,fx:d,node:nodeText(),at:new Date().toISOString(),status:'nouveau'});pm.textContent='Proposition envoyée : l\'assistant la versera au canon, à valider.'}
+ catch(e){pm.textContent='L\'envoi a échoué : copie le bloc ci-dessous dans le chat.'}}
+(async()=>{try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}})();
+}
+</script></body></html>
+"""
+
+
+def main(argv):
+    if len(argv) < 2 or "-o" not in argv:
+        print(__doc__)
+        return 2
+    title = argv[argv.index("--titre") + 1] if "--titre" in argv else pathlib.Path(argv[1]).resolve().parent.name
+    try:
+        data = export(argv[1], title)
+    except (CanonPathError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 1
+    payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    page = PAGE.replace("__TITLE__", title.replace("<", "&lt;")).replace("__GEN__", data["generated"]).replace("__DATA__", payload)
+    pathlib.Path(argv[argv.index("-o") + 1]).write_text(page, encoding="utf-8")
+    print(f"Application écrite : {len(data['nodes'])} nœuds.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

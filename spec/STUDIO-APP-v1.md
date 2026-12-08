@@ -1,6 +1,6 @@
 # Writer Studio — l'application : vision et plan (v1)
 
-> Statut : **vision de Yannick** (message du 2026-12-08 à 19:17, texte original en annexe, journal DY-46). Le plan de construction (§3 à §5) est une **proposition de l'assistant**, à valider.
+> Statut : **vision de Yannick** (message du 2026-12-08 à 19:17, texte original en annexe, journal DY-46). Le plan A0–A4 est une proposition de l'assistant ; **A0 + A1 lancés** sur décision de Yannick (boutons « ⭐ Oui, A0 + A1 », vues « Classeur et liège », « Carte mentale », « Niveaux de détail », « Réglages », réponse reçue entre 19:19 et 19:21, journal DY-47).
 
 ## 1. Ce qui change
 
@@ -38,6 +38,13 @@ Les outils construits aujourd'hui sont le **moteur** de l'application ; leurs pa
 - **A2 — Réglages et propositions** : curseurs dans l'application ; une modification devient une **proposition** (jamais une validation silencieuse) que l'assistant verse au canon, avec source datée.
 - **A3 — Édition** : éditeur de bloc, synonymes, réécriture guidée par le profil de style, avec comparaison de variantes.
 - **A4 — Application autonome** : dépôt applicatif à part, synchronisation Git directe.
+
+## 4 bis. Réalisation A0 + A1 (2026-12-08)
+
+- `tools/canon_export.py` : instantané JSON du canon (nœuds, sections, marches, carte maîtresse, ordre du jour, courbes, réglages effectifs).
+- `tools/canon_app.py` : l'application d'une page, qui embarque l'export. Vues : **Classeur** (arbre de l'œuvre, liège de fiches ou document), **Carte mentale** (arbre radial, couleur = statut, déplacement et zoom), **Niveaux** (un chapitre, marches 2 à 6 côte à côte, variantes comprises), **Réglages** (12 curseurs, valeur héritée et son origine, proposition), **Ordre du jour** (Coach et carnet).
+- **A1** : bouton « Il me manque… » dans chaque vue ; la demande (vue, élément, texte, date) est gardée dans la base de la page (collection `manques`) ; les réglages proposés vont dans `propositions`. L'assistant les lit, les verse au journal des manques ou au canon, à valider.
+- Limite : l'application lit un instantané ; elle se régénère après chaque changement du canon (A4 : synchronisation directe).
 
 ## 5. Contraintes gardées
 
