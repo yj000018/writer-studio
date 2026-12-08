@@ -87,6 +87,10 @@ Profils par défaut pour la révision adversariale : enfant de 8 ans (lisibilit�
 
 Livre pilote : **l'Eau** (décision Y, 2026-12-07).
 
-Les deux chapitres de test « L'Enfant et la Toile du Monde » (héroïne Maïa, texte embarqué en constante dans le démonstrateur de l'ancien studio) ne font pas partie du canon. Ils servent de **contre-exemple** : ce que produit un studio sans canon pack (voir [idées écartées](../../archive/IDEES-ECARTEES.md)).
+Le texte de test « L'Enfant et la Toile du Monde » (héroïne Maïa) ne fait pas partie du canon. Il sert de **contre-exemple** : ce que produit un studio sans canon pack (voir [idées écartées](../../archive/IDEES-ECARTEES.md)). Provenance, à ne pas confondre :
+
+- **Chapitre « L'Œil de la Feuille et le Regard du Ciel »** : seul texte acquis dans ce dépôt, constante codée en dur dans le démonstrateur ([LIT-06](../../docs/research/02-catalogue-des-livrables.md)).
+- **Chapitre « Le Miroir de l'Eau et le Souffle des Racines »** : présent seulement dans le manuscrit que Yannick a transmis à Claude le 2026-12-07 ; non versé dans ce dépôt, provenance non corroborée par le dossier de récupération.
+- **« La Toile Invisible » / « Le Miroir d'Eau »** (deux chapitres, 3 130 mots) : annoncés, **non récupérés** ([LIT-07](../../docs/research/02-catalogue-des-livrables.md)).
 
 Premier chantier : **fusionner A et B** au niveau L4 (chaque leçon de B rattachée à des items du credo de A ; chaque histoire de A placée dans une unité de B). Contradictions déjà relevées : registre Notion.
