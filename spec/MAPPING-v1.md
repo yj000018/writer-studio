@@ -1,6 +1,6 @@
 # Writer Studio — Mapping v1 : orchestrer credo, éléments, chapitres, histoires, métaphores et visages
 
-> Statut : **proposition `IA`, non validée.** Demande de Yannick du 2026-12-08 (15:48) : un module dédié pour **choisir, définir, prioriser et mapper** les éléments du credo avec les éléments, les chapitres, les histoires, les métaphores et les visages ; varier les métaphores et les éléments pour **ne pas se répéter** ; garder la **cohérence** et l'**ascension** d'un chapitre à l'autre.
+> Statut : **modèle validé par Yannick le 2026-12-08, réponse reçue entre 15:49 et 15:51** (boutons « ⭐ Oui, valider » pour la cellule `binding`, « ⭐ Avertissements » pour les règles, « ⭐ Mapping puis curseurs » ; journal DY-30). Les seuils N et K restent à fixer. Demande de Yannick du 2026-12-08 (15:48) : un module dédié pour **choisir, définir, prioriser et mapper** les éléments du credo avec les éléments, les chapitres, les histoires, les métaphores et les visages ; varier les métaphores et les éléments pour **ne pas se répéter** ; garder la **cohérence** et l'**ascension** d'un chapitre à l'autre.
 > Place dans la spécification : c'est le niveau **L4 Association** de SPEC-v3 §3 (nœuds `binding` : leçon × motif × situation × credo), entre l'ossature (L3) et le storyboard (L5).
 
 ## 1. Les inventaires (ce qu'on mappe)
@@ -32,7 +32,7 @@ Un `binding` dit : **dans ce chapitre, tel message du credo est porté par telle
 
 Comme tout nœud : proposé par le studio, validé par l'auteur, propagé s'il change.
 
-## 3. Les règles d'orchestration (contrôle C12, avertissements)
+## 3. Les règles d'orchestration (contrôle C12 : avertissements, l'auteur tranche)
 
 | Règle | Contrôle |
 |---|---|
