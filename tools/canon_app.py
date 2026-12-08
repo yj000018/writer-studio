@@ -302,7 +302,7 @@ async function proposeText(){const m=document.getElementById('ed-msg');const t=e
  catch(e){m.textContent='L\'envoi a échoué : copie le texte dans le chat.'}}
 (async()=>{try{sample=window.claude?await window.claude.use('sample'):null}catch(e){sample=null}if(view==='editor')renderEditor();if(view==='maieute')renderMai()})();
 /* ---------- Maïeute (questions à boutons) ---------- */
-const OPEN=/^\s*(non\s+décidée?s?|à\s+décider|à\s+poser)/i;let maiTarget=null,maiQs=[],maiBusy=false,maiChain=true,maiRounds=0,maiPending=null;const MAI_HIST=[],MAI_DONE=new Set();const CHAIN_MAX=3;
+const OPEN=/^\s*(non\s+décidée?s?|à\s+décider|à\s+poser)/i;let maiTarget=null,maiQs=[],maiBusy=false,maiChain=true,maiRounds=0,maiPending=null,maiSeq=0;const MAI_HIST=[],MAI_DONE=new Set();const CHAIN_MAX=3;
 function openQuestions(){const out=[];for(const n of Object.values(N)){if(PASSIVE.has(n.type))continue;for(const sct of n.sections){if(OPEN.test(sct.t))out.push({target:n.id,section:sct.l,question:`${sct.l} — ${n.title} : qu'en décides-tu ?`,header:sct.l,options:[],from:'canon'})}}return out}
 function contextOf(id){const n=N[id];if(!n)return'';const up=[...n.derives,n.unit,n.volume].filter(Boolean).map(i=>N[i]).filter(Boolean);
  const show=x=>`[${x.id}] ${x.title} (${x.type}, ${x.status}) : `+x.sections.filter(s=>!/^Source|^Révision|^Revalidation/.test(s.l)).map(s=>s.l+' : '+s.t).join(' | ').slice(0,900);
@@ -321,18 +321,18 @@ function renderMai(){const el=document.getElementById('mai');const nodesList=Obj
  <div id="mai-next"></div><div id="mai-hist"></div>`;
  document.getElementById('mai-chain').onchange=e=>{maiChain=e.target.checked};renderHist();if(maiPending)(maiPending.kind==='pause'?offerPause:offerNext)(maiPending.target);
  document.getElementById('mai-sel').onchange=e=>{maiTarget=e.target.value};
- document.getElementById('mai-ask').onclick=async()=>{if(!sample){return}maiRounds=0;maiPending=null;const nb=document.getElementById('mai-next');if(nb)nb.innerHTML='';maiBusy=true;const m=document.getElementById('mai-msg');m.textContent='La Maïeute prépare ses questions…';document.getElementById('mai-ask').disabled=true;
-  try{maiQs=await askClaude(maiTarget,null);maiRounds=maiQs.length?1:0;m.textContent=maiQs.length?'':'Aucune question reçue.'}catch(e){m.textContent=e&&e.code==='rate_limited'?'Trop de demandes : réessaie dans un moment.':'La Maïeute n\'a pas répondu.'}maiBusy=false;document.getElementById('mai-ask').disabled=false;renderQs()};
- el.querySelectorAll('[data-prep]').forEach(b=>b.onclick=async()=>{const q=open[+b.dataset.prep];maiRounds=0;maiPending=null;const nb=document.getElementById('mai-next');if(nb)nb.innerHTML='';if(!sample){maiQs=[{...q,options:[]}];renderQs();return}b.disabled=true;b.textContent='Préparation…';
-  try{const got=await askClaude(q.target,q.section);maiQs=got.length?got:[{...q,options:[]}];maiRounds=got.length?1:0}catch(e){maiQs=[{...q,options:[]}]}renderQs();document.getElementById('mai-qs').scrollIntoView({behavior:'smooth'})});
+ document.getElementById('mai-ask').onclick=async()=>{if(!sample){return}const my=++maiSeq;maiRounds=0;maiPending=null;const nb=document.getElementById('mai-next');if(nb)nb.innerHTML='';maiBusy=true;const m=document.getElementById('mai-msg');m.textContent='La Maïeute prépare ses questions…';document.getElementById('mai-ask').disabled=true;
+  try{const got=await askClaude(maiTarget,null);if(my===maiSeq){maiQs=got;maiRounds=maiQs.length?1:0;m.textContent=maiQs.length?'':'Aucune question reçue.'}}catch(e){m.textContent=e&&e.code==='rate_limited'?'Trop de demandes : réessaie dans un moment.':'La Maïeute n\'a pas répondu.'}maiBusy=false;document.getElementById('mai-ask').disabled=false;renderQs()};
+ el.querySelectorAll('[data-prep]').forEach(b=>b.onclick=async()=>{const q=open[+b.dataset.prep];const my=++maiSeq;maiRounds=0;maiPending=null;const nb=document.getElementById('mai-next');if(nb)nb.innerHTML='';if(!sample){maiQs=[{...q,options:[]}];renderQs();return}b.disabled=true;b.textContent='Préparation…';
+  try{const got=await askClaude(q.target,q.section);if(my!==maiSeq)return;maiQs=got.length?got:[{...q,options:[]}];maiRounds=got.length?1:0}catch(e){if(my!==maiSeq)return;maiQs=[{...q,options:[]}]}renderQs();document.getElementById('mai-qs').scrollIntoView({behavior:'smooth'})});
  renderQs()}
 function nextNode(cur){const seen=new Set([cur,...MAI_DONE]);
  for(const a of D.agenda)for(const id of (a.targets||[]))if(N[id]&&!seen.has(id)&&!PASSIVE.has(N[id].type))return id
  for(const q of openQuestions())if(!seen.has(q.target))return q.target;return null}
 async function chainAsk(target,next,m){const ask=document.getElementById('mai-ask');maiBusy=true;maiTarget=target;const sel=document.getElementById('mai-sel');if(sel)sel.value=target;if(ask)ask.disabled=true;
- maiPending=null;const box=document.getElementById('mai-next');if(box)box.innerHTML='';const before=maiQs;const tail=' La Maïeute prépare les trois suivantes…';m.textContent=(m.textContent||'')+tail;
- try{const got=await askClaude(target,null,next);m.textContent=m.textContent.replace(tail,'');if(got.length){if(maiQs===before)maiQs=got;maiRounds++}else{MAI_DONE.add(target);offerNext(target)}}
- catch(err){m.textContent=m.textContent.replace(tail,' La Maïeute n\'a pas répondu ; « Trois questions sur ce nœud » pour relancer.')}
+ const my=++maiSeq;maiPending=null;const box=document.getElementById('mai-next');if(box)box.innerHTML='';const tail=' La Maïeute prépare les trois suivantes…';m.textContent=(m.textContent||'')+tail;
+ try{const got=await askClaude(target,null,next);m.textContent=m.textContent.replace(tail,'');if(my===maiSeq){if(got.length){maiQs=got;maiRounds++}else{MAI_DONE.add(target);offerNext(target)}}}
+ catch(err){if(my===maiSeq)m.textContent=m.textContent.replace(tail,' La Maïeute n\'a pas répondu ; « Trois questions sur ce nœud » pour relancer.')}
  maiBusy=false;if(ask)ask.disabled=false;renderQs()}
 function offerNext(cur){maiPending={kind:'next',target:cur};const box=document.getElementById('mai-next');if(!box)return;const nn=nextNode(cur);
  box.innerHTML=`<div class="q"><h3>Plus rien d'utile à demander sur « ${esc(N[cur]?.title||cur)} ».</h3>${nn?`<div class="row"><button class="btn" type="button" id="mai-go">⭐ Passer à « ${esc(N[nn].title)} »</button><button class="btn ghost" type="button" id="mai-stop">M'arrêter là</button></div>`:'<p class="mute">Rien d\'autre d\'ouvert dans l\'ordre du jour.</p>'}</div>`;
