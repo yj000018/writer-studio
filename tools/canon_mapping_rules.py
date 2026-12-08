@@ -44,6 +44,9 @@ def load(nodes):
         if not unit or unit[1].get("ws_type") != "unit":
             errors.append(f"C12 {rel}: ws_unit ne vise pas une unité : {b['unit']}")
             ok = False
+        elif unit[1].get("ws_volume") not in nodes or nodes[unit[1].get("ws_volume")][1].get("ws_type") != "volume":
+            errors.append(f"C12 {rel}: l'unité {b['unit']} n'a pas de livre valide (ws_volume)")
+            ok = False
         if b["message"] is None or b["message"] < 1 or (total and b["message"] > total):
             errors.append(f"C12 {rel}: ws_message invalide : {fm.get('ws_message')}")
             ok = False
@@ -70,9 +73,19 @@ def load(nodes):
     return bindings, rules, errors
 
 
+def mapped_volumes(nodes):
+    """Livres qui ont au moins une unité, avec ou sans cellule de mapping, dans l'ordre."""
+    vols = {fm.get("ws_volume") for _, (r, fm) in nodes.items() if fm.get("ws_type") == "unit"}
+    vols = [v for v in vols if v in nodes and nodes[v][1].get("ws_type") == "volume"]
+    return sorted(vols, key=lambda v: (_int(nodes[v][1].get("ws_order")) or 999, v))
+
+
 def warnings_for(nodes, bindings, rules):
     """Règles d'orchestration (avertissements, l'auteur tranche)."""
     w = []
+    if not bindings and not rules:
+        return w
+    volumes = mapped_volumes(nodes)
     total = _int(rules.get("ws_messages")) or 0
     min_per = _int(rules.get("ws_min_per_message")) or 1
     meta_max = _int(rules.get("ws_metaphor_max")) or 0
@@ -86,7 +99,7 @@ def warnings_for(nodes, bindings, rules):
     for m in range(1, total + 1):
         if count.get(m, 0) < min_per:
             w.append(f"C12 couverture : message {m} porté {count.get(m, 0)} fois (minimum {min_per})")
-    for vol in sorted({b["volume"] for b in bindings}):
+    for vol in volumes:
         if not any(b["volume"] == vol and b["role"] == "culmine" for b in bindings):
             w.append(f"C12 couverture : le livre {vol} ne fait culminer aucun message")
     # Priorités
@@ -136,7 +149,7 @@ def warnings_for(nodes, bindings, rules):
         for u, ms in sorted(per_unit.items()):
             if len(ms) > max_unit:
                 w.append(f"C12 équilibre : le chapitre {u} porte {len(ms)} messages (maximum {max_unit})")
-    for vol in sorted({b["volume"] for b in bindings}):
+    for vol in volumes:
         for ws_id, (rel, fm) in sorted(nodes.items()):
             if fm.get("ws_type") == "unit" and fm.get("ws_volume") == vol and ws_id not in per_unit:
                 w.append(f"C12 équilibre : le chapitre {ws_id} ne porte aucun message")

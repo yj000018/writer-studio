@@ -3,6 +3,7 @@
 Vérifie que chaque défaut attendu est détecté. Aucun réseau, aucun code de l'œuvre exécuté.
 """
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -69,6 +70,29 @@ from canon_arcs import step_matches  # noqa: E402
 if step_matches("trois-actes", 2, "Acte III"):
     missing.append(("C11", "« Acte III » accepté pour « Acte II »"))
 c11 += [None, None]
+# Livre sans unité : l'arc déclaré est vérifié quand même ; ws_id en double refusé par l'ossature
+import shutil, tempfile  # noqa: E402
+from canon_outline import build as build_outline  # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    vide = pathlib.Path(tmp, "vide")
+    (vide / "L2").mkdir(parents=True)
+    livre = (root / "tests/fixtures/ossature-demo/L2/livre.md").read_text(encoding="utf-8")
+    (vide / "L2/livre.md").write_text(livre, encoding="utf-8")
+    (vide / "L2/inconnu.md").write_text(livre.replace("DEMO-V-FORGE", "DEMO-V-BIS").replace("trois-actes", "arc-inexistant"), encoding="utf-8")
+    v_err, v_warn, _ = check(vide)
+    if not any("livre.md" in w and "0 unité(s) sur 3" in w for w in v_warn):
+        missing.append(("C11", "livre sans unité : ossature incomplète non signalée"))
+    if not any("inconnu.md" in e and "arc inconnu" in e for e in v_err):
+        missing.append(("C11", "livre sans unité : arc inconnu non signalé"))
+    double = pathlib.Path(tmp, "double")
+    shutil.copytree(root / "tests/fixtures/ossature-demo", double)
+    (double / "L2/copie.md").write_text(livre, encoding="utf-8")
+    try:
+        build_outline(double)
+        missing.append(("OSSATURE", "ws_id en double accepté"))
+    except ValueError:
+        pass
+c11 += [None, None, None]
 
 # C12 — mapping (tests/fixtures/mapping-demo, canon fictif)
 m_err, m_warn, _ = check(root / "tests/fixtures/mapping-demo")
@@ -86,6 +110,38 @@ from canon_mapping import build as build_mapping  # noqa: E402
 if "Message 3 (porté 0 fois)" not in build_mapping(root / "tests/fixtures/mapping-demo"):
     missing.append(("C12", "suggestion pour le message 3 absente"))
 c12.append(None)
+# Livre sans cellule visible ; erreurs gardées quand toutes les cellules sont rejetées ; unité sans livre sans plantage
+import shutil as _sh, tempfile as _tf  # noqa: E402
+demo = root / "tests/fixtures/mapping-demo"
+with _tf.TemporaryDirectory() as tmp:
+    a = pathlib.Path(tmp, "a")
+    _sh.copytree(demo, a)
+    feu = (a / "L2/feu.md").read_text(encoding="utf-8")
+    (a / "L2/air.md").write_text(feu.replace("V-FEU", "V-AIR"), encoding="utf-8")
+    (a / "L3/u9.md").write_text((a / "L3/u1.md").read_text(encoding="utf-8").replace("U-1", "U-9").replace("V-FEU", "V-AIR"), encoding="utf-8")
+    a_err, a_warn, _ = check(a)
+    if not any("V-AIR" in w and "culminer" in w for w in a_warn) or not any("U-9" in w and "aucun message" in w for w in a_warn):
+        missing.append(("C12", "livre sans cellule absent des contrôles"))
+    if "Chapitre U-9 (vide)" not in build_mapping(a):
+        missing.append(("C12", "livre sans cellule absent de la grille et des suggestions"))
+    b = pathlib.Path(tmp, "b")
+    _sh.copytree(demo, b)
+    for f in (b / "L4").glob("*.md"):
+        f.unlink()
+    (b / "L4/B-5.md").write_text((demo / "L4/B-5.md").read_text(encoding="utf-8"), encoding="utf-8")
+    if "ERREUR" not in build_mapping(b):
+        missing.append(("C12", "erreurs perdues quand toutes les cellules sont rejetées"))
+    c = pathlib.Path(tmp, "c")
+    _sh.copytree(demo, c)
+    u2 = (c / "L3/u2.md").read_text(encoding="utf-8")
+    (c / "L3/u2.md").write_text(re.sub(r"ws_volume: .*\n", "", u2), encoding="utf-8")
+    try:
+        c_err, _, _ = check(c)
+        if not any("pas de livre valide" in e for e in c_err):
+            missing.append(("C12", "cellule sur une unité sans livre non signalée"))
+    except TypeError:
+        missing.append(("C12", "plantage sur une unité sans livre"))
+c12 += [None, None, None, None]
 
 # Bible assemblée (étape 2) — mêmes jeux d'essai
 from canon_bible import build as build_bible  # noqa: E402

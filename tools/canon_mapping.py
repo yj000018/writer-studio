@@ -40,11 +40,11 @@ def build(canon_dir):
     title = lambda i: nodes[i][1].get("title", i) if i in nodes else i  # noqa: E731
 
     out = ["# Mapping du credo", "", "> Vue générée par `tools/canon_mapping.py` — ne pas éditer. Les suggestions sont des propositions.", ""]
-    if not bindings and not rules:
+    if not bindings and not rules and not errs:
         out += ["Aucune cellule de mapping (`binding`) ni règle (`mapping_rules`) dans ce canon pour l'instant.", ""]
         return "\n".join(out) + "\n"
 
-    volumes = sorted({b["volume"] for b in bindings}, key=lambda v: (R._int(nodes[v][1].get("ws_order")) or 999, v))
+    volumes = R.mapped_volumes(nodes)
     out += ["## La grille", ""]
     for vol in volumes:
         units = sorted((fm for _, (r, fm) in nodes.items() if fm.get("ws_type") == "unit" and fm.get("ws_volume") == vol),
