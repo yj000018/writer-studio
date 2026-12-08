@@ -33,6 +33,7 @@ Source commune : session Claude `session_01FjaTHV2aZ8zrejhUzuSss3` (https://clau
 | DY-25 | 2026-12-08, entre 12:25 et 12:29 | boutons « ⭐ Oui, fusionner » (#6) · « ⭐ Oui, la Bible » · « ⭐ Markdown d'abord » | Étape 2 : la Bible assemblée, en Markdown d'abord | [PLATEFORME-v1](../PLATEFORME-v1.md) |
 | DY-26 | 2026-12-08, entre 12:29 et 12:30 | boutons « ⭐ Oui, fusionner » (#7) · « ⭐ Le laisser ainsi » (Flocon) · « ⭐ Oui, l'ossature » | Étape 3 : l'ossature ; le Flocon reste une décision tant qu'on ne travaille pas l'Eau | [PLATEFORME-v1](../PLATEFORME-v1.md) |
 | DY-27 | 2026-12-08, réponse reçue entre 12:35 et 13:32 | boutons « ⭐ OK, tous les ⭐ » · « ⭐ Oui, dans l'ossature » · « ⭐ Oui, fusionner » | Les 5 ajouts ⭐ du benchmark entrent dans la Plateforme v1 (progressions, bibliothèque d'arcs, Matrix, heatmap et graphe des relations, fiche d'évaluation de scène) ; bibliothèque d'arcs et Matrix intégrées à l'étape 3 (ossature) ; fusion de la PR #8 | [BENCHMARK](../BENCHMARK-OUTILS-ECRITURE.md) |
+| DY-29 | 2026-12-08, réponse reçue entre 13:40 et 15:40 | boutons « ⭐ Oui, la garder à jour » (vitrine) · « ⭐ Oui, go » (étape 3) · « ⭐ Oui, vue permanente » (carte) | Vitrine du studio régénérée à chaque étape ; étape 3 (ossature) lancée ; carte interactive du canon devenue un outil (`canon_map.py`) | [PLATEFORME-v1](../PLATEFORME-v1.md) |
 
 Les besoins plus anciens repris par la v3 (lecteur, budget « un chapitre puis pause », famille de studios) ont leurs preuves dans le dossier de récupération ([DOSSIER-RECUPERATION.md](../../DOSSIER-RECUPERATION.md)).
 
