@@ -1,6 +1,6 @@
 # ADR-0001 — Noyau générique, extensions par genre, deux modes
 
-Date : 2026-12-07 · Statut : **Accepté** (validé par Yannick en session)
+Date : 2026-12-07 · Statut : **Accepté** (validé par Yannick en session : [DY-03, DY-05](JOURNAL-DECISIONS-Y.md))
 
 ## Contexte
 
