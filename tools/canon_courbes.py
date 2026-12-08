@@ -22,6 +22,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import canon_critiques as CR  # noqa: E402
 from canon_arcs import ARCS  # noqa: E402
 from canon_lib import CanonPathError, HTML_COMMENT, iter_nodes, parse_node  # noqa: E402
+from canon_liaison import is_text  # noqa: E402  (même sélection des textes que le rapport de liaison)
 
 # Profils de tension attendus (1 calme … 5 sommet). initiatique-12 validé par Yannick (DY-42) ;
 # les autres restent des propositions de l'assistant.
@@ -39,13 +40,12 @@ def _int(value):
         return None
 
 
-def words_per_sentence(body):
+def counts(body):
+    """(mots, phrases) d'un texte, hors titres, notes en citation et sections de commande."""
     text = HTML_COMMENT.sub(" ", body)
     text = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith((">", "#", "**")))
     sentences = [s for s in re.split(r"[.!?…]+", text) if re.search(r"\w", s)]
-    if not sentences:
-        return None
-    return round(sum(len(re.findall(r"[\w'’-]+", s)) for s in sentences) / len(sentences), 1)
+    return sum(len(re.findall(r"[\w'’-]+", s)) for s in sentences), len(sentences)
 
 
 def model(canon_dir, title):
@@ -78,9 +78,8 @@ def model(canon_dir, title):
             credo = [_int(nodes[k].get("ws_intensity")) for k in kids if nodes[k].get("ws_type") == "binding"]
             credo = [c for c in credo if c and 1 <= c <= 5]
             marks = [x for u in here for vs in per_unit.get(u, {}).values() for x in vs]
-            texts = [words_per_sentence(bodies[k]) for k in kids
-                     if nodes[k].get("ws_type") == "text_block" and str(nodes[k].get("ws_marche")) in ("5", "6")]
-            texts = [t for t in texts if t]
+            tw = [counts(bodies[k]) for k in kids if is_text(nodes[k])]
+            words_n, sent_n = sum(w for w, _ in tw), sum(n for _, n in tw)
             expected = ARC_TENSION.get(arc, [])
             rows.append({
                 "rank": rank, "title": " / ".join(str(nodes[u].get("title", u)) for u in here) or "",
@@ -89,7 +88,7 @@ def model(canon_dir, title):
                 "expected": expected[rank - 1] if rank <= len(expected) else None,
                 "credo": max(credo) if credo else None,
                 "notes": CR.mean(marks),
-                "wps": round(sum(texts) / len(texts), 1) if texts else None,
+                "wps": round(words_n / sent_n, 1) if sent_n else None,
             })
         books.append({"id": v, "title": str(nodes[v].get("title", v)), "arc": arc or "", "rows": rows})
     return {"title": title, "books": books}
