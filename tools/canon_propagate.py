@@ -18,7 +18,7 @@ Un nœud `frozen` n'est jamais modifié : il est signalé, la décision revient 
 Les nœuds modifiés eux-mêmes ne changent pas de statut.
 
 Code de sortie : 0 si tout va bien, 1 si un identifiant est inconnu, si le canon est
-illisible ou si un nœud a un frontmatter illisible (rien n'est écrit dans ce cas :
+illisible ou si un nœud a un frontmatter illisible ou un ws_id en double (rien n'est écrit dans ce cas :
 un graphe incomplet cacherait des descendants).
 Aucun réseau ; n'exécute aucun code de l'œuvre.
 """
@@ -51,6 +51,9 @@ def load_graph(canon_dir):
             errors.append(f"{path}: ws_id absent")
             continue
         nid = fm["ws_id"]
+        if nid in nodes:
+            errors.append(f"{path}: ws_id {nid} déjà utilisé par {nodes[nid][0]}")
+            continue
         nodes[nid] = (path, fm)
         for field in EDGE_FIELDS:
             for parent in _as_list(fm.get(field)):

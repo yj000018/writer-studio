@@ -61,6 +61,10 @@ def main(argv):
     except CanonPathError as exc:
         print(f"ERREUR : {exc}")
         return 1
+    ids = [parse_node(p)[0].get("ws_id") for p in iter_nodes(canon_dir)]
+    if ids.count(nid) > 1:
+        print(f"ERREUR : ws_id {nid} en double dans le canon ; rien n'est écrit.")
+        return 1
     if not matches:
         print(f"ERREUR : {nid} " + ("n'est pas stale." if known else "est inconnu."))
         return 1
