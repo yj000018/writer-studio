@@ -28,6 +28,7 @@ c10 = [
     (b_warn, "T-braise.md", "ne pose pas de question"),
     (b_warn, "T-braise.md", "dit « je »"),
     (b_warn, "M-lame.md", "DEMO-U-99"),
+    (b_warn, "M-lame.md", "ne vise pas une unité"),
 ]
 for bucket, fname, needle in [c for c in c10 if c]:
     if not any(line.startswith("C10") and fname in line and needle in line for line in bucket):

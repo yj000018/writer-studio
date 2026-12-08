@@ -14,7 +14,8 @@ Contrôles (règles issues de SPEC-v3, CONTRATS-v3 et du test T01) :
   C9  liens [[wikilink]] et liens Markdown relatifs résolus
   C10 gabarits de la plateforme (spec/PLATEFORME-v1.md) : sections attendues par type
       (character, place, teacher, motif) — erreur si le nœud est validé, avertissement sinon ;
-      renvois `ws_id` des sections Apparitions / Occurrences (avertissement s'ils sont inconnus) ;
+      renvois `ws_id` des sections Apparitions / Occurrences (avertissement s'ils sont inconnus
+      ou ne visent pas une unité `unit` / `beat`) ;
       signature des visages (teacher) : la Question pose une question et ne dit pas « je »
       (avertissement, l'auteur tranche — décision du 2026-12-08)
 
@@ -37,6 +38,7 @@ WS_STATUSES = {"proposed", "validated", "frozen", "stale"}
 EXPECTED_VAULT_STATUS = {"validated": "active", "frozen": "active", "proposed": "draft"}
 QUOTE = re.compile(r"«[^»]{2,}»")
 TIME = re.compile(r"\b\d{1,2}:\d{2}\b")
+UNIT_TYPES = {"unit", "beat"}  # cibles admises des sections Apparitions / Occurrences
 FIRST_PERSON = re.compile(r"(?<![\w'’])(?:je\b|j['’])", re.IGNORECASE)
 
 
@@ -121,6 +123,8 @@ def check(canon_dir):
     for rel, ref in refs_to_check:
         if ref not in nodes:
             warnings.append(f"C10 {rel}: renvoi vers un ws_id inconnu : {ref}")
+        elif nodes[ref][1].get("ws_type") not in UNIT_TYPES:
+            warnings.append(f"C10 {rel}: le renvoi {ref} ne vise pas une unité (ws_type {nodes[ref][1].get('ws_type')})")
     return errors, warnings, len(nodes)
 
 
