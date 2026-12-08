@@ -8,3 +8,4 @@ Canon **fictif** pour l'auto-test du contrôle C12 (spec/MAPPING-v1.md).
 | `B-3` : métaphore `M-VAGUE` (EAU) dans un livre FEU | cohérence (avertissement) |
 | règles : 3 messages, minimum 2 | message 2 porté 1 fois, message 3 jamais (avertissements) |
 | `B-5` : intensité 9 | erreur |
+| `S-1` : bloc de storyboard `ws_marche: 3` validé, rattaché à `U-1` | carte maîtresse : U-1 atteint la marche 3 |

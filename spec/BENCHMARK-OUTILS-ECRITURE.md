@@ -53,6 +53,21 @@ Aucun de ces outils ne fait les cinq choses suivantes ensemble ; c'est notre dif
 | 9 | **Compilation** vers PDF / EPUB | Scrivener | L7 |
 | 10 | **Échange du canon** avec d'autres outils (protocole de contexte narratif) | Dramatica NCP | À étudier |
 
+## 4. Deuxième vague : fonctions à adapter à l'approche IA et top-down
+
+> Demande de Yannick du 2026-12-08 (16:02, texte original dans ARCHITECTURE-v1, annexe A) : identifier plus de fonctions à adapter à notre approche IA et top-down. Recherche du 2026-12-08 ; les 5 ajouts ⭐ sont **validés** le 2026-12-08 (bouton « ⭐ OK, tous les ⭐ », DY-33) ; le reste du tableau est une analyse de l'assistant.
+
+| Source | Ce qu'elle montre | Ce qu'on en tire (proposition) | Marche (ARCHITECTURE-v1 §2) |
+|---|---|---|---|
+| **Dramatron** (DeepMind, 2022) | Génération **hiérarchique** par chaînage de prompts : une phrase-pitch, puis titre, personnages, scènes avec lieux et battements, descriptions de lieux, dialogues ; l'auteur peut intervenir, régénérer ou éditer à chaque étape et remonter dans la hiérarchie | ⭐ Chaque marche peut proposer **plusieurs variantes** que l'auteur compare, édite ou relance avant de valider ; remonter d'une marche reste toujours possible | 2 à 6 |
+| **DOC** (Yang, Klein et al., ACL 2023) | Un **plan détaillé** hiérarchique, généré avant la rédaction, déplace l'effort créatif vers la planification ; un contrôleur vérifie que chaque passage respecte son élément de plan | ⭐ **Fidélité au storyboard** : à la marche 5 et 6, chaque paragraphe renvoie à son bloc de storyboard, et un contrôle signale un bloc oublié ou trahi | 4 → 5, 6 |
+| **Agents' Room** (DeepMind, ICLR 2025) | Agents de **planification** (conflit, personnages, décor, intrigue) et agents d'**écriture** (exposition, montée, chute…), coordonnés par un orchestrateur autour d'un **brouillon partagé** | ⭐ Nos rôles (Maïeute, Gardien, Générateur, Critiques) écrivent dans un **carnet de travail partagé** par marche, chaque contribution colorée par son rôle ; l'auteur ne voit que la synthèse à valider | toutes |
+| **ProWritingAid** | Plus de 25 rapports : **échos** (mots répétés de près), répétitions, phrases « collantes », longueur des phrases, rythme (longueur des paragraphes, part de dialogue), cohérence | ⭐ **Rapports de liaison** pour B6 : échos et répétitions à l'échelle du chapitre **et** du livre ; courbe de longueur des phrases rapportée au curseur « Dépouillement » | 5, 6 |
+| **Marlowe** (Authors AI) | IA **analytique, non générative** : graphes d'arc narratif et de rythme sur tout le manuscrit, battements, comparaison à un corpus | ⭐ **Courbes du livre** pour B2 et B5 (tension, rythme, présence du credo) tracées dès la marche 3 sur le synopsis, puis comparées à chaque marche | 3 à 6 |
+| Sudowrite (vague 1) | Bible en couches qui s'engendrent | Porte de marche : rien ne descend sans version validée (déjà notre règle, ARCHITECTURE-v1 §2.1) | toutes |
+
+Limites signalées : Dramatron note lui-même que la descente stricte ne convient pas à tous les auteurs (certains l'emploient surtout pour explorer) ; d'où la remontée toujours permise. Les résultats chiffrés de DOC portent sur des histoires générées automatiquement, pas sur une co-écriture.
+
 ## Sources
 
 - Sudowrite — fonctionnement : https://sudowrite.com/blog/how-sudowrite-works/ ; Chat et Feedback : https://feedback.sudowrite.com/changelog/your-personal-writing-partner-has-arrived ; Story Bible : https://sudowrite.com/blog/story-bible-template/
@@ -63,3 +78,8 @@ Aucun de ces outils ne fait les cinq choses suivantes ensemble ; c'est notre dif
 - Campfire : https://reedsy.com/blog/campfire-write-review/
 - Aeon Timeline : https://aeontimeline.com/solutions/storylines-subplots ; https://listicler.com/tools/aeon-timeline
 - Scrivener : https://zapier.com/blog/how-to-use-scrivener/
+- Dramatron : https://arxiv.org/abs/2209.14958 ; https://github.com/google-deepmind/dramatron
+- DOC : https://aclanthology.org/2023.acl-long.190 ; https://arxiv.org/abs/2212.10077
+- Agents' Room : https://arxiv.org/abs/2410.02603
+- ProWritingAid : https://prowritingaid.com/art/361/What-are-the-25-ProWritingAid-Reports.aspx ; https://prowritingaid.com/find-repeated-duplicate-phrases
+- Marlowe (Authors AI) : https://authors.ai/marlowe/ ; https://janefriedman.com/authors-a-i-a-new-service-that-will-analyze-your-novel-in-minutes/

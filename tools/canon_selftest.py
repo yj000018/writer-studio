@@ -142,6 +142,24 @@ with _tf.TemporaryDirectory() as tmp:
     except TypeError:
         missing.append(("C12", "plantage sur une unité sans livre"))
 c12 += [None, None, None, None]
+# Carte maîtresse : marche atteinte par chapitre, alertes rattachées, doublon refusé
+from canon_master import model as master_model  # noqa: E402
+mm = master_model(demo, "démo")
+chs = {c["id"]: c for c in mm["books"][0]["chapters"]} if mm["books"] else {}
+if chs.get("U-1", {}).get("marche") != 3 or chs.get("U-2", {}).get("marche") != 2:
+    missing.append(("CARTE", "marche atteinte par chapitre fausse"))
+if not any("B-3" in a["t"] for a in chs.get("U-2", {}).get("alerts", []) + chs.get("U-3", {}).get("alerts", [])):
+    missing.append(("CARTE", "alerte d'une cellule non rattachée à son chapitre"))
+with _tf.TemporaryDirectory() as tmp:
+    d = pathlib.Path(tmp, "d")
+    _sh.copytree(demo, d)
+    (d / "L4/S-2.md").write_text((demo / "L4/S-1.md").read_text(encoding="utf-8"), encoding="utf-8")
+    try:
+        master_model(d, "x")
+        missing.append(("CARTE", "ws_id en double accepté"))
+    except ValueError:
+        pass
+c12 += [None, None, None]
 
 # Bible assemblée (étape 2) — mêmes jeux d'essai
 from canon_bible import build as build_bible  # noqa: E402
