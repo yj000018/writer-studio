@@ -341,21 +341,23 @@ document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target
 new ResizeObserver(()=>{if(view==='mind')drawMind()}).observe(mm);
 renderTree();renderPane();
 /* ---------- Hors claude.ai (Vercel, DY-53) : chaque envoi prépare une issue GitHub que l'auteur valide ---------- */
-const WEB_REPO='__WEB__';let WEB_ON=false,OUT=[],outT=null;const URLMAX=7000;
+const WEB_REPO='__WEB__';let WEB_ON=false,PEND=[],outT=null;const URLMAX=7000;
 const sentMsg=t=>WEB_ON?'Préparé, pas encore envoyé : clique « Créer l\'issue » en bas de l\'écran, puis valide-la sur GitHub.':t;
-function issueShim(){const coll=n=>({doc:id=>({set:async data=>{OUT.push({collection:n,id,data});clearTimeout(outT);outT=setTimeout(showIssues,0)}}),orderBy:()=>({limit:()=>({get:async()=>({docs:[]})})})});return {collection:coll}}
+function issueShim(){const coll=n=>({doc:id=>({set:async data=>{PEND.push({collection:n,id,data});clearTimeout(outT);outT=setTimeout(showIssues,0)}}),orderBy:()=>({limit:()=>({get:async()=>({docs:[]})})})});return {collection:coll}}
 function issueUrl(items){const kinds=[...new Set(items.map(x=>x.collection))].join(', ');const title=`[app] ${items.length} envoi(s) : ${kinds}`;
  const lines=items.map(x=>{const d=x.data;return `- ${x.collection} · ${d.target||d.scope||d.view||''} · ${String(d.text||d.choice||d.kind||'').slice(0,120).replace(/\s+/g,' ')}`}).join('\n');
  const body=`Envoi depuis l'application Writer Studio (instantané du ${D.generated}).\n\n${lines}\n\n<!-- ws-app -->\n\`\`\`json\n${JSON.stringify(items,null,1)}\n\`\`\`\n`;
  return {title,body,url:`https://github.com/${WEB_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`}}
-function showIssues(){const items=OUT;OUT=[];if(!items.length)return;const groups=[];let g=[];
+function showIssues(){const items=PEND.slice();let box=document.getElementById('gh');if(!items.length){if(box)box.remove();return}const groups=[];let g=[];
  for(const x of items){const t=[...g,x];if(g.length&&issueUrl(t).url.length>URLMAX){groups.push(g);g=[x]}else g=t}if(g.length)groups.push(g);
- let box=document.getElementById('gh');if(!box){box=document.createElement('div');box.id='gh';box.className='ghbox';box.setAttribute('role','status')}(document.querySelector('dialog[open]')||document.body).appendChild(box);
+ if(!box){box=document.createElement('div');box.id='gh';box.className='ghbox';box.setAttribute('role','status')}(document.querySelector('dialog[open]')||document.body).appendChild(box);
  box.innerHTML=`<b>À envoyer sur GitHub</b>`+groups.map((gr,i)=>{const it=issueUrl(gr);return it.url.length<=URLMAX
-  ?`<p><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">Créer l'issue${groups.length>1?' '+(i+1):''} (${gr.length} envoi(s))</a></p>`
-  :`<p class="mute">Envoi trop long pour un lien : copie le bloc, puis colle-le dans l'issue.</p><textarea readonly rows="4" data-big="${i}">${esc(it.body)}</textarea><p><a class="btn" href="https://github.com/${WEB_REPO}/issues/new?title=${encodeURIComponent(it.title)}" target="_blank" rel="noopener">Ouvrir l'issue vide</a></p>`}).join('')
-  +`<p class="mute">Seules tes issues sont lues, chaque soir ; la PR qui les verse au canon les ferme à la fusion.</p><button type="button" class="btn" id="gh-close">Fermer</button>`;
- document.getElementById('gh-close').onclick=()=>box.remove()}
+  ?`<p><a class="btn" data-g="${i}" href="${esc(it.url)}" target="_blank" rel="noopener">Créer l'issue${groups.length>1?' '+(i+1):''} (${gr.length} envoi(s))</a></p>`
+  :`<p class="mute">Envoi trop long pour un lien : copie le bloc, puis colle-le dans l'issue.</p><textarea readonly rows="4" data-big="${i}">${esc(it.body)}</textarea><p><a class="btn" data-g="${i}" href="https://github.com/${WEB_REPO}/issues/new?title=${encodeURIComponent(it.title)}" target="_blank" rel="noopener">Ouvrir l'issue vide</a></p>`}).join('')
+  +`<p class="mute">Envois en attente : ${items.length}. Ils restent ici jusqu'à ce que tu ouvres leur issue. Seules tes issues sont lues, chaque soir ; la PR qui les verse au canon les ferme à la fusion.</p><button type="button" class="btn" id="gh-close">Masquer</button>`;
+ box.hidden=false;document.getElementById('gh-close').onclick=()=>{box.hidden=true};
+ box.querySelectorAll('[data-g]').forEach(a=>a.onclick=()=>{const done=new Set(groups[+a.dataset.g]);PEND=PEND.filter(x=>!done.has(x));setTimeout(showIssues,0)})}
+window.addEventListener('beforeunload',e=>{if(PEND.length){e.preventDefault();e.returnValue=''}});
 /* ---------- A1 : « Il me manque… » et propositions (db) ---------- */
 let db=null,uid=null;const VIEWNAME={maieute:'Maïeute',editor:'Éditeur',binder:'Classeur',mind:'Carte mentale',levels:'Niveaux',settings:'Réglages',agenda:'Ordre du jour'};
 const dlg=document.getElementById('dlg'),msg=document.getElementById('dlg-msg');
