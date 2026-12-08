@@ -15,7 +15,7 @@
 | Feuille de route 2027 | [spec/ROADMAP-2027.md](spec/ROADMAP-2027.md) |
 | Maïeute : questions L0 et premier test | [spec/maieutique/PROTOCOLE-L0.md](spec/maieutique/PROTOCOLE-L0.md) · [test T01](tests/T01-maieute-L0-ludivine.md) · [test T02](tests/T02-maieute-L0-suite-ludivine.md) |
 | Fiches d'agent | [Maïeute](agents/MAIEUTE.md) · [Gardien du canon](agents/GARDIEN.md) |
-| Outils du canon | `tools/canon_check.py` (vérificateur) · `tools/canon_pack.py` (canon pack) · `tools/canon_selftest.py` |
+| Outils du canon | `tools/canon_check.py` (vérificateur) · `tools/canon_pack.py` (canon pack) · `tools/canon_propagate.py` (propagateur : ce qu'un changement rend périmé) · `tools/canon_selftest.py` |
 | Décisions | [Journal des décisions de Yannick](spec/decisions/JOURNAL-DECISIONS-Y.md) · [ADR-0001](spec/decisions/ADR-0001-noyau-generique-deux-modes.md) · [ADR-0002](spec/decisions/ADR-0002-fusion-v3.md) |
 | Ce qui vient d'où | [MERGE-LOG.md](MERGE-LOG.md) |
 | Ce qui a été écarté | [archive/](archive/README.md) |
@@ -56,6 +56,7 @@ Ils vérifient liens, contrats racine, secrets et empreintes, sans exécuter de 
 ```bash
 python3 tools/canon_check.py ../LUDIVINE/canon          # vérificateur (moitié mécanique du Gardien)
 python3 tools/canon_pack.py ../LUDIVINE/canon --max-level L2 -o pack.md   # canon pack + empreinte
+python3 tools/canon_propagate.py ../LUDIVINE/canon LUD-L1-01             # simulation : nœuds dérivés ; --apply les passe en stale
 python3 tools/canon_selftest.py                          # auto-test sur un canon volontairement défectueux
 ```
 

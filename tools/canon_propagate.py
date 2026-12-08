@@ -1,0 +1,110 @@
+"""Propagateur — calcule ce qu'un changement rend périmé dans le canon (SPEC-v3, rôle Propagateur).
+
+Usage :
+  python3 tools/canon_propagate.py CHEMIN/VERS/canon ID_MODIFIÉ [ID_MODIFIÉ …] [--apply]
+
+Lit le graphe `ws_derives_from` et liste, par niveau, tous les nœuds qui dérivent
+(directement ou transitivement) des nœuds modifiés.
+
+Par défaut : simulation, rien n'est écrit.
+Avec --apply : les nœuds `validated` ou `proposed` qui en dérivent passent en `ws_status: stale`.
+Un nœud `frozen` n'est jamais modifié : il est signalé, la décision revient à l'auteur.
+Les nœuds modifiés eux-mêmes ne changent pas de statut.
+
+Code de sortie : 0 si tout va bien, 1 si un identifiant est inconnu ou si le canon est illisible.
+Aucun réseau ; n'exécute aucun code de l'œuvre.
+"""
+import pathlib
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from canon_lib import CanonPathError, iter_nodes, level_rank, parse_node  # noqa: E402
+
+STATUS_LINE = re.compile(r"^ws_status:.*$", re.MULTILINE)
+
+
+def load_graph(canon_dir):
+    nodes, children = {}, {}
+    for path in iter_nodes(canon_dir):
+        fm, _, err = parse_node(path)
+        if err or not fm.get("ws_id"):
+            continue
+        nid = fm["ws_id"]
+        nodes[nid] = (path, fm)
+        parents = fm.get("ws_derives_from") or []
+        if isinstance(parents, str):
+            parents = [parents]
+        for parent in parents:
+            children.setdefault(parent, set()).add(nid)
+    return nodes, children
+
+
+def impacted(changed, children):
+    seen, stack = set(), list(changed)
+    while stack:
+        for child in children.get(stack.pop(), ()):
+            if child not in seen and child not in changed:
+                seen.add(child)
+                stack.append(child)
+    return seen
+
+
+def set_stale(path):
+    text = path.read_text(encoding="utf-8")
+    end = text.find("\n---", 4)
+    head, rest = text[:end], text[end:]
+    head, n = STATUS_LINE.subn("ws_status: stale", head, count=1)
+    if n:
+        path.write_text(head + rest, encoding="utf-8")
+    return bool(n)
+
+
+def main(argv):
+    apply = "--apply" in argv
+    args = [a for a in argv if a != "--apply"]
+    if len(args) < 2:
+        print(__doc__)
+        return 1
+    canon_dir, changed = args[0], set(args[1:])
+    try:
+        nodes, children = load_graph(canon_dir)
+    except CanonPathError as exc:
+        print(f"ERREUR : {exc}")
+        return 1
+    unknown = sorted(changed - nodes.keys())
+    if unknown:
+        print("ERREUR : identifiant(s) inconnu(s) : " + ", ".join(unknown))
+        return 1
+
+    hits = sorted(impacted(changed, children),
+                  key=lambda i: (level_rank(nodes[i][1].get("ws_level", "")), i))
+    print("Modifié(s) : " + ", ".join(sorted(changed)))
+    if not hits:
+        print("Aucun nœud ne dérive de ce changement.")
+        return 0
+    print(f"{len(hits)} nœud(s) dérivé(s) :")
+    marked, frozen = 0, []
+    for nid in hits:
+        path, fm = nodes[nid]
+        status = fm.get("ws_status", "?")
+        action = ""
+        if status == "frozen":
+            frozen.append(nid)
+            action = "  → figé : à l'auteur de décider"
+        elif apply and status in {"validated", "proposed"}:
+            if set_stale(path):
+                marked += 1
+                action = "  → stale"
+        print(f"  {fm.get('ws_level', '?')}  {nid}  [{status}]  {path.name}{action}")
+    if apply:
+        print(f"Appliqué : {marked} nœud(s) passé(s) en stale.")
+    else:
+        print("Simulation : rien n'a été écrit (ajouter --apply pour marquer en stale).")
+    if frozen:
+        print("Nœud(s) figé(s) touché(s) : " + ", ".join(frozen))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
