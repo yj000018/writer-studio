@@ -355,6 +355,25 @@ with _tf.TemporaryDirectory() as tmp:
     inbox_cases.append((r4.returncode == 0 and "**Leçon :** ⭐ Laisser passer" in u1 and "en réponse à « Quelle leçon ? »" in u1
                         and "ws_version: 2" in u1 and (ib / "inbox/C-APP-r2.md").exists(), "réponse versée : section remplie, sourcée, version montée ; sans section : carnet"))
     app_cases += inbox_cases
+    # DY-53 : envois de l'application publiée, relus depuis les issues GitHub
+    from canon_issues import convert as gh_convert  # noqa: E402
+    blk = lambda items: "x\n<!-- ws-app -->\n```json\n" + _json.dumps(items) + "\n```\n"
+    good = [{"collection": "manques", "id": "a:1", "data": {"text": "Export", "status": "nouveau"}},
+            {"collection": "autre", "id": "z", "data": {}}]
+    gh_out, gh_ign = gh_convert([
+        {"number": 7, "author": {"login": "YJ000018"}, "body": blk(good)},
+        {"number": 8, "author": {"login": "inconnu"}, "body": blk(good)},
+        {"number": 9, "author": {"login": "yj000018"}, "body": "pas de bloc"},
+        {"number": 10, "author": {"login": "yj000018"}, "body": "<!-- ws-app -->\n```json\n{oups\n```"}], "yj000018")
+    app_cases += [
+        (gh_out["issues"] == [7] and [x["id"] for x in gh_out["manques"]] == ["gh7-a-1"], "issue de l'auteur lue, id préfixé, collection inconnue écartée"),
+        ({n for n, _ in gh_ign} == {8, 9, 10} and any(n == 8 and "auteur" in w for n, w in gh_ign), "issue d'un tiers, sans bloc ou illisible : ignorée et signalée"),
+    ]
+    page = pathlib.Path(tmp, "web.html")
+    rw = _sp.run([sys.executable, str(root / "tools/canon_app.py"), str(root / "tests/fixtures/critiques-demo"), "-o", str(page), "--web", "yj000018/writer-studio"], capture_output=True, text=True)
+    rb = _sp.run([sys.executable, str(root / "tools/canon_app.py"), str(root / "tests/fixtures/critiques-demo"), "-o", str(page) + "2", "--web", "x y"], capture_output=True, text=True)
+    app_cases.append((rw.returncode == 0 and "const WEB_REPO='yj000018/writer-studio'" in page.read_text(encoding="utf-8") and rb.returncode == 1,
+                      "--web : dépôt inscrit dans la page ; dépôt mal formé refusé"))
 missing += [("APP", label) for ok, label in app_cases if not ok]
 c14 += [None] * len(app_cases)
 c12 += c14

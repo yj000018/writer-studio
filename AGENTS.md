@@ -4,7 +4,7 @@
 
 ## 0. Mandat de conception v3 (Yannick, 2026-12-07/08)
 
-Yannick a demandé de fusionner l'ancien studio, la spec v2 et le travail de rattachement Y-OS en une conception nouvelle, sans rien perdre. Le point d'entrée est désormais [spec/SPEC-v3.md](spec/SPEC-v3.md), avec [MERGE-LOG.md](MERGE-LOG.md) et [archive/](archive/README.md). Ce mandat porte sur la **conception** : il ne modifie aucune des interdictions runtime ci-dessous, qui restent pleinement en vigueur. L'ancien README est conservé sans modification sous [DOSSIER-RECUPERATION.md](DOSSIER-RECUPERATION.md).
+Yannick a demandé de fusionner l'ancien studio, la spec v2 et le travail de rattachement Y-OS en une conception nouvelle, sans rien perdre. Le point d'entrée est désormais [spec/SPEC-v3.md](spec/SPEC-v3.md), avec [MERGE-LOG.md](MERGE-LOG.md) et [archive/](archive/README.md). Ce mandat porte sur la **conception** : il ne modifie aucune des interdictions runtime ci-dessous, qui restent pleinement en vigueur. L'ancien README est conservé sans modification sous [DOSSIER-RECUPERATION.md](DOSSIER-RECUPERATION.md). **Mandat séparé du 2026-12-08 à 21:42 (DY-53)** : Yannick a demandé de publier l'application du studio (`tools/canon_app.py`, page statique `web/`) sur Vercel ; ce mandat vaut pour cette page seule et ne lève aucune autre ligne du §2.
 
 ## 1. Contrat minimal de chaque agent
 
