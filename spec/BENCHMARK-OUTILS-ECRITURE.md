@@ -5,7 +5,15 @@
 
 ## 0. Constat de départ
 
-Aucune analyse de Sudowrite n'a été trouvée dans `writer-studio`, `LUDIVINE` ni dans les conversations passées accessibles. Notion ne contient qu'un abonnement « Sudowrite Pro » (dépenses récurrentes) et une ancienne conversation sur des cours gratuits de Sudowrite. Les bonnes idées de Sudowrite n'avaient donc **pas** été reprises de façon systématique : ce document comble ce manque.
+Aucune analyse de Sudowrite n'a été trouvée. Recherches faites le 2026-12-08 vers 12:31 (heure de Zurich), par l'assistant :
+
+| Périmètre | Méthode | Résultat |
+|---|---|---|
+| Dépôts `yj000018/writer-studio` et `yj000018/LUDIVINE` (copies locales à jour) | `grep -ril "sudo.\?write"` sur tout l'arbre | aucune occurrence |
+| Conversations Claude accessibles à l'assistant (hors projets) | recherche plein texte « Sudowrite » | aucune conversation sur Sudowrite (5 résultats sans rapport) |
+| Notion de Yannick | recherche « Sudowrite » | une page de finances personnelles qui liste un abonnement Sudowrite (non détaillée ici, dépôt public) et des copies archivées d'une ancienne conversation ChatGPT sur des cours gratuits de Sudowrite ; aucune analyse des fonctions |
+
+Limites : les conversations rangées dans des projets Claude, les autres outils (ChatGPT, Manus) et les fichiers locaux de Yannick n'ont pas été fouillés. L'absence est donc établie pour ces trois périmètres seulement. Les bonnes idées de Sudowrite n'avaient pas été reprises de façon systématique dans le Writer Studio : ce document comble ce manque.
 
 ## 1. Outils analysés
 
