@@ -23,6 +23,7 @@ Source commune : session Claude `session_01FjaTHV2aZ8zrejhUzuSss3` (https://clau
 | DY-15 | 2026-12-08 03:33 | « 1 oui:3 » ; « 2 1 des visage de la eau oui il apparaît aussi sœur / S autres formes a divers chapitre goutte rosée glace etc » | Voix narrative option 3 (L0-06) ; le Flocon, un des visages de l'Eau (proposé) | T01 |
 | DY-16 | 2026-12-08 03:36 | « 1o / 2sfudio / 3reco » | Flocon validé (L2-EAU-01) ; priorité à l'amélioration du studio avant le niveau L1 ; demande de recommandation sur la suite | T01 |
 | DY-17 | 2026-12-08 03:40 | « 1o2indic3md » | Plan validé (vérificateur, canon pack, fiches d'agent) ; vérificateur indicatif sur LUDIVINE ; fiches d'agent en Markdown neutre | agents/, tools/canon_* |
+| DY-18 | 2026-12-08 05:22 | « 1o2l03n » | Vérificateur branché en indicatif sur LUDIVINE après fusion de la PR #3 ; test T02 sur la suite du niveau L0 ; pas d'essai de la fiche Maïeute par un autre modèle | [T02](../../tests/T02-maieute-L0-suite-ludivine.md) |
 
 Les besoins plus anciens repris par la v3 (lecteur, budget « un chapitre puis pause », famille de studios) ont leurs preuves dans le dossier de récupération ([DOSSIER-RECUPERATION.md](../../DOSSIER-RECUPERATION.md)).
 
