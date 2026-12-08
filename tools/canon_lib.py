@@ -139,6 +139,7 @@ BIBLE_SECTIONS = {
 REF_SECTIONS = ("Apparitions", "Occurrences")
 SECTION_HEAD = re.compile(r"^\*\*([^*:]+?)\s*(?:\([^)]*\))?\s*:\s*\*\*")
 BACKTICK_REF = re.compile(r"`([^`\s]+)`")
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
 
 def _norm(label):
@@ -146,8 +147,13 @@ def _norm(label):
 
 
 def body_sections(body):
-    """Retourne {libellé normalisé: texte} pour les blocs « **Libellé :** … » du corps."""
+    """Retourne {libellé normalisé: texte} pour les blocs « **Libellé :** … » du corps.
+
+    Les commentaires HTML (aides des gabarits) sont retirés : une section qui ne contient
+    que l'aide du gabarit compte comme vide, et ses exemples ne sont pas des renvois.
+    """
     out = {}
+    body = HTML_COMMENT.sub("", body)
     for block in body.split("\n\n"):
         m = SECTION_HEAD.match(block.lstrip())
         if m:

@@ -29,9 +29,20 @@ c10 = [
     (b_warn, "T-braise.md", "dit « je »"),
     (b_warn, "M-lame.md", "DEMO-U-99"),
 ]
-for bucket, fname, needle in c10:
+for bucket, fname, needle in [c for c in c10 if c]:
     if not any(line.startswith("C10") and fname in line and needle in line for line in bucket):
         missing.append(("C10", f"{fname} : {needle}"))
+from canon_check import FIRST_PERSON  # noqa: E402
+from canon_lib import missing_sections, section_refs  # noqa: E402
+for phrase in ("J'ai une question ?", "J’aime la flamme ?"):
+    if not FIRST_PERSON.search(phrase):
+        missing.append(("C10", f"première personne élidée non vue : {phrase}"))
+    c10.append(None)
+for tpl in ("character", "place", "teacher", "motif"):
+    blank = (root / f"templates/bible/{tpl}.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]
+    if not missing_sections(tpl, blank) or section_refs(blank):
+        missing.append(("C10", f"gabarit vierge {tpl} : l'aide HTML compte comme contenu"))
+    c10.append(None)
 if any("C-oren.md" in line for line in b_err + b_warn):
     missing.append(("C10", "C-oren.md complet signalé à tort"))
 print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1} cas attendus détectés")
