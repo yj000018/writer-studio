@@ -1,0 +1,57 @@
+# Writer Studio — Plateforme v1 : la Bible, l'ossature, les rythmes, les tons
+
+> Statut : **proposition `IA`, non validée.** Demande de Yannick du 2026-12-08 (12:21, choix « Plateforme seule » à 12:23) : développer d'abord les fonctions de la plateforme, avant de travailler un livre. Ce document en dessine la carte. Rien n'est construit tant que Yannick n'a pas validé la forme et l'ordre.
+
+## 0. Principe
+
+Chaque fonction de la plateforme est la même chose sous quatre formes :
+
+| Forme | Rôle |
+|---|---|
+| **Type de nœud** | Ce qu'on range dans le canon (un fichier Markdown + frontmatter par nœud, SPEC-v3 §4) |
+| **Gabarit** | Les sections attendues, pour que la Maïeute sache quoi demander |
+| **Contrôle** | Ce que le Gardien vérifie mécaniquement (nouveau contrôle C10 « sections du type ») |
+| **Vue** | Ce que l'auteur lit : une page assemblée, générée depuis le canon, jamais écrite à la main |
+
+La propagation (`canon_propagate.py`) et la revalidation (`canon_revalidate.py`) s'appliquent à tous les types sans changement : un personnage qui dérive d'une décision L1 devient `stale` si la décision change.
+
+## 1. Carte des fonctions
+
+| Fonction | Type(s) de nœud | Niveau | Sections du gabarit | Contrôle C10 | Vue |
+|---|---|---|---|---|---|
+| **Personnages** | `character` ; `gaze` (le regard du personnage principal) | L1 (œuvre), L2 (évolution par livre) | Rôle · ce qu'il veut · ce qu'il craint · son regard · sa voix (façons de parler) · ce qu'il ne fait jamais · évolution · apparitions | sections présentes ; `apparitions` pointe vers des unités existantes | Fiche + table des apparitions |
+| **Lieux** | `place` | L1, L2 | Ce qu'on y voit, entend, sent, touche · saison et élément · ce qui y est possible · charge émotionnelle · apparitions | idem | Fiche + carte des lieux par livre |
+| **Visages de la Vie** | `teacher` (pack fiction initiatique) | L2 | Élément · formes qu'il prend (goutte, rosée, glace…) · la question qu'il pose · le dilemme qu'il porte · apparitions | sections présentes ; **signature L1-07** : une question, jamais « je », connaît le nom de Ludivine (contrôle sémantique, moitié modèle du Gardien) | Galerie des visages par élément |
+| **Motifs** | `motif` ; `visual_anchor` | L1 | Ce qu'il est · occurrences · évolution (ex. poing fermé → main ouverte) | chaque occurrence pointe vers une unité | Frise des occurrences |
+| **La Bible** | — (vue seule) | — | — | — | **Une page assemblée** : vision (L0), arc (L1), personnages, lieux, visages, motifs ; nœuds validés seulement, propositions en annexe NON CANON (comme le canon pack) |
+| **Structure / ossature** | `volume` (L2) ; `unit` (L3, 12 par livre) ; `beat` (L5) | L2–L5 | Livre : élément, dilemme → résolution, joyau. Unité : étape du dilemme, leçon, porte, clé, visage présent, lieu, motifs | 12 unités par livre ; chaque unité rattachée à une étape de l'arc 12 (pack §2.1) ; couverture des 7 messages du credo (L0-08) | **La colonne** : une ligne par chapitre, livre par livre |
+| **Rythmes** | `rule` de variation (pack §4) | L2–L3 | Tempo de l'unité (lent / vif) · longueur visée · gabarit utilisé | pas deux unités consécutives sur le même gabarit et le même tempo ; alternance récit / carnet | Courbe de rythme d'un livre |
+| **Tons** | `exemplar` (passages de référence) ; décision de ton (L0-10) | L0–L1 | Passage · ce qu'il montre · polarité : **à quoi ça ressemble** / **à quoi ça ne ressemble pas** | un exemple négatif porte toujours sa raison ; aucun exemple sans source (auteur ou œuvre citée en référence) | Diapason : exemples positifs et négatifs côte à côte |
+
+« À quoi ça ne ressemble pas » : les contre-exemples sont des `exemplar` de polarité négative. Le manuscrit Maïa versé dans `archive/contre-exemples/` en est le premier candidat.
+
+## 2. Outils à construire
+
+| Outil | Ce qu'il fait |
+|---|---|
+| `canon_check.py` + **C10** | Vérifie les sections attendues de chaque type (gabarit), les renvois `apparitions` / `occurrences`, et les règles d'ossature (12 unités, étapes de l'arc) |
+| `canon_bible.py` | Assemble la Bible en une page Markdown, par type, nœuds validés seulement |
+| `canon_outline.py` | Affiche la colonne d'un livre (une ligne par unité) et la courbe de rythme |
+| `templates/bible/*.md` | Un gabarit par type, que la Maïeute remplit question après question |
+
+Tous restent dans le périmètre actuel : lecture et écriture locales du canon, aucun réseau, aucune génération de prose, aucun lien avec l'ancien moteur (AGENTS.md §2).
+
+## 3. Ordre proposé
+
+1. **Gabarits + C10** pour personnages, lieux, visages, motifs.
+2. **`canon_bible.py`** : la Bible assemblée.
+3. **Ossature** : livre, unités, colonne, contrôles d'arc et de couverture du credo.
+4. **Rythmes et tons** : règles de variation, diapason positif / négatif.
+
+Chaque étape : spécification courte → outil → auto-test sur un canon de démonstration fictif (`tests/fixtures/`), conformément au choix « Plateforme seule » (pas de cas réel de l'Eau à ce stade).
+
+## 4. Questions ouvertes
+
+- Faut-il un type `rhythm` distinct, ou les règles de variation suffisent-elles comme `rule` ?
+- La signature des visages (L1-07) doit-elle être un contrôle bloquant ou un avertissement du Gardien ?
+- La Bible doit-elle exister aussi en PDF ou EPUB (L7), ou seulement en Markdown pour l'instant ?
