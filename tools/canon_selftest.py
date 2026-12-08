@@ -233,6 +233,19 @@ c14 += [None, None, None] + [None] * len(liaison_cases)
 if master_model(crit, "x")["books"][0]["chapters"][0]["scores"]["mean"] is None:
     missing.append(("CARTE", "notes absentes de la carte"))
 c14.append(None)
+# Courbes du livre
+from canon_courbes import model as courbes_model  # noqa: E402
+if not any("u2.md" in w and "ws_tension" in w for w in k_warn):
+    missing.append(("C11", "ws_tension hors 1..5 non signalée"))
+cb = courbes_model(crit, "x")["books"][0]["rows"]
+courbes_cases = [
+    (cb[0]["tension"] == 2 and cb[1]["tension"] is None, "tension déclarée, trou si invalide"),
+    (cb[0]["notes"] == 3.0, "notes du chapitre 1"),
+    (cb[0]["wps"] is not None and cb[2]["wps"] is not None, "rythme mesuré sur les textes"),
+    (courbes_model(demo, "x")["books"][0]["rows"][0]["credo"] == 2, "credo : intensité max. du chapitre"),
+]
+missing += [("COURBES", label) for ok, label in courbes_cases if not ok]
+c14 += [None] * (1 + len(courbes_cases))
 c12 += c14
 
 # Bible assemblée (étape 2) — mêmes jeux d'essai

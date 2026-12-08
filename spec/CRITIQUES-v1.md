@@ -45,6 +45,10 @@
 
 Une répétition peut être voulue (refrain du Petit Prince, anaphore) : le rapport signale, l'auteur tranche. Mots « pleins » : au moins 4 lettres, hors liste de mots outils.
 
-## 4. Jeu d'essai
+## 4. Courbes du livre
+
+Construit sur décision de Yannick (réponse « Courbes du livre », DY-41). `python3 tools/canon_courbes.py CANON -o courbes.html` trace, pour chaque livre et rang par rang, sur une seule échelle de 1 à 5 : la **tension déclarée** (champ facultatif `ws_tension` d'une unité, C11 l'avertit hors 1..5), la **tension attendue** par l'arc (profil `ARC_TENSION`, **proposition de l'assistant**, à valider), le **credo** (intensité maximale des cellules de mapping) et les **notes** des Critiques ; un second graphique donne le **rythme** des textes des marches 5 et 6 (mots par phrase). Rien n'est inventé : un chapitre sans donnée laisse un trou dans la courbe. Tableau des valeurs sous chaque graphique.
+
+## 5. Jeu d'essai
 
 `tests/fixtures/critiques-demo` (fictif) : héritage œuvre → livre → chapitre, réglage et fiche fautifs, notes agrégées, écho, tic et reprise. Auto-test : `tools/canon_selftest.py`.
