@@ -1,4 +1,4 @@
-"""Auto-test du vérificateur du canon sur le jeu d'essai tests/fixtures/canon-defauts.
+"""Auto-test du vérificateur du canon sur les jeux d'essai tests/fixtures/canon-defauts et bible-demo.
 
 Vérifie que chaque défaut attendu est détecté. Aucun réseau, aucun code de l'œuvre exécuté.
 """
@@ -20,5 +20,19 @@ except CanonPathError:
     pass
 if _parse_value("validated   # commentaire") != "validated":
     missing.append(("C4", "commentaire YAML non retiré"))
-print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2} cas attendus détectés")
+# C10 — gabarits de la plateforme (tests/fixtures/bible-demo, canon fictif)
+b_err, b_warn, _ = check(root / "tests/fixtures/bible-demo")
+c10 = [
+    (b_err, "T-braise.md", "Dilemme"),
+    (b_warn, "P-forge.md", "Charge émotionnelle"),
+    (b_warn, "T-braise.md", "ne pose pas de question"),
+    (b_warn, "T-braise.md", "dit « je »"),
+    (b_warn, "M-lame.md", "DEMO-U-99"),
+]
+for bucket, fname, needle in c10:
+    if not any(line.startswith("C10") and fname in line and needle in line for line in bucket):
+        missing.append(("C10", f"{fname} : {needle}"))
+if any("C-oren.md" in line for line in b_err + b_warn):
+    missing.append(("C10", "C-oren.md complet signalé à tort"))
+print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1} cas attendus détectés")
 sys.exit(1 if missing else 0)

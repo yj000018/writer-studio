@@ -12,6 +12,11 @@ Contrôles (règles issues de SPEC-v3, CONTRATS-v3 et du test T01) :
   C7  nœud validated d'origine Y : section « Source » avec citation « … » et horodatage HH:MM (T01, A3)
   C8  une section « Proposition » dans un nœud validated doit être marquée « non validée » (T01, A6)
   C9  liens [[wikilink]] et liens Markdown relatifs résolus
+  C10 gabarits de la plateforme (spec/PLATEFORME-v1.md) : sections attendues par type
+      (character, place, teacher, motif) — erreur si le nœud est validé, avertissement sinon ;
+      renvois `ws_id` des sections Apparitions / Occurrences (avertissement s'ils sont inconnus) ;
+      signature des visages (teacher) : la Question pose une question et ne dit pas « je »
+      (avertissement, l'auteur tranche — décision du 2026-12-08)
 
 Sortie : une ligne par constat, puis un résumé. Code de sortie 1 s'il y a au moins une erreur
 (ou un avertissement avec --strict). Lecture seule : ne modifie aucun fichier, aucun réseau.
@@ -22,7 +27,7 @@ import sys
 import urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import MDLINK, WIKILINK, CanonPathError, iter_nodes, parse_node, require_canon_dir  # noqa: E402
+from canon_lib import MDLINK, WIKILINK, CanonPathError, body_sections, iter_nodes, missing_sections, parse_node, require_canon_dir, section_refs  # noqa: E402
 
 VAULT_FIELDS = ["title", "type", "element", "status", "updated"]
 WS_FIELDS = ["ws_id", "ws_type", "ws_level", "ws_origin", "ws_status", "ws_version"]
@@ -32,12 +37,14 @@ WS_STATUSES = {"proposed", "validated", "frozen", "stale"}
 EXPECTED_VAULT_STATUS = {"validated": "active", "frozen": "active", "proposed": "draft"}
 QUOTE = re.compile(r"«[^»]{2,}»")
 TIME = re.compile(r"\b\d{1,2}:\d{2}\b")
+FIRST_PERSON = re.compile(r"(?<![\w'’])(je|j['’])(?=\W)", re.IGNORECASE)
 
 
 def check(canon_dir):
     canon_dir = require_canon_dir(canon_dir)
     errors, warnings = [], []
     nodes = {}
+    refs_to_check = []
     stems = {p.stem for p in canon_dir.rglob("*.md")}
 
     for path in iter_nodes(canon_dir):
@@ -84,6 +91,18 @@ def check(canon_dir):
                 if head.startswith("**Proposition") and "non validée" not in head.split("\n", 1)[0]:
                     errors.append(f"C8 {rel}: section « Proposition » dans un nœud validé sans la mention « non validée »")
 
+        ws_type = fm.get("ws_type")
+        for label in missing_sections(ws_type, body):
+            line = f"C10 {rel}: section du gabarit {ws_type} absente ou vide : {label}"
+            (errors if ws_status == "validated" else warnings).append(line)
+        refs_to_check += [(rel, ref) for ref in section_refs(body)]
+        if ws_type == "teacher":
+            question = body_sections(body).get("question", "")
+            if question and "?" not in question:
+                warnings.append(f"C10 {rel}: signature des visages : la Question ne pose pas de question")
+            if question and FIRST_PERSON.search(question):
+                warnings.append(f"C10 {rel}: signature des visages : le visage dit « je » dans sa Question")
+
         for target in WIKILINK.findall(body):
             if target.strip() not in stems:
                 warnings.append(f"C9 {rel}: wikilink non résolu : [[{target}]]")
@@ -99,6 +118,9 @@ def check(canon_dir):
             for parent in [refs] if isinstance(refs, str) else refs:
                 if parent not in nodes:
                     errors.append(f"C5 {rel}: {field} pointe vers un ws_id inconnu : {parent}")
+    for rel, ref in refs_to_check:
+        if ref not in nodes:
+            warnings.append(f"C10 {rel}: renvoi vers un ws_id inconnu : {ref}")
     return errors, warnings, len(nodes)
 
 

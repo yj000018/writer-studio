@@ -1,6 +1,6 @@
 # Writer Studio — Plateforme v1 : la Bible, l'ossature, les rythmes, les tons
 
-> Statut : **proposition `IA`, non validée.** Demande de Yannick du 2026-12-08 (12:21, choix « Plateforme seule » à 12:23) : développer d'abord les fonctions de la plateforme, avant de travailler un livre. Ce document en dessine la carte. Rien n'est construit tant que Yannick n'a pas validé la forme et l'ordre.
+> Statut : **validé par Yannick le 2026-12-08 à 12:25** — boutons « ⭐ Oui, valider » (forme), « ⭐ Ordre proposé », « ⭐ Avertissement » (signature des visages), « ⭐ Règles suffisent » (rythmes). Demande de Yannick du 2026-12-08 (12:21, choix « Plateforme seule » à 12:23) : développer d'abord les fonctions de la plateforme, avant de travailler un livre. Ce document en dessine la carte. 
 
 ## 0. Principe
 
@@ -43,7 +43,7 @@ Tous restent dans le périmètre actuel : lecture et écriture locales du canon,
 
 ## 3. Ordre proposé
 
-1. **Gabarits + C10** pour personnages, lieux, visages, motifs.
+1. **Gabarits + C10** pour personnages, lieux, visages, motifs. — *Fait (2026-12-08) : `templates/bible/`, contrôle C10 dans `canon_check.py`, jeu d'essai `tests/fixtures/bible-demo/`.*
 2. **`canon_bible.py`** : la Bible assemblée.
 3. **Ossature** : livre, unités, colonne, contrôles d'arc et de couverture du credo.
 4. **Rythmes et tons** : règles de variation, diapason positif / négatif.
@@ -52,6 +52,6 @@ Chaque étape : spécification courte → outil → auto-test sur un canon de d�
 
 ## 4. Questions ouvertes
 
-- Faut-il un type `rhythm` distinct, ou les règles de variation suffisent-elles comme `rule` ?
-- La signature des visages (L1-07) doit-elle être un contrôle bloquant ou un avertissement du Gardien ?
+- ~~Type `rhythm` distinct ?~~ Tranché : les règles de variation (`rule`) suffisent, avec la courbe de rythme générée.
+- ~~Signature des visages bloquante ?~~ Tranché : **avertissement** du Gardien, l'auteur tranche.
 - La Bible doit-elle exister aussi en PDF ou EPUB (L7), ou seulement en Markdown pour l'instant ?

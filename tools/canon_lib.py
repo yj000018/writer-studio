@@ -127,3 +127,45 @@ def drop_field(text, key):
     head, rest = text[:end], text[end:]
     head = re.sub(rf"^[ \t]*{re.escape(key)}[ \t]*:.*\n?", "", head, count=1, flags=re.MULTILINE)
     return head.rstrip("\n") + rest
+
+
+# Plateforme v1 (spec/PLATEFORME-v1.md, validée le 2026-12-08) : sections attendues par type de nœud.
+BIBLE_SECTIONS = {
+    "character": ["Rôle", "Ce qu'il veut", "Ce qu'il craint", "Regard", "Voix", "Ce qu'il ne fait jamais", "Évolution", "Apparitions"],
+    "place": ["Sensations", "Saison et élément", "Ce qui y est possible", "Charge émotionnelle", "Apparitions"],
+    "teacher": ["Élément", "Formes", "Question", "Dilemme", "Apparitions"],
+    "motif": ["Ce qu'il est", "Occurrences", "Évolution"],
+}
+REF_SECTIONS = ("Apparitions", "Occurrences")
+SECTION_HEAD = re.compile(r"^\*\*([^*:]+?)\s*(?:\([^)]*\))?\s*:\s*\*\*")
+BACKTICK_REF = re.compile(r"`([^`\s]+)`")
+
+
+def _norm(label):
+    return label.replace("’", "'").strip().casefold()
+
+
+def body_sections(body):
+    """Retourne {libellé normalisé: texte} pour les blocs « **Libellé :** … » du corps."""
+    out = {}
+    for block in body.split("\n\n"):
+        m = SECTION_HEAD.match(block.lstrip())
+        if m:
+            out[_norm(m.group(1))] = block.lstrip()[m.end():].strip()
+    return out
+
+
+def missing_sections(ws_type, body):
+    """Sections du gabarit absentes ou vides pour ce type (liste vide si le type n'a pas de gabarit)."""
+    expected = BIBLE_SECTIONS.get(ws_type, [])
+    found = body_sections(body)
+    return [label for label in expected if not found.get(_norm(label))]
+
+
+def section_refs(body):
+    """ws_id cités entre accents graves dans les sections Apparitions / Occurrences."""
+    found = body_sections(body)
+    refs = []
+    for label in REF_SECTIONS:
+        refs += BACKTICK_REF.findall(found.get(_norm(label), ""))
+    return refs
