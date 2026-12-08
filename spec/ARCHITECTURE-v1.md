@@ -1,6 +1,6 @@
 # Writer Studio — Architecture v1 : deux volets, une échelle de raffinement, une carte maîtresse
 
-> Statut : **découpage validé par Yannick le 2026-12-08, réponse reçue entre 15:57 et 16:01** (bouton « ⭐ Oui, écrire la spec » ; « ⭐ Carte maîtresse » comme brique suivante ; journal DY-31). Le flux de raffinement (§2) reprend la demande de Yannick du 2026-12-08 à 16:02 (texte original en annexe A, journal DY-32). Échelle en 7 marches avec ses portes, 5 ajouts ⭐ du benchmark et carte maîtresse telle que proposée au §4 **validés le 2026-12-08, réponse reçue entre 16:10 et 16:31** (boutons « ⭐ Oui, valider », « ⭐ OK, tous les ⭐ », « ⭐ Oui, go » ; journal DY-33). Ce qui n'est ni cité de Yannick ni couvert par ces validations reste une **proposition de l'assistant**.
+> Statut : **découpage validé par Yannick le 2026-12-08, réponse reçue entre 15:57 et 16:01** (bouton « ⭐ Oui, écrire la spec » ; « ⭐ Carte maîtresse » comme brique suivante ; journal DY-31). Le flux de raffinement (§2) reprend la demande de Yannick du 2026-12-08 à 16:02 (texte original en annexe A, journal DY-32). Échelle en 7 marches avec ses portes, 5 ajouts ⭐ du benchmark et carte maîtresse telle que proposée au §4 **validés le 2026-12-08, réponse reçue entre 16:05 et 16:27** (boutons « ⭐ Oui, valider », « ⭐ OK, tous les ⭐ », « ⭐ Oui, go » ; journal DY-33). Ce qui n'est ni cité de Yannick ni couvert par ces validations reste une **proposition de l'assistant**.
 > Place : ce document organise SPEC-v3 §3 (niveaux L0–L7) et les specs PLATEFORME-v1, STYLE-v1, MAPPING-v1 en un plan de route. Il ne remplace aucune d'elles.
 
 ## 1. Deux volets
@@ -47,6 +47,14 @@ Proposition de l'assistant, pour mettre en œuvre la règle de Yannick « on tun
 4. **Versions gardées** : chaque version reste lisible (Git, `ws_version`) ; on peut comparer deux versions, revenir à une ancienne, ou garder deux variantes en parallèle avant de choisir.
 5. **Remontée** : un changement à une marche haute marque les marches basses à relire (propagation existante, liens forts et faibles).
 
+### 2.2 Valider par exception, remonter, hériter
+
+Validé le 2026-12-08, réponse reçue entre 16:27 et 16:30 (bouton « ⭐ Par exception », DY-34) :
+
+- **Validation par exception** : l'IA règle d'avance et passe les contrôles ; l'auteur voit les **écarts** (alertes, choix hors profil, variantes en concurrence) et les **nœuds clés** (méta-dilemme, culminations, ouverture et fin de livre). Le reste est validé en bloc, avec une source citée et datée, comme toute validation (T01). Un silence ne vaut toujours pas accord.
+- **Remontée** : une trouvaille faite en bas (une image, une phrase, une scène) peut remonter à la marche du dessus, comme **proposition** ; elle n'y entre qu'une fois validée.
+- **Héritage des réglages** : pentalogie → livre → chapitre → bloc ; on ne règle que ce qui diffère du niveau du dessus.
+
 ## 3. Ce que le benchmark apporte à cette échelle
 
 Voir BENCHMARK-OUTILS-ECRITURE §4 (deuxième vague) : génération hiérarchique avec intervention à chaque étape (Dramatron), plan détaillé qui contraint la rédaction (DOC), agents de planification et d'écriture spécialisés autour d'un brouillon partagé (Agents' Room), rapports de répétition et de rythme (ProWritingAid), courbes d'arc et de rythme d'un manuscrit (Marlowe).
@@ -63,6 +71,27 @@ Validée telle quelle (DY-33) :
 
 **Réalisation (2026-12-08)** : `tools/canon_master.py`. Marche d'un nœud déduite de `ws_level` (L0 → 1, L1–L4 → 2, L5 → 4, L6 → 6, L7 → 7) ou du champ facultatif `ws_marche` (3 à 6) ; marche d'un chapitre ou d'un livre = la plus haute marche d'un nœud validé qui s'y rattache (`ws_unit`). Le champ `ws_marche` et le type `storyboard_block` du jeu d'essai sont des **propositions** tant que les gabarits des marches 3 à 6 ne sont pas écrits.
 
+## 5. Les rôles de l'IA selon les marches
+
+Demande de Yannick (16:27, annexe A) : développer l'approche en tenant compte de la capacité de l'IA à « coacher, guider, mentorer, faire accoucher, critiquer, driver ». Matrice écrite sur sa décision (bouton « ⭐ Oui, l'écrire », DY-34) ; **chaque rôle et chaque case restent à valider** un par un.
+
+| Rôle | Posture | 1 Vision | 2 Archi. | 3 Trame | 4 Story. | 5 Synth. | 6 Litt. |
+|---|---|---|---|---|---|---|---|
+| **Maïeute** | faire accoucher : questions, reformulations soumises, jamais de remplissage à la place de l'auteur | ●●● | ●●● | ●● | ● | · | · |
+| **Mentor** | expliquer pourquoi un choix porte, en s'appuyant sur le métier et les sources de style | ● | ●● | ●● | ●● | ●● | ●● |
+| **Générateur** | proposer des variantes à comparer (Dramatron) | · | ● | ●●● | ●●● | ●●● | ●● |
+| **Critiques** | éprouver : fiche d'évaluation, lecteurs simulés, rapports de liaison, courbes (Fictionary, Marlowe, ProWritingAid) | · | ● | ●● | ●● | ●●● | ●●● |
+| **Gardien** | tenir : cohérence, propagation, fidélité au storyboard (DOC) | ● | ●●● | ●●● | ●●● | ●● | ●● |
+| **Coach / Driver** | mener : ordre du jour de chaque séance, rythme, budget, carnet partagé (Agents' Room) | ●● | ●● | ●● | ●● | ●● | ●● |
+
+●●● rôle dominant · ●● présent · ● ponctuel · · absent (proposition de l'assistant).
+
+**Curseur d'initiative** (proposition) : « je mène » ↔ « tu mènes », réglable par marche. Côté « je mène », l'IA attend la question de l'auteur et répond ; côté « tu mènes », le Coach propose l'ordre du jour, enchaîne et ne s'arrête qu'aux portes et aux écarts. Le curseur ne lève jamais une règle : rien n'est validé sans l'auteur.
+
+## 6. Ordre de construction
+
+Validé (bouton « ⭐ Tranche verticale », DY-34) : **une tranche verticale d'abord**. Un chapitre du canon fictif descend jusqu'à la marche 5 (texte synthétique) pour éprouver la chaîne entière, portes et rôles compris ; on élargit ensuite. Cette tranche ne produit aucune prose de l'œuvre réelle : elle sert à tester la plateforme.
+
 ## Annexe A — Demandes de Yannick, texte original
 
 Session `session_01FjaTHV2aZ8zrejhUzuSss3`, 2026-12-08, heure de Zurich, reproduites telles quelles, fautes de frappe comprises.
@@ -74,3 +103,7 @@ Session `session_01FjaTHV2aZ8zrejhUzuSss3`, 2026-12-08, heure de Zurich, reprodu
 **16:02**
 
 > « Benchmark doit ide tinier plus de features a adapter a notre approche AI et top down / On devrait idéalement t commencer par vision pour descendre vers incarnation dans architecture puis synopsis et story board... tres peu de mot encore juste les flux messages clefs situations et context et métaphores trame d histoire etc / Puis on développera la chair autour de la structure iterativemwnt / But pas texte littéraire parfait du premier coup mais plutôt passer de synopsis a story board détaillé affinage bloc par bloc on adapté l image le visage le context le message ... / Poir areiver enfin a un premier text synthétique court pour donner feeling du flux et du ton / Puis seulement écriture a proprement parler on ajoute la couche littéraire belle séduisante facilitant la fluidité et l impact / On tune a chaque niveau tous les paramètres avant de valider une version a pousser au niveau suivant (on garde les versions »
+
+**16:27**
+
+> « Que pense tu approche et mes specs rapides... a développer en tenant compte capacité AI a coucher guider me torer faire accoucher critiquer driver etc et avec idees des benchmark... »
