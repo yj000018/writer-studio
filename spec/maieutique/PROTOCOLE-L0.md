@@ -1,7 +1,7 @@
 # Maïeute — Protocole L0 (Vision)
 
 Statut : **CONCEPTION — PROPOSÉE** · 2026-12-08
-Usage : banque de questions du rôle Maïeute pour le niveau L0, et **premier scénario de test** du studio (Ludivine). Décision Y du 2026-12-08 : on ne répond pas à ces questions en conversation ; on y répondra **en testant le studio pas à pas**.
+Usage : banque de questions du rôle Maïeute pour le niveau L0, et **premier scénario de test** du studio (Ludivine). Décision Y du 2026-12-08 ([DY-10](../decisions/JOURNAL-DECISIONS-Y.md)) : on ne répond pas à ces questions en conversation ; on y répondra **en testant le studio pas à pas**.
 
 ## 1. Règles du protocole
 

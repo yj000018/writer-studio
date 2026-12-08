@@ -1,7 +1,7 @@
 # Feuille de route 2027 (proposition v3)
 
 Objectif (Y) : de janvier à décembre 2027, une bonne V1 de l'ensemble de l'œuvre Ludivine, avec le premier livre entièrement instancié, et le studio réutilisable pour les essais.
-Livre pilote : **Eau** (décision Y, 2026-12-07).
+Livre pilote : **Eau** (décision Y, 2026-12-07, [DY-07](decisions/JOURNAL-DECISIONS-Y.md)).
 
 | Période | Studio | Ludivine | Essais | Porte |
 |---|---|---|---|---|
