@@ -1,0 +1,52 @@
+# Writer Studio — l'application : vision et plan (v1)
+
+> Statut : **vision de Yannick** (message du 2026-12-08 à 19:17, texte original en annexe, journal DY-46). Le plan de construction (§3 à §5) est une **proposition de l'assistant**, à valider.
+
+## 1. Ce qui change
+
+- Le livre est un **prétexte et un banc d'essai** : tout ce qui s'écrit aujourd'hui dans le chat (décisions, trames, textes) est un **brouillon**, un input. Quand le studio sera finalisé, on **reprendra tout à zéro** avec cet input, en revisitant chaque décision. Le but n'est pas d'écrire le livre maintenant, mais de faire le meilleur studio pour l'écrire ensuite parfaitement.
+- Aujourd'hui : un dialogue maïeutique par questions, dans le chat. Demain : une **vraie application web**.
+- Le studio est **auto-apprenant** : quand l'auteur dit « c'est difficile de faire ceci », « il me manque cette fonction », on l'ajoute, et on la teste sur Ludivine (repris à zéro, ou un seul chapitre).
+
+## 2. Ce que l'application doit permettre (mots de Yannick, reformulés)
+
+1. **Voir l'ensemble** de l'œuvre, et **chaque niveau de détail**, de la vision au texte.
+2. Voir l'**ossature**, sous forme de **carte mentale** ou à la manière de **Scrivener** (classeur, tableau de liège, plan).
+3. **Régler les paramètres** (style, tension, rythme…) à chaque niveau.
+4. Dire **ce qui manque** depuis l'application même, pour que la fonction soit ajoutée.
+5. Des outils d'édition rapide, par exemple les **synonymes**.
+
+## 3. Ce qui existe déjà et sera repris (proposition)
+
+Les outils construits aujourd'hui sont le **moteur** de l'application ; leurs pages sont des prototypes de ses vues :
+
+| Vue de l'application | Moteur existant |
+|---|---|
+| Vue d'ensemble, zoom par niveau | carte maîtresse (`canon_master.py`) |
+| Graphe et propagation | carte du canon (`canon_map.py`) |
+| Ossature, colonne, Matrix | `canon_outline.py` |
+| Mapping du credo | `canon_mapping.py` |
+| Courbes du livre | `canon_courbes.py` |
+| Carnet et ordre du jour | `canon_carnet.py` |
+| Réglages de style | Atelier de style (prototype), réglages hérités (`canon_critiques.py`) |
+| Contrôles, critiques, liaison, fidélité | `canon_check.py` (C1–C16), `canon_liaison.py`, `canon_fidelite.py` |
+
+## 4. Plan proposé, par étapes
+
+- **A0 — Coquille** : une application d'une page qui charge un instantané du canon (export JSON produit par un nouvel outil `canon_export.py`) et réunit les vues existantes sous une navigation unique ; vue classeur et liège à la Scrivener, carte mentale ; lecture seule.
+- **A1 — Boucle d'apprentissage** : un bouton « Il me manque… » dans chaque vue ; la demande est gardée avec la vue et l'élément concernés ; l'assistant la lit, l'ajoute au journal des manques et la construit.
+- **A2 — Réglages et propositions** : curseurs dans l'application ; une modification devient une **proposition** (jamais une validation silencieuse) que l'assistant verse au canon, avec source datée.
+- **A3 — Édition** : éditeur de bloc, synonymes, réécriture guidée par le profil de style, avec comparaison de variantes.
+- **A4 — Application autonome** : dépôt applicatif à part, synchronisation Git directe.
+
+## 5. Contraintes gardées
+
+Le canon reste en Markdown dans Git ; l'application **reflète et propose**, l'auteur valide (T01, validation par exception) ; aucune prose n'est validée en douce ; aucun secret dans un dépôt public.
+
+## Annexe — Texte original
+
+Message de Yannick, session `session_01FjaTHV2aZ8zrejhUzuSss3`, 2026-12-08 à 19:17 (heure de Zurich), dicté, reproduit tel quel :
+
+> « OK, là, on est en train de créer le livre par, série de questions successives et on crée le studio en même temps. L'idée est vraiment plus d'utiliser le livre comme un prétexte, un test pour développer le studio de la façon la plus performante possible. Mon idée est que tout ce qu'on écrit ici sera repris comme un brouillon, comme un input, pour refaire tout à partir de zéro avec cet input. Donc, je ne cherche pas à écrire le livre pour l'instant, mais juste vraiment à faire le meilleur studio pour l'écrire ensuite parfaitement. On réutilisera toutes les décisions, ou en partie, mais avec le nouveau studio, quand il sera finalisé, on pourra revisiter tous ces points. Aujourd'hui, on le fait par questions style chat maïotique comme ça. Demain, le studio, c'est vraiment une web app qui me permet de voir l'ensemble, voir l'ossature, voir sous un format mind map ou sous les formats de Scrivener, de pouvoir voir les différents niveaux de détail. Etc. C'est une vraie app qui me permet de régler les paramètres, etc. Et l'appel même est auto-apprenant, dans le sens où je peux dire, je trouve difficile de faire ceci dans l'app, il me manque cette fonctionnalité, et on la rajoute. Et on la teste sur Divine, qu'on reprend à zéro, ou on reprend juste un chapitre, ou on rajoute une fonction qui permet d'éditer rapidement, pour trouver des synonymes, ou que sais-je. »
+
+Lecture : « l'appel même » = « l'app elle-même » ; « Divine » = Ludivine (« Ludivine & les Divines »).
