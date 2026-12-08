@@ -222,7 +222,7 @@ function renderAgenda(){const el=document.getElementById('agenda');
  el.innerHTML=`<section><h2 style="font-size:21px;margin-bottom:8px">Ordre du jour du Coach</h2>${D.agenda.length?'<ol>'+D.agenda.map(a=>`<li><b>${esc(a.title)}</b><ul>${a.items.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></li>`).join('')+'</ol>':'<p class="mute">Rien à trancher.</p>'}</section>
  <section><h2 style="font-size:21px;margin-bottom:8px">Carnet des rôles</h2>${D.notebook.map(g=>`<h3 style="font-size:16px;margin-top:10px">${esc(g.title)}</h3>${g.entries.map(e=>`<div class="entry"><b>${esc(e.role_t)} · ${esc(e.kind)}</b>${esc(e.text)}</div>`).join('')}`).join('')||'<p class="mute">Aucune entrée.</p>'}</section>`}
 /* ---------- éditeur (A3) ---------- */
-let sample=null,edId=null,edBase='',variants=[],edCtrl=null;const edDraft={};
+let sample=null,edId=null,edBase='',edCtrl=null;const edDraft={},VAR={};const vlist=id=>(VAR[id]=VAR[id]||[]);
 const STOP=new Set('alors aussi autre avant avec avoir bien cela celle celui cette ces chaque comme dans depuis des donc elle elles encore entre être fait faire leur leurs lui mais même moins nous parce pendant peut plus pour quand quel quelle quelque rien sans sera sont sous tout toute tous toutes très une vers vous était étaient avait avaient puis où qui que quoi dont ainsi ici là tant trop peu bientôt jamais toujours déjà enfin'.split(' '));
 const fold=w=>w.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function wordsOf(t){const out=[];let pos=0;for(const m of String(t).matchAll(/[A-Za-zÀ-ÿœæ'’-]+/g)){let w=m[0].toLowerCase().replace(/^[a-z]['’]/,'');if(w.length>=4&&!STOP.has(w))out.push([pos,w]);pos++}return out}
@@ -232,7 +232,7 @@ function fidelity(t,sid){if(!sid)return[];const roots=new Set(wordsOf(t).map(([,
  for(const s of N[sid].sections){if(!['Flux','Situation','Contexte','Visage','Métaphore'].includes(s.l))continue;const raw=s.t.replace(/`[^`]*`/g,' ').replace(/\([^()]*\)/g,' ').replace(/\b[A-Z]{2,}(?:-[A-Z0-9]+)+\b/g,' ');
   const key=[...new Set(wordsOf(raw).map(([,w])=>w).filter(w=>w.length>=5))];if(!key.length)continue;const miss=key.filter(w=>!roots.has(fold(w).slice(0,5)));out.push({l:s.l,share:Math.round(100*(key.length-miss.length)/key.length),miss})}return out}
 function evalsFor(id){return Object.values(N).filter(n=>n.type==='evaluation'&&n.target===id)}
-function profileOf(id){const eff=D.effective[id]||D.effective.oeuvre||{};const out={};for(const [k,label] of Object.entries(D.effects)){const v=(draft[id]||{})[k]??(eff[k]?eff[k][0]:null);if(v!=null)out[label]=v}return out}
+function profileOf(id){/* réglages validés seulement : un brouillon de curseur n'agit pas (CRITIQUES-v1 §1) */const eff=D.effective[id]||D.effective.oeuvre||{};const out={};for(const [k,label] of Object.entries(D.effects)){if(eff[k])out[label]=eff[k][0]}return out}
 function editables(){return Object.keys(N).filter(k=>['text_block','storyboard_block'].includes(N[k].type)).sort((a,b)=>(N[b].marche-N[a].marche)||a.localeCompare(b))}
 function edText(){return document.getElementById('ed-text')?.value??''}
 function renderEditor(){const el=document.getElementById('editor');const ids=editables();if(!ids.length){el.innerHTML='<p class="mute">Aucun bloc à éditer pour l\'instant.</p>';return}
@@ -246,19 +246,19 @@ function renderEditor(){const el=document.getElementById('editor');const ids=edi
  <h3 style="font-size:16px;margin-top:14px">Variantes de cette séance</h3><div class="vs" id="ed-vs"></div>
  <div class="tools"><button class="btn" id="ed-prop" type="button">Proposer la version en cours</button><span class="mute" id="ed-msg" aria-live="polite"></span></div></div>
  <aside class="side" id="ed-side"></aside>`;
- document.getElementById('ed-sel').onchange=e=>{edId=e.target.value;variants=[];renderEditor()};
+ document.getElementById('ed-sel').onchange=e=>{if(edCtrl)edCtrl.abort();edId=e.target.value;renderEditor()};
  const ta=document.getElementById('ed-text');ta.oninput=()=>{edDraft[edId]=ta.value;renderSide()};
  document.getElementById('ed-syn').onclick=synonyms;document.getElementById('ed-rw').onclick=rewrite;
- document.getElementById('ed-keep').onclick=()=>{variants.push({label:'Version '+(variants.length+1),text:edText()});renderVariants()};
+ document.getElementById('ed-keep').onclick=()=>{const v=vlist(edId);v.push({label:'Version '+(v.length+1),text:edText()});renderVariants()};
  document.getElementById('ed-stop').onclick=()=>edCtrl&&edCtrl.abort();document.getElementById('ed-prop').onclick=proposeText;
  renderVariants();renderSide();if(!sample)document.getElementById('ed-out').innerHTML='<p class="mute">Synonymes et réécriture demandent Claude : indisponibles dans cette vue. Les rapports en marge fonctionnent.</p>'}
 function renderSide(){const side=document.getElementById('ed-side');if(!side)return;const t=edText();const ec=echoes(t);const sid=sourceStory(edId);const fid=fidelity(t,sid);const ev=evalsFor(edId);const prof=profileOf(edId);
- side.innerHTML=`<div class="box"><h3>Profil de style effectif</h3>${Object.keys(prof).length?'<ul>'+Object.entries(prof).map(([k,v])=>`<li>${esc(k)} : ${v}</li>`).join('')+'</ul>':'<p class="mute">Aucun réglage validé ni proposé ici : le ton suit la vision (L0-10).</p>'}</div>
+ side.innerHTML=`<div class="box"><h3>Profil de style effectif (validé)</h3>${Object.keys(prof).length?'<ul>'+Object.entries(prof).map(([k,v])=>`<li>${esc(k)} : ${v}</li>`).join('')+'</ul>':'<p class="mute">Aucun réglage validé ici : le ton suit la vision (L0-10).</p>'}</div>
  <div class="box"><h3>Échos (60 mots)</h3>${ec.length?'<ul>'+ec.map(([w,d])=>`<li>« ${esc(w)} » revient après ${d} mots</li>`).join('')+'</ul>':'<p class="mute">Aucun.</p>'}</div>
  <div class="box"><h3>Fidélité au storyboard</h3>${sid?(fid.length?'<ul>'+fid.map(f=>`<li>${f.share<60?'<b>oubli possible</b> — ':''}${esc(f.l)} : ${f.share} %${f.miss.length?' ; manquent : '+f.miss.slice(0,6).map(esc).join(', '):''}</li>`).join('')+'</ul>':'<p class="mute">Rien à comparer.</p>')+`<p class="mute">Source : ${esc(N[sid].title)}</p>`:'<p class="mute">Pas de storyboard source.</p>'}</div>
  <div class="box"><h3>Notes des Critiques</h3>${ev.length?ev.map(e=>'<ul>'+Object.entries(e.sc).map(([k,v])=>`<li>${esc(D.criteria[k]||k)} : ${esc(v)}/5</li>`).join('')+'</ul>').join(''):'<p class="mute">Aucune évaluation.</p>'}</div>`}
-function renderVariants(){const vs=document.getElementById('ed-vs');if(!vs)return;vs.innerHTML=variants.length?variants.map((v,i)=>`<div class="v"><h4>${esc(v.label)}</h4>${esc(v.text)}<div class="tools"><button class="btn ghost" data-use="${i}" type="button">Reprendre</button></div></div>`).join(''):'<p class="mute">Garde une version, ou réécris, pour comparer côte à côte.</p>';
- vs.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const ta=document.getElementById('ed-text');ta.value=variants[+b.dataset.use].text;edDraft[edId]=ta.value;renderSide()})}
+function renderVariants(){const vs=document.getElementById('ed-vs');if(!vs)return;const variants=vlist(edId);vs.innerHTML=variants.length?variants.map((v,i)=>`<div class="v"><h4>${esc(v.label)}</h4>${esc(v.text)}<div class="tools"><button class="btn ghost" data-use="${i}" type="button">Reprendre</button></div></div>`).join(''):'<p class="mute">Garde une version, ou réécris, pour comparer côte à côte.</p>';
+ vs.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const ta=document.getElementById('ed-text');ta.value=vlist(edId)[+b.dataset.use].text;edDraft[edId]=ta.value;renderSide()})}
 function guard(){return "Garde-fous absolus : aucune morale énoncée ; pas de solennité ni de ton de chaire ; aucune consolation facile, la mort n'est ni expliquée ni réparée ; ni jargon spirituel ni majuscules sacrées. N'ajoute aucun événement. Ne cite aucune œuvre existante."}
 async function synonyms(){const out=document.getElementById('ed-out');const ta=document.getElementById('ed-text');const a=ta.selectionStart,b=ta.selectionEnd;const w=ta.value.slice(a,b).trim();
  if(!w){out.innerHTML='<p class="mute">Sélectionne d\'abord un mot ou une courte expression dans le texte.</p>';return}if(!sample){out.innerHTML='<p class="mute">Indisponible ici.</p>';return}
@@ -268,12 +268,13 @@ async function synonyms(){const out=document.getElementById('ed-out');const ta=d
   out.innerHTML=list.length?`<p class="mute">Remplacer « ${esc(w)} » par :</p><div class="chips">${list.map((x,i)=>`<button type="button" data-s="${i}">${esc(x)}</button>`).join('')}</div>`:'<p class="mute">Aucun synonyme reçu.</p>';
   out.querySelectorAll('[data-s]').forEach(btn=>btn.onclick=()=>{const v=list[+btn.dataset.s];ta.setRangeText(v,a,b,'select');edDraft[edId]=ta.value;renderSide();out.innerHTML=`<p class="mute">« ${esc(w)} » → « ${esc(v)} ».</p>`})}
  catch(e){out.innerHTML=`<p class="mute">${e&&e.code==='rate_limited'?'Trop de demandes : réessaie dans un moment.':e&&e.code==='not_granted'?'Claude n\'est pas autorisé ici.':'La recherche a échoué.'}</p>`}}
-async function rewrite(){const out=document.getElementById('ed-out');if(!sample){out.innerHTML='<p class="mute">Indisponible ici.</p>';return}
+async function rewrite(){const out=document.getElementById('ed-out');const origin=edId;if(!sample){out.innerHTML='<p class="mute">Indisponible ici.</p>';return}
  const ta=document.getElementById('ed-text');const a=ta.selectionStart,b=ta.selectionEnd;const part=a!==b?ta.value.slice(a,b):ta.value;const sid=sourceStory(edId);
  const story=sid?N[sid].sections.filter(x=>!/^Source|^Révision/.test(x.l)).map(x=>x.l+' : '+x.t).join('\n'):'';
  edCtrl=new AbortController();document.getElementById('ed-stop').hidden=false;out.innerHTML='<div class="vs"><div class="v"><h4>Avant</h4></div><div class="v"><h4>Après</h4><span id="ed-live">…</span></div></div>';out.querySelector('.v').append(document.createTextNode(part));
  try{const r=await sample(`Tu es l'atelier de réécriture d'un studio d'écriture. Réécris en français le passage ci-dessous selon ce profil de style (0 = absent, 100 = très marqué) : ${JSON.stringify(profileOf(edId))}.\n${guard()}\n${story?'Respecte le storyboard dont il dérive :\n'+story+'\n':''}Garde les faits et les personnages. Réponds uniquement par le passage réécrit.\n\nPassage :\n${part}`,{signal:edCtrl.signal,cache:false,onText:({text})=>{const l=document.getElementById('ed-live');if(l)l.textContent=text}});
-  variants.push({label:'Réécriture '+(variants.length+1),text:a!==b?ta.value.slice(0,a)+r.text+ta.value.slice(b):r.text});renderVariants();
+  const full=a!==b?ta.value.slice(0,a)+r.text+ta.value.slice(b):r.text;const vv=vlist(origin);vv.push({label:'Réécriture '+(vv.length+1),text:full});
+  if(origin!==edId)return;renderVariants();
   out.insertAdjacentHTML('beforeend','<p class="mute">Gardée dans les variantes : « Reprendre » pour l\'utiliser.</p>')}
  catch(e){out.innerHTML=`<p class="mute">${edCtrl.signal.aborted?'Réécriture arrêtée.':e&&e.code==='rate_limited'?'Trop de demandes : réessaie dans un moment.':e&&e.code==='not_granted'?'Claude n\'est pas autorisé ici.':'La réécriture a échoué.'}</p>`}
  finally{document.getElementById('ed-stop').hidden=true;edCtrl=null}}
