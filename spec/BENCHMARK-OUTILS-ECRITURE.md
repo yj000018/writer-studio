@@ -55,7 +55,7 @@ Aucun de ces outils ne fait les cinq choses suivantes ensemble ; c'est notre dif
 
 ## 4. Deuxième vague : fonctions à adapter à l'approche IA et top-down
 
-> Demande de Yannick du 2026-12-08 (16:02, texte original dans ARCHITECTURE-v1, annexe A) : identifier plus de fonctions à adapter à notre approche IA et top-down. Recherche du 2026-12-08 ; tout ce tableau est une **proposition de l'assistant**, non validée.
+> Demande de Yannick du 2026-12-08 (16:02, texte original dans ARCHITECTURE-v1, annexe A) : identifier plus de fonctions à adapter à notre approche IA et top-down. Recherche du 2026-12-08 ; les 5 ajouts ⭐ sont **validés** le 2026-12-08 (bouton « ⭐ OK, tous les ⭐ », DY-33) ; le reste du tableau est une analyse de l'assistant.
 
 | Source | Ce qu'elle montre | Ce qu'on en tire (proposition) | Marche (ARCHITECTURE-v1 §2) |
 |---|---|---|---|

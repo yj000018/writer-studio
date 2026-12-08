@@ -1,6 +1,6 @@
 # Writer Studio — Architecture v1 : deux volets, une échelle de raffinement, une carte maîtresse
 
-> Statut : **découpage validé par Yannick le 2026-12-08, réponse reçue entre 15:57 et 16:01** (bouton « ⭐ Oui, écrire la spec » ; « ⭐ Carte maîtresse » comme brique suivante ; journal DY-31). Le flux de raffinement (§2) reprend la demande de Yannick du 2026-12-08 à 16:02 (texte original en annexe A, journal DY-32). Ce qui n'est pas cité de Yannick est une **proposition de l'assistant**, marquée comme telle.
+> Statut : **découpage validé par Yannick le 2026-12-08, réponse reçue entre 15:57 et 16:01** (bouton « ⭐ Oui, écrire la spec » ; « ⭐ Carte maîtresse » comme brique suivante ; journal DY-31). Le flux de raffinement (§2) reprend la demande de Yannick du 2026-12-08 à 16:02 (texte original en annexe A, journal DY-32). Échelle en 7 marches avec ses portes, 5 ajouts ⭐ du benchmark et carte maîtresse telle que proposée au §4 **validés le 2026-12-08, réponse reçue entre 16:10 et 16:31** (boutons « ⭐ Oui, valider », « ⭐ OK, tous les ⭐ », « ⭐ Oui, go » ; journal DY-33). Ce qui n'est ni cité de Yannick ni couvert par ces validations reste une **proposition de l'assistant**.
 > Place : ce document organise SPEC-v3 §3 (niveaux L0–L7) et les specs PLATEFORME-v1, STYLE-v1, MAPPING-v1 en un plan de route. Il ne remplace aucune d'elles.
 
 ## 1. Deux volets
@@ -25,7 +25,7 @@ Demande de Yannick (15:55, annexe A) : une couche de conception qui « orchestre
 
 Demande de Yannick (16:02, annexe A) : partir de la vision et descendre ; à chaque niveau, peu de mots d'abord ; puis développer la chair autour de la structure, **itérativement** ; pas de texte littéraire parfait du premier coup ; **régler tous les paramètres à chaque niveau avant de valider une version** à pousser au niveau suivant ; **garder les versions**.
 
-Correspondance proposée avec les niveaux de SPEC-v3 (proposition de l'assistant ; L5 et L6 sont dédoublés) :
+Correspondance avec les niveaux de SPEC-v3, validée (DY-33) ; L5 et L6 sont dédoublés :
 
 | Marche | Ce qu'on produit | Densité | Niveau SPEC-v3 |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Voir BENCHMARK-OUTILS-ECRITURE §4 (deuxième vague) : génération hiérarchiqu
 
 ## 4. La carte maîtresse (brique suivante)
 
-Proposition de l'assistant, à valider :
+Validée telle quelle (DY-33) :
 
 - **Une seule vue**, générée depuis le canon, qui relie credo, éléments, livres, chapitres, métaphores, visages et lieux.
 - **Zoom** du plus haut au plus bas : pentalogie → livre → chapitre → bloc ; à chaque niveau, la marche atteinte (1 à 7) et l'état (proposé, validé, à relire).
