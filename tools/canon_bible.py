@@ -15,12 +15,13 @@ Code de sortie 1 si le canon est introuvable ou si un nœud est illisible (une B
 d'un canon incomplet serait trompeuse). Lecture seule hors `-o` ; aucun réseau.
 """
 import hashlib
+import os
 import pathlib
 import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import CanonPathError, iter_nodes, level_rank, parse_node, require_canon_dir, section_refs, split_proposals  # noqa: E402
+from canon_lib import MDLINK, CanonPathError, iter_nodes, level_rank, parse_node, require_canon_dir, section_refs, split_proposals  # noqa: E402
 
 CANON_STATUSES = {"validated", "frozen"}
 CHAPTERS = [
@@ -36,6 +37,18 @@ TITLE_LINE = re.compile(r"^#\s+.*\n+")
 HEADING = re.compile(r"^(#{1,4})\s", re.MULTILINE)
 
 
+def rebase_links(text, node_dir, out_dir):
+    """Réécrit les liens Markdown relatifs d'un nœud pour qu'ils restent valides depuis la Bible."""
+    def fix(m):
+        target = m.group(1)
+        if target.startswith(("http://", "https://", "#", "mailto:", "/")):
+            return m.group(0)
+        path, _, anchor = target.partition("#")
+        new = os.path.relpath((node_dir / path).resolve(), out_dir.resolve()).replace(os.sep, "/")
+        return "](" + new + ("#" + anchor if anchor else "") + ")"
+    return MDLINK.sub(fix, text)
+
+
 def chapter_of(fm):
     return next((name for name, test in CHAPTERS if test(fm)), None)
 
@@ -46,8 +59,10 @@ def tidy(body):
     return HEADING.sub(lambda m: "#" * min(len(m.group(1)) + 3, 6) + " ", body).strip()
 
 
-def build(canon_dir):
+def build(canon_dir, out_dir=None):
+    """Assemble la Bible. `out_dir` : dossier où elle sera écrite (liens relatifs réécrits pour lui)."""
     canon_dir = require_canon_dir(canon_dir)
+    out_dir = pathlib.Path(out_dir) if out_dir is not None else pathlib.Path.cwd()
     canon, annex, errors = [], [], []
     for path in iter_nodes(canon_dir):
         fm, body, err = parse_node(path)
@@ -93,7 +108,7 @@ def build(canon_dir):
         if chapter != current:
             out += [f"## {chapter}", ""]
             current = chapter
-        kept, props = split_proposals(body)
+        kept, props = split_proposals(rebase_links(body, path.parent, out_dir))
         embedded += [(ws_id, fm.get("title", path.stem), p) for p in props]
         out += [f"### {fm.get('title', path.stem)}", "", f"<sub>`{ws_id}` · {fm.get('ws_level', '?')} · {fm.get('ws_status')}</sub>", "", tidy(kept), ""]
 
@@ -109,7 +124,7 @@ def build(canon_dir):
             out += [f"### {title} — proposition dans un nœud validé", "", f"<sub>`{ws_id}`</sub>", "", prop, ""]
         for _, ws_id, path, fm, body, chapter in annex:
             label = "périmé, à revalider" if fm.get("ws_status") == "stale" else f"nœud {fm.get('ws_status')}"
-            out += [f"### {fm.get('title', path.stem)} — {label}", "", f"<sub>`{ws_id}` · {chapter}</sub>", "", tidy(body), ""]
+            out += [f"### {fm.get('title', path.stem)} — {label}", "", f"<sub>`{ws_id}` · {chapter}</sub>", "", tidy(rebase_links(body, path.parent, out_dir)), ""]
     return "\n".join(out).rstrip() + "\n", bible_hash
 
 
@@ -118,7 +133,8 @@ def main(argv):
         print(__doc__)
         return 2
     try:
-        text, bible_hash = build(argv[1])
+        target = pathlib.Path(argv[argv.index("-o") + 1]) if "-o" in argv else None
+        text, bible_hash = build(argv[1], target.parent if target else None)
     except (CanonPathError, ValueError) as exc:
         print(f"ERREUR : {exc}")
         return 1
