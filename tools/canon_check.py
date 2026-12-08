@@ -17,6 +17,8 @@ Contrôles (règles issues de SPEC-v3, CONTRATS-v3 et du test T01) :
   C13 variantes (ARCHITECTURE-v1, ajout ⭐ « variantes à chaque marche ») : les nœuds qui partagent
       `ws_variant_group` sont des alternatives ; au plus une validée (erreur), sinon « à choisir »
       (avertissement). Les variantes non choisies restent gardées, en proposition.
+  C14 critiques (spec/CRITIQUES-v1.md) : réglages (`settings`, portée, effets fx_ 0..100, un seul
+      validé par portée) et évaluations (`evaluation`, cible, notes sc_ 1..5) bien formés
       (character, place, teacher, motif) — erreur si le nœud est validé, avertissement sinon ;
       renvois `ws_id` des sections Apparitions / Occurrences (avertissement s'ils sont inconnus
       ou ne visent pas une unité `unit` / `beat`) ;
@@ -42,6 +44,7 @@ import urllib.parse
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from canon_arcs import ARCS, expected_step, step_matches  # noqa: E402
 import canon_mapping_rules  # noqa: E402
+import canon_critiques  # noqa: E402
 from canon_lib import open_sections, UNIT_LINKS, MDLINK, WIKILINK, CanonPathError, body_sections, credo_numbers, unit_links, iter_nodes, missing_sections, parse_node, require_canon_dir, section_refs  # noqa: E402
 
 VAULT_FIELDS = ["title", "type", "element", "status", "updated"]
@@ -163,6 +166,9 @@ def check(canon_dir):
     bindings, rules, map_errors = canon_mapping_rules.load(nodes)
     errors += map_errors
     warnings += canon_mapping_rules.warnings_for(nodes, bindings, rules)
+    crit_errors, crit_warnings = canon_critiques.check(nodes)
+    errors += crit_errors
+    warnings += crit_warnings
     return errors, warnings, len(nodes)
 
 

@@ -6,7 +6,7 @@ Usage :
 Produit une page HTML autonome (aucune ressource externe, aucun réseau), en lecture seule :
 - un **zoom** pentalogie → livre → chapitre → blocs ;
 - pour chaque nœud, la **marche** atteinte sur l'échelle de raffinement (1 à 7, ARCHITECTURE-v1 §2) ;
-- des **calques** qu'on allume ou éteint : credo, éléments, métaphores, visages, alertes C10–C12.
+- des **calques** qu'on allume ou éteint : credo, éléments, métaphores, visages, notes des Critiques, alertes.
 
 Marche d'un nœud : déduite de `ws_level` (L0 → 1 ; L1–L4 → 2 ; L5 → 4 ; L6 → 6 ; L7 → 7), ou
 du champ facultatif `ws_marche` (3 = synopsis-trame, 4 = storyboard détaillé, 5 = texte
@@ -24,6 +24,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from canon_arcs import ARCS  # noqa: E402
 from canon_check import check  # noqa: E402
+import canon_critiques as CR  # noqa: E402
 from canon_lib import CanonPathError, body_sections, iter_nodes, open_sections, parse_node, unit_links  # noqa: E402
 
 LEVEL_MARCHE = {"L0": 1, "L1": 2, "L2": 2, "L3": 2, "L4": 2, "L5": 4, "L6": 6, "L7": 7}
@@ -77,6 +78,13 @@ def model(canon_dir, title):
         if fm.get("ws_unit"):
             attached.setdefault(fm["ws_unit"], []).append(i)
 
+    crit_nodes = {i: (rels[i], fm) for i, fm in nodes.items()}
+    _, per_unit, per_book = CR.notes(crit_nodes)
+
+    def scores(agg):
+        return {"mean": CR.mean([x for vs in agg.values() for x in vs]),
+                "by": [{"c": CR.CRITERIA[c], "m": CR.mean(vs), "n": len(vs)} for c, vs in sorted(agg.items())]}
+
     def reached(ids):
         done = [marche(nodes[i]) for i in ids if i in nodes and nodes[i].get("ws_status") in DONE]
         return max(done or [0])
@@ -115,15 +123,15 @@ def model(canon_dir, title):
                 "visages": [{"id": x, "title": t(x)} for x in visages],
                 "places": [{"id": x, "title": t(x)} for x in links.get("Lieu", [])],
                 "bindings": binds, "blocks": blocks, "open": open_sections("unit", bodies[u]),
-                "passeur": " ".join(secs.get("passeur", "").split())[:160],
-                "alerts": [a for i in [u] + kids for a in _alerts_for(i, rels[i], errs, warns)],
+                "passeur": " ".join(secs.get("passeur", "").split())[:160], "scores": scores(per_unit.get(u, {})),
+                "alerts": list({a["t"]: a for i in [u] + kids for a in _alerts_for(i, rels[i], errs, warns)}.values()),
             })
         books.append({
             "id": v, "title": t(v), "element": nodes[v].get("element"), "status": nodes[v].get("ws_status", "?"),
             "arc": arc or "", "size": size, "credo": _int(nodes[v].get("ws_credo_messages")) or 0,
             "dilemma": " ".join(body_sections(bodies[v]).get("dilemme", "").split())[:200],
             "marche": max([reached([v])] + [c["marche"] for c in chapters]),
-            "chapters": chapters, "alerts": _alerts_for(v, rels[v], errs, warns),
+            "chapters": chapters, "alerts": _alerts_for(v, rels[v], errs, warns), "scores": scores(per_book.get(v, {})),
         })
     rules = of_type("mapping_rules")
     total = max([_int(nodes[r].get("ws_messages")) or 0 for r in rules] +
@@ -181,7 +189,8 @@ ul.al{margin:0;padding-left:18px;font-size:14px}ul.al li{margin:3px 0}.k-erreur{
 {
 const D=__DATA__;
 const MARCHES=['Vision','Architecture','Synopsis-trame','Storyboard détaillé','Texte synthétique','Texte littéraire','Production'];
-const LAYERS=[['credo','Credo'],['element','Éléments'],['meta','Métaphores'],['visage','Visages'],['alert','Alertes']];
+const LAYERS=[['credo','Credo'],['element','Éléments'],['meta','Métaphores'],['visage','Visages'],['notes','Notes'],['alert','Alertes']];
+const scoreTag=sc=>on.notes&&sc&&sc.mean!=null?`<span class="tag" title="Moyenne des notes des Critiques (1 à 5)">note ${sc.mean}/5</span>`:'';
 const on=Object.fromEntries(LAYERS.map(l=>[l[0],true]));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let path=[];
@@ -194,7 +203,7 @@ function credoRow(binds){if(!on.credo||!D.messages)return'';let h='<div class="c
 function card(attrs,inner){return `<button type="button" class="card" ${attrs}>${inner}</button>`}
 function vOverview(){let h=`<div class="grid">`;
  for(const b of D.books){const binds=b.chapters.flatMap(c=>c.bindings);
-  h+=card(`data-go="${esc(b.id)}" aria-label="Ouvrir ${esc(b.title)}"`,`${on.element&&b.element?`<span class="tag el">${esc(b.element)}</span>`:''}<span class="tag">${esc(b.status)}</span>${alertTags(b.alerts.concat(b.chapters.flatMap(c=>c.alerts)))}<h3>${esc(b.title)}</h3><p>${esc(b.dilemma||'')}</p><p>${b.chapters.length} chapitre(s)${b.size?` sur ${b.size} (arc ${esc(b.arc)})`:''}</p>${steps(b.marche)}${credoRow(binds)}`)}
+  h+=card(`data-go="${esc(b.id)}" aria-label="Ouvrir ${esc(b.title)}"`,`${on.element&&b.element?`<span class="tag el">${esc(b.element)}</span>`:''}<span class="tag">${esc(b.status)}</span>${alertTags(b.alerts.concat(b.chapters.flatMap(c=>c.alerts)))}${scoreTag(b.scores)}<h3>${esc(b.title)}</h3><p>${esc(b.dilemma||'')}</p><p>${b.chapters.length} chapitre(s)${b.size?` sur ${b.size} (arc ${esc(b.arc)})`:''}</p>${steps(b.marche)}${credoRow(binds)}`)}
  if(!D.books.length)h+=`<div class="card empty">Aucun livre (volume) dans ce canon pour l'instant.</div>`;
  h+='</div>';
  if(D.foundations.length){h+=`<h2>Fondations (vision et méta-œuvre)</h2><div class="grid">`+D.foundations.map(f=>`<div class="card empty" style="cursor:default;color:inherit;border-style:solid"><span class="tag">${esc(f.level)}</span><span class="tag">${esc(f.type)}</span><span class="tag">${esc(f.status)}</span><h3 style="font-size:16px">${esc(f.title)}</h3></div>`).join('')+'</div>'}
@@ -209,12 +218,13 @@ function vBook(b){let h=`<h2>${esc(b.title)}</h2>${steps(b.marche)}`;
  for(const c of extra)h+=chap(c);
  return h+'</div>'}
 function chap(c){const metas=[...new Set(c.bindings.map(b=>b.metaphor_t))];
- return card(`data-go="${esc(c.id)}" aria-label="Ouvrir ${esc(c.title)}"`,`<span class="tag">ch. ${c.order??'?'}</span>${on.element&&c.element?`<span class="tag el">${esc(c.element)}</span>`:''}<span class="tag">${esc(c.status)}</span>${alertTags(c.alerts)}${c.open.length?`<span class="tag warn">${c.open.length} ouverte(s)</span>`:''}<h3>${esc(c.title)}</h3><p>${esc(c.lesson)}</p>${steps(c.marche)}${credoRow(c.bindings)}`+
+ return card(`data-go="${esc(c.id)}" aria-label="Ouvrir ${esc(c.title)}"`,`<span class="tag">ch. ${c.order??'?'}</span>${on.element&&c.element?`<span class="tag el">${esc(c.element)}</span>`:''}<span class="tag">${esc(c.status)}</span>${alertTags(c.alerts)}${scoreTag(c.scores)}${c.open.length?`<span class="tag warn">${c.open.length} ouverte(s)</span>`:''}<h3>${esc(c.title)}</h3><p>${esc(c.lesson)}</p>${steps(c.marche)}${credoRow(c.bindings)}`+
   (on.meta&&metas.length?`<p>Métaphores : ${metas.map(esc).join(', ')}</p>`:'')+(on.visage&&c.visages.length?`<p>Visages : ${c.visages.map(v=>esc(v.title)).join(', ')}</p>`:''))}
 function vChapter(b,c){let h=`<h2>${esc(c.title)}</h2><p>${esc(b.title)} · chapitre ${c.order??'?'}${c.step?' · étape : '+esc(c.step):''}</p>${steps(c.marche)}<p>${esc(c.lesson)}</p>${c.open.length?`<p>Sections encore ouvertes : ${c.open.map(esc).join(', ')}</p>`:''}${c.passeur&&on.visage?`<p>Passeur : ${esc(c.passeur)}</p>`:''}<div class="cols">`;
  if(on.credo||on.meta||on.visage)h+=`<div class="box"><h4>Cellules de mapping</h4>`+(c.bindings.length?`<table><tr>${on.credo?'<th>Message</th><th>Intensité</th><th>Rôle</th>':''}${on.meta?'<th>Métaphore</th>':''}${on.visage?'<th>Visage</th>':''}<th>Statut</th></tr>`+c.bindings.map(x=>`<tr>${on.credo?`<td>${x.message??'?'}</td><td>${x.intensity??'?'}</td><td>${esc(x.role)}</td>`:''}${on.meta?`<td>${esc(x.metaphor_t)}${on.element&&x.metaphor_el?` <span class="tag">${esc(x.metaphor_el)}</span>`:''}</td>`:''}${on.visage?`<td>${esc(x.visage_t)}</td>`:''}<td>${esc(x.status)}</td></tr>`).join('')+'</table>':'<p>Aucune cellule.</p>')+'</div>';
  h+=`<div class="box"><h4>Blocs (marches 3 à 6)</h4>`+(c.blocks.length?`<table><tr><th>Bloc</th><th>Marche</th><th>Statut</th></tr>`+c.blocks.map(x=>`<tr><td>${esc(x.title)}${x.group?` <span class="tag">variante · ${esc(x.group)}</span>`:''}${x.flux?`<br><small>${esc(x.flux)}</small>`:''}${x.open.length?` <span class="tag warn">ouvert : ${x.open.map(esc).join(', ')}</span>`:''}</td><td>${x.marche} · ${esc(MARCHES[x.marche-1]||'?')}</td><td>${esc(x.status)}</td></tr>`).join('')+'</table>':'<p>Pas encore de bloc : la marche 3 (synopsis-trame) commence ici.</p>')+'</div>';
  if(on.visage)h+=`<div class="box"><h4>Visages et lieux</h4><p>${c.visages.map(v=>esc(v.title)).join(', ')||'Aucun visage.'}</p><p>${c.places.map(v=>esc(v.title)).join(', ')||'Aucun lieu.'}</p></div>`;
+ if(on.notes)h+=`<div class="box"><h4>Notes des Critiques</h4>`+(c.scores.by.length?`<table><tr><th>Critère</th><th>Moyenne</th><th>Notes</th></tr>`+c.scores.by.map(x=>`<tr><td>${esc(x.c)}</td><td>${x.m}/5</td><td>${x.n}</td></tr>`).join('')+'</table>':'<p>Aucune évaluation.</p>')+'</div>';
  if(on.alert)h+=`<div class="box"><h4>Alertes</h4>`+(c.alerts.length?`<ul class="al">${c.alerts.map(a=>`<li class="k-${a.k}">${esc(a.t)}</li>`).join('')}</ul>`:'<p>Aucune.</p>')+'</div>';
  return h+'</div>'}
 function render(){const m=document.getElementById('main'),cr=document.getElementById('crumb');

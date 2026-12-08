@@ -191,6 +191,38 @@ if not any(b["id"] == "S-1" and b["open"] == ["Trame"] for b in blk):
     missing.append(("CARTE", "sections ouvertes d'un bloc absentes"))
 c12 += [None, None, None]
 
+# Critiques v1 (C14, réglages hérités, notes, liaison) — tests/fixtures/critiques-demo
+crit = root / "tests/fixtures/critiques-demo"
+k_err, k_warn, _ = check(crit)
+c14 = [
+    (k_err, "r-bad.md", "fx_nu doit être"), (k_warn, "r-bad.md", "effet inconnu fx_foo"),
+    (k_err, "e3.md", "ws_target"), (k_err, "e3.md", "sc_ton doit être"), (k_warn, "e3.md", "évaluateur non nommé"),
+]
+for bucket, fname, needle in c14:
+    if not any(line.startswith("C14") and fname in line and needle in line for line in bucket):
+        missing.append(("C14", f"{fname} : {needle}"))
+import canon_critiques as CRT  # noqa: E402
+knodes = CRT.load(crit)
+eff = CRT.effective_settings(knodes, "T-A1")
+if eff.get("nu") != (80, "V-AIR") or eff.get("humour") != (50, "U-A1"):
+    missing.append(("REGLAGES", f"héritage faux : {eff}"))
+_, kunit, _ = CRT.notes(knodes)
+if CRT.mean(kunit.get("U-A1", {}).get("ton", [])) != 3.0:
+    missing.append(("NOTES", "moyenne du ton de U-A1 fausse"))
+from canon_liaison import report as liaison_report  # noqa: E402
+_, lf = liaison_report(crit)
+liaison_cases = [
+    (any(i == "T-A1" and w == "neige" for i, w, _ in lf.get("echoes", [])), "écho « neige » dans T-A1"),
+    (any(k == "neige" and n == 3 for _, k, n, _ in lf.get("tics", [])), "tic du livre « neige »"),
+    (any(g == "flocon tombe doucement" for g, _ in lf.get("reprises", [])), "reprise « flocon tombe doucement »"),
+]
+missing += [("LIAISON", label) for ok, label in liaison_cases if not ok]
+c14 += [None, None] + [None] * len(liaison_cases)
+if master_model(crit, "x")["books"][0]["chapters"][0]["scores"]["mean"] is None:
+    missing.append(("CARTE", "notes absentes de la carte"))
+c14.append(None)
+c12 += c14
+
 # Bible assemblée (étape 2) — mêmes jeux d'essai
 from canon_bible import build as build_bible  # noqa: E402
 bible, _ = build_bible(root / "tests/fixtures/bible-demo")
