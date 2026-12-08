@@ -41,8 +41,19 @@ def _root(word):
 
 
 def sources(nodes, ws_id):
-    """Blocs de storyboard dont dérive un texte (parents directs de type storyboard_block)."""
-    return [p for p in _list(nodes[ws_id].get("ws_derives_from")) if p in nodes and nodes[p].get("ws_type") in STORY]
+    """Blocs de storyboard dont dérive un texte, en remontant `ws_derives_from` à travers les textes
+    intermédiaires (marche 6 → marche 5 → storyboard), sans boucler."""
+    found, seen, todo = [], {ws_id}, list(_list(nodes[ws_id].get("ws_derives_from")))
+    while todo:
+        p = todo.pop(0)
+        if p in seen or p not in nodes:
+            continue
+        seen.add(p)
+        if nodes[p].get("ws_type") in STORY:
+            found.append(p)
+        elif is_text(nodes[p]):
+            todo += _list(nodes[p].get("ws_derives_from"))
+    return found
 
 
 def check_fidelite(nodes_rel):

@@ -279,6 +279,18 @@ fid_cases = [
     (all(not r["flag"] for r in fa.get("T-A1", {}).get("rows", []) if r["section"] == "Image"), "Image jamais signalée"),
     (all("silhouettes" not in r["missing"] for r in fa.get("T-A1", {}).get("rows", [])), "notes d'auteur entre parenthèses ignorées"),
 ]
+with _tf.TemporaryDirectory() as tmp:
+    f6 = pathlib.Path(tmp, "f6")
+    _sh.copytree(crit, f6)
+    t1 = (f6 / "L6/t1.md").read_text(encoding="utf-8")
+    t6 = t1.replace("T-A1", "T-A1-M6").replace("ws_marche: 5", "ws_marche: 6").replace("ws_derives_from: [S-A1]", "ws_derives_from: [T-A1]")
+    (f6 / "L6/t1-m6.md").write_text(t6, encoding="utf-8")
+    loop = t1.replace("T-A1", "T-LOOP").replace("ws_derives_from: [S-A1]", "ws_derives_from: [T-LOOP]")
+    (f6 / "L6/loop.md").write_text(loop, encoding="utf-8")
+    f6w = check(f6)[1]
+    fid_cases.append((not any("t1-m6.md" in w and w.startswith("C16") for w in f6w)
+                      and any(r["text"] == "T-A1-M6" and r["source"] == "S-A1" for r in fid_analyse(f6)), "marche 6 remonte au storyboard par la marche 5"))
+    fid_cases.append((any("loop.md" in w and w.startswith("C16") for w in f6w), "boucle de dérivation sans source signalée"))
 missing += [("FIDELITE", label) for ok, label in fid_cases if not ok]
 c14 += [None] * len(fid_cases)
 c12 += c14
