@@ -1,7 +1,11 @@
 """L'application du studio, étapes A0 + A1 (STUDIO-APP-v1, décision DY-47).
 
 Usage :
-  python3 tools/canon_app.py CHEMIN/VERS/canon -o studio.html [--titre "Nom de l'œuvre"]
+  python3 tools/canon_app.py CHEMIN/VERS/canon -o studio.html [--titre "Nom de l'œuvre"] [--web PROPRIÉTAIRE/DÉPÔT]
+
+--web (DY-53, version publiée sur Vercel) : hors de claude.ai, sans base ni Claude, chaque envoi
+prépare une issue GitHub sur ce dépôt (titre « [app] … », bloc ```json après `<!-- ws-app -->`) ;
+l'auteur la valide lui-même ; `canon_issues.py` la relit pour `canon_inbox.py`.
 
 Une page autonome qui embarque l'export du canon (`canon_export.py`) et réunit les vues :
 classeur et tableau de liège (à la manière de Scrivener), carte mentale, niveaux de détail d'un
@@ -20,6 +24,7 @@ jamais des validations.
 """
 import json
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -34,7 +39,7 @@ PAGE = r"""<!DOCTYPE html>
 /* VOICE: atelier calme, outil d'auteur ; IDEA: l'œuvre comme un classeur vivant ; PICTURE: arbre à gauche, liège ou carte au centre ;
    COLOUR and TYPE: bleu d'eau profonde, glace, corail pour l'action ; Georgia pour les titres, système pour l'outil ; LAYOUT: barre de vues, panneau, contenu */
 :root{color-scheme:light dark;--bg:light-dark(#f7fafc,#08131f);--ink:light-dark(#0e1b2a,#e6eef6);--mute:light-dark(#4d6075,#9fb2c6);--deep:light-dark(#0d3b66,#2f6ea5);--ice:light-dark(#e3eef7,#12273b);--card:light-dark(#fffdf7,#10202f);--line:light-dark(#c6d6e4,#24405a);--coral:#e4572e;--cork:light-dark(#e9dcc3,#2a2318);--gold:light-dark(#9a6f0c,#e3b54a)}
-[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%}body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}.ghbox{position:fixed;left:12px;bottom:12px;z-index:30;max-width:min(420px,calc(100vw - 24px));background:var(--card);border:2px solid var(--coral);border-radius:10px;padding:12px;box-shadow:0 6px 24px #0004}.ghbox textarea{width:100%}*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%}body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Georgia,serif;font-weight:600;line-height:1.15;margin:0}
 button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -293,7 +298,7 @@ async function rewrite(){const out=document.getElementById('ed-out');const origi
  finally{document.getElementById('ed-stop').hidden=true;edCtrl=null}}
 async function proposeText(){const m=document.getElementById('ed-msg');const t=edText();if(t===edBase){m.textContent='Rien de modifié.';return}
  if(!db){m.textContent='Pas de sauvegarde ici : copie le texte dans le chat.';return}
- try{await db.collection('propositions').doc(new Date().toISOString().replace(/[:.]/g,'-')).set({kind:'text',target:edId,text:t,at:new Date().toISOString(),status:'nouveau'});m.textContent='Proposition envoyée : l\'assistant la versera au canon comme variante, à valider.'}
+ try{await db.collection('propositions').doc(new Date().toISOString().replace(/[:.]/g,'-')).set({kind:'text',target:edId,text:t,at:new Date().toISOString(),status:'nouveau'});m.textContent=sentMsg('Proposition envoyée : l\'assistant la versera au canon comme variante, à valider.')}
  catch(e){m.textContent='L\'envoi a échoué : copie le texte dans le chat.'}}
 (async()=>{try{sample=window.claude?await window.claude.use('sample'):null}catch(e){sample=null}if(view==='editor')renderEditor();if(view==='maieute')renderMai()})();
 /* ---------- Maïeute (questions à boutons) ---------- */
@@ -328,32 +333,51 @@ document.addEventListener('click',async e=>{if(e.target.id!=='mai-send')return;c
  let ok=0;for(const q of ans){const label=q.free?q.free:(q.choice===0?'⭐ ':'')+q.options[q.choice].label;const desc=q.free?'':q.options[q.choice].description;
   try{await db.collection('reponses').doc(new Date().toISOString().replace(/[:.]/g,'-')+'-'+Math.random().toString(36).slice(2,7)).set({target:q.target,section:q.section||'',question:q.question,options:q.options.map((o,j)=>(j===0?'⭐ ':'')+o.label),choice:q.free?q.free:(label+(desc?' : '+desc:'')),free:!!q.free,from:q.from,at:new Date().toISOString(),status:'nouveau'});q.sent=true;ok++}catch(err){q.sent=false}}
  const failed=ans.filter(q=>!q.sent).length;maiQs=maiQs.filter(q=>!q.sent);renderQs();
- m.textContent=failed?`${ok} réponse(s) envoyée(s) ; ${failed} n'ont pas pu l'être et restent affichées : réessaie, ou recopie-les dans le chat.`:`${ok} réponse(s) envoyée(s). Elles entreront au canon, sourcées et datées.`});
+ m.textContent=failed?`${ok} réponse(s) envoyée(s) ; ${failed} n'ont pas pu l'être et restent affichées : réessaie, ou recopie-les dans le chat.`:sentMsg(`${ok} réponse(s) envoyée(s). Elles entreront au canon, sourcées et datées.`)});
 /* ---------- vues ---------- */
 function showView(v){view=v;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  if(v==='mind')drawMind();if(v==='levels')renderLevels();if(v==='settings')renderSettings();if(v==='editor')renderEditor();if(v==='maieute')renderMai();if(v==='agenda')renderAgenda()}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.v)});
 new ResizeObserver(()=>{if(view==='mind')drawMind()}).observe(mm);
 renderTree();renderPane();
+/* ---------- Hors claude.ai (Vercel, DY-53) : chaque envoi prépare une issue GitHub que l'auteur valide ---------- */
+const WEB_REPO='__WEB__';let WEB_ON=false,PEND=[],outT=null;const URLMAX=7000;
+const sentMsg=t=>WEB_ON?'Préparé, pas encore envoyé : clique « Créer l\'issue » en bas de l\'écran, puis valide-la sur GitHub.':t;
+function issueShim(){const coll=n=>({doc:id=>({set:async data=>{PEND.push({collection:n,id,data:JSON.parse(JSON.stringify(data))});clearTimeout(outT);outT=setTimeout(showIssues,0)}}),orderBy:()=>({limit:()=>({get:async()=>({docs:[]})})})});return {collection:coll}}
+function issueUrl(items){const kinds=[...new Set(items.map(x=>x.collection))].join(', ');const title=`[app] ${items.length} envoi(s) : ${kinds}`;
+ const lines=items.map(x=>{const d=x.data;return `- ${x.collection} · ${d.target||d.scope||d.view||''} · ${String(d.text||d.choice||d.kind||'').slice(0,120).replace(/\s+/g,' ')}`}).join('\n');
+ const body=`Envoi depuis l'application Writer Studio (instantané du ${D.generated}).\n\n${lines}\n\n<!-- ws-app -->\n\`\`\`json\n${JSON.stringify(items,null,1)}\n\`\`\`\n`;
+ return {title,body,url:`https://github.com/${WEB_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`}}
+function showIssues(){const items=PEND.slice();let box=document.getElementById('gh');if(!items.length){if(box)box.remove();return}const groups=[];let g=[];
+ for(const x of items){const t=[...g,x];if(g.length&&issueUrl(t).url.length>URLMAX){groups.push(g);g=[x]}else g=t}if(g.length)groups.push(g);
+ if(!box){box=document.createElement('div');box.id='gh';box.className='ghbox';box.setAttribute('role','status')}(document.querySelector('dialog[open]')||document.body).appendChild(box);
+ box.innerHTML=`<b>À envoyer sur GitHub</b>`+groups.map((gr,i)=>{const it=issueUrl(gr);return it.url.length<=URLMAX
+  ?`<p><a class="btn" data-g="${i}" href="${esc(it.url)}" target="_blank" rel="noopener">Créer l'issue${groups.length>1?' '+(i+1):''} (${gr.length} envoi(s))</a></p>`
+  :`<p class="mute">Envoi trop long pour un lien : copie le bloc, puis colle-le dans l'issue.</p><textarea readonly rows="4" data-big="${i}">${esc(it.body)}</textarea><p><a class="btn" data-g="${i}" href="https://github.com/${WEB_REPO}/issues/new?title=${encodeURIComponent(it.title)}" target="_blank" rel="noopener">Ouvrir l'issue vide</a></p>`}).join('')
+  +`<p class="mute">Envois en attente : ${items.length}. Ils restent ici jusqu'à ce que tu ouvres leur issue. Seules tes issues sont lues, chaque soir ; la PR qui les verse au canon les ferme à la fusion.</p><button type="button" class="btn" id="gh-close">Masquer</button>`;
+ box.hidden=false;document.getElementById('gh-close').onclick=()=>{box.hidden=true};
+ box.querySelectorAll('[data-g]').forEach(a=>a.onclick=()=>{const done=new Set(groups[+a.dataset.g]);PEND=PEND.filter(x=>!done.has(x));setTimeout(showIssues,0)})}
+window.addEventListener('beforeunload',e=>{if(PEND.length){e.preventDefault();e.returnValue=''}});
 /* ---------- A1 : « Il me manque… » et propositions (db) ---------- */
 let db=null,uid=null;const VIEWNAME={maieute:'Maïeute',editor:'Éditeur',binder:'Classeur',mind:'Carte mentale',levels:'Niveaux',settings:'Réglages',agenda:'Ordre du jour'};
 const dlg=document.getElementById('dlg'),msg=document.getElementById('dlg-msg');
 function ctx(){const target=view==='levels'?lvUnit:view==='settings'?scope:view==='editor'?edId:cur;return {view,target:target||'',targetTitle:target&&N[target]?N[target].title:(target||'')}}
 document.getElementById('fab').onclick=()=>{const c=ctx();document.getElementById('dlg-ctx').textContent=`Vue : ${VIEWNAME[c.view]}${c.targetTitle?' · élément : '+c.targetTitle:''}`;msg.textContent=db?'':'La sauvegarde n\'est pas disponible dans cette vue : copie ton texte dans le chat.';dlg.showModal();loadMine()};
 document.getElementById('dlg-close').onclick=()=>dlg.close();
+dlg.addEventListener('close',()=>{const g=document.getElementById('gh');if(g&&dlg.contains(g))document.body.appendChild(g)});
 document.getElementById('dlg-send').onclick=async()=>{const t=document.getElementById('dlg-text').value.trim();if(!t){msg.textContent='Écris d\'abord ce qui manque.';return}
  if(!db){msg.textContent='Pas de sauvegarde ici : copie ton texte dans le chat.';return}
  const c=ctx();const id=new Date().toISOString().replace(/[:.]/g,'-');
- try{await db.collection('manques').doc(id).set({...c,text:t,at:new Date().toISOString(),status:'nouveau',snapshot:D.generated});document.getElementById('dlg-text').value='';msg.textContent='Envoyé. L\'assistant le lira et l\'ajoutera au journal des manques.';loadMine()}
+ try{await db.collection('manques').doc(id).set({...c,text:t,at:new Date().toISOString(),status:'nouveau',snapshot:D.generated});document.getElementById('dlg-text').value='';msg.textContent=sentMsg('Envoyé. L\'assistant le lira et l\'ajoutera au journal des manques.');loadMine()}
  catch(e){msg.textContent='L\'envoi a échoué : copie ton texte dans le chat.'}};
-async function loadMine(){const ul=document.getElementById('mine');if(!db){ul.innerHTML='<li class="mute">Indisponible ici.</li>';return}
+async function loadMine(){const ul=document.getElementById('mine');if(WEB_ON){ul.innerHTML=`<li><a href="https://github.com/${WEB_REPO}/issues?q=is%3Aissue+%5Bapp%5D+in%3Atitle" target="_blank" rel="noopener">Tes envois sur GitHub</a></li>`;return}if(!db){ul.innerHTML='<li class="mute">Indisponible ici.</li>';return}
  try{const snap=await db.collection('manques').orderBy('at','desc').limit(20).get();ul.innerHTML=snap.docs.length?snap.docs.map(d=>{const x=d.data();return `<li><span class="tag">${esc(x.status)}</span>${esc(x.text)} <span class="mute">(${esc(VIEWNAME[x.view]||x.view)})</span></li>`}).join(''):'<li class="mute">Aucune demande pour l\'instant.</li>'}
  catch(e){ul.innerHTML='<li class="mute">Lecture impossible pour l\'instant.</li>'}}
 async function propose(){const pm=document.getElementById('pmsg');const d=draft[scope]||{};if(!Object.keys(d).length){pm.textContent='Rien de modifié.';return}
  if(!db){pm.textContent='Pas de sauvegarde ici : copie le bloc ci-dessous dans le chat.';return}
- try{await db.collection('propositions').doc(new Date().toISOString().replace(/[:.]/g,'-')).set({kind:'settings',scope,fx:d,node:nodeText(),at:new Date().toISOString(),status:'nouveau'});pm.textContent='Proposition envoyée : l\'assistant la versera au canon, à valider.'}
+ try{await db.collection('propositions').doc(new Date().toISOString().replace(/[:.]/g,'-')).set({kind:'settings',scope,fx:d,node:nodeText(),at:new Date().toISOString(),status:'nouveau'});pm.textContent=sentMsg('Proposition envoyée : l\'assistant la versera au canon, à valider.')}
  catch(e){pm.textContent='L\'envoi a échoué : copie le bloc ci-dessous dans le chat.'}}
-(async()=>{try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}})();
+(async()=>{try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}if(!window.claude&&WEB_REPO){db=issueShim();WEB_ON=true}})();
 }
 </script></body></html>
 """
@@ -369,8 +393,12 @@ def main(argv):
     except (CanonPathError, ValueError) as exc:
         print(f"ERREUR : {exc}")
         return 1
+    web = argv[argv.index("--web") + 1] if "--web" in argv else ""
+    if web and not re.fullmatch(r"[\w.-]+/[\w.-]+", web):
+        print(f"ERREUR : --web attend PROPRIÉTAIRE/DÉPÔT, pas « {web} »")
+        return 1
     payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
-    page = PAGE.replace("__TITLE__", title.replace("<", "&lt;")).replace("__GEN__", data["generated"]).replace("__DATA__", payload)
+    page = PAGE.replace("__TITLE__", title.replace("<", "&lt;")).replace("__GEN__", data["generated"]).replace("__WEB__", web).replace("__DATA__", payload)
     pathlib.Path(argv[argv.index("-o") + 1]).write_text(page, encoding="utf-8")
     print(f"Application écrite : {len(data['nodes'])} nœuds.")
     return 0
