@@ -323,8 +323,8 @@ function renderMai(){const el=document.getElementById('mai');const nodesList=Obj
  document.getElementById('mai-sel').onchange=e=>{maiTarget=e.target.value};
  document.getElementById('mai-ask').onclick=async()=>{if(!sample){return}maiRounds=0;maiPending=null;const nb=document.getElementById('mai-next');if(nb)nb.innerHTML='';maiBusy=true;const m=document.getElementById('mai-msg');m.textContent='La Maïeute prépare ses questions…';document.getElementById('mai-ask').disabled=true;
   try{maiQs=await askClaude(maiTarget,null);maiRounds=maiQs.length?1:0;m.textContent=maiQs.length?'':'Aucune question reçue.'}catch(e){m.textContent=e&&e.code==='rate_limited'?'Trop de demandes : réessaie dans un moment.':'La Maïeute n\'a pas répondu.'}maiBusy=false;document.getElementById('mai-ask').disabled=false;renderQs()};
- el.querySelectorAll('[data-prep]').forEach(b=>b.onclick=async()=>{const q=open[+b.dataset.prep];if(!sample){maiQs=[{...q,options:[]}];renderQs();return}b.disabled=true;b.textContent='Préparation…';
-  try{const got=await askClaude(q.target,q.section);maiQs=got.length?got:[{...q,options:[]}]}catch(e){maiQs=[{...q,options:[]}]}renderQs();document.getElementById('mai-qs').scrollIntoView({behavior:'smooth'})});
+ el.querySelectorAll('[data-prep]').forEach(b=>b.onclick=async()=>{const q=open[+b.dataset.prep];maiRounds=0;maiPending=null;const nb=document.getElementById('mai-next');if(nb)nb.innerHTML='';if(!sample){maiQs=[{...q,options:[]}];renderQs();return}b.disabled=true;b.textContent='Préparation…';
+  try{const got=await askClaude(q.target,q.section);maiQs=got.length?got:[{...q,options:[]}];maiRounds=got.length?1:0}catch(e){maiQs=[{...q,options:[]}]}renderQs();document.getElementById('mai-qs').scrollIntoView({behavior:'smooth'})});
  renderQs()}
 function nextNode(cur){const seen=new Set([cur,...MAI_DONE]);
  for(const a of D.agenda)for(const id of (a.targets||[]))if(N[id]&&!seen.has(id)&&!PASSIVE.has(N[id].type))return id
