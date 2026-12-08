@@ -16,5 +16,8 @@ Source commune : session Claude `session_01FjaTHV2aZ8zrejhUzuSss3` (https://clau
 | DY-08 | 2026-12-08 01:18 | « Attention gpt aussi a travaukke dessus […] Donc 3 sources!!! » | Troisième source (PR #683 de YOS) intégrée | MERGE-LOG |
 | DY-09 | 2026-12-08 03:05 | « 1 2 oui » (réponse à : verser le manuscrit de test dans le dépôt ?) | Manuscrit de test versé comme contre-exemple | archive/contre-exemples/ |
 | DY-10 | 2026-12-08 03:13 | « On travaille pas le livre même de suite mais on paufine le studio (garde te à bonnes q maïeutique ludi on your répondra en testant step by step le studio » | Pas de réponses en conversation aux questions L0 Ludivine ; elles sont gardées comme scénario de test du studio | PROTOCOLE-L0 |
+| DY-11 | 2026-12-08 03:16 | « 2 les 2 serait le mieux non? 3 je sais pas ... reco » | Nœuds de l'œuvre dans le dépôt de l'œuvre, comptes rendus de test dans `writer-studio` | tests/, LUDIVINE ADR-0003 |
+| DY-12 | 2026-12-08 03:20 | « Q3 ok » (réponse à la recommandation : stockage Markdown + frontmatter dans Git) | Stockage du graphe tranché | SPEC-v3 §4 |
+| DY-13 | 2026-12-08 03:20–03:24 | Réponses L0 et « 1oui. » | L0-01 à L0-03 validés | [T01](../../tests/T01-maieute-L0-ludivine.md) |
 
 Les besoins plus anciens repris par la v3 (lecteur, budget « un chapitre puis pause », famille de studios) ont leurs preuves dans le dossier de récupération ([DOSSIER-RECUPERATION.md](../../DOSSIER-RECUPERATION.md)).

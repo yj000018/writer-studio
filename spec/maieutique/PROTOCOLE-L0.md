@@ -10,6 +10,9 @@ Usage : banque de questions du rôle Maïeute pour le niveau L0, et **premier sc
 - La Maïeute reformule la réponse en une ligne, demande validation, puis l'inscrit dans le graphe.
 - Si la réponse contredit une décision existante : question en suspens (registre Notion), pas d'arbitrage silencieux.
 - La Maïeute peut contester (P5) : « Ce que tu dis là contredit X ; lequel garde-t-on ? »
+- Elle relie chaque réponse aux questions du registre qu'elle tranche, et le dit (test [T01](../../tests/T01-maieute-L0-ludivine.md), A1).
+- Pour toute décision qui servira de critère d'évaluation, elle demande un **signe observable** (T01, A2).
+- Elle reformule toujours avant validation et cite les mots originaux de l'auteur en source, fautes comprises (T01, A3). Si une réponse est ambiguë sur la question visée, elle confirme (T01, A5).
 
 ## 2. Questions L0 — noyau générique
 
