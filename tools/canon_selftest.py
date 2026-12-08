@@ -160,6 +160,21 @@ with _tf.TemporaryDirectory() as tmp:
     except ValueError:
         pass
 c12 += [None, None, None]
+# Marche 3 et sections ouvertes (journal des manques M-02, M-04)
+if not any("S-1.md" in w and "section ouverte" in w and "Trame" in w for w in m_warn):
+    missing.append(("C10", "section ouverte non signalée"))
+with _tf.TemporaryDirectory() as tmp:
+    e = pathlib.Path(tmp, "e")
+    _sh.copytree(demo, e)
+    s1 = (e / "L4/S-1.md").read_text(encoding="utf-8")
+    (e / "L4/S-1.md").write_text(s1.replace("ws_unit: U-1", "ws_unit: U-404"), encoding="utf-8")
+    e_err, _, _ = check(e)
+    if not any("S-1.md" in x and "sans unité valide" in x for x in e_err):
+        missing.append(("C10", "bloc de trame sans unité accepté"))
+blk = [b for c in mm["books"][0]["chapters"] for b in c["blocks"]] if mm["books"] else []
+if not blk or blk[0]["open"] != ["Trame"]:
+    missing.append(("CARTE", "sections ouvertes d'un bloc absentes"))
+c12 += [None, None, None]
 
 # Bible assemblée (étape 2) — mêmes jeux d'essai
 from canon_bible import build as build_bible  # noqa: E402

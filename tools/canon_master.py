@@ -24,7 +24,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from canon_arcs import ARCS  # noqa: E402
 from canon_check import check  # noqa: E402
-from canon_lib import CanonPathError, body_sections, iter_nodes, parse_node, unit_links  # noqa: E402
+from canon_lib import CanonPathError, body_sections, iter_nodes, open_sections, parse_node, unit_links  # noqa: E402
 
 LEVEL_MARCHE = {"L0": 1, "L1": 2, "L2": 2, "L3": 2, "L4": 2, "L5": 4, "L6": 6, "L7": 7}
 DONE = {"validated", "frozen"}
@@ -102,7 +102,8 @@ def model(canon_dir, title):
             links = unit_links(bodies[u])
             kids = attached.get(u, [])
             binds = [binding(b) for b in kids if nodes[b].get("ws_type") == "binding"]
-            blocks = [{"id": k, "title": t(k), "marche": marche(nodes[k]), "status": nodes[k].get("ws_status", "?")}
+            blocks = [{"id": k, "title": t(k), "marche": marche(nodes[k]), "status": nodes[k].get("ws_status", "?"),
+                       "open": open_sections(nodes[k].get("ws_type"), bodies[k])}
                       for k in kids if nodes[k].get("ws_type") != "binding"]
             visages = sorted(set(links.get("Visage", [])) | {b["visage"] for b in binds if b["visage"]})
             chapters.append({
@@ -111,7 +112,8 @@ def model(canon_dir, title):
                 "lesson": " ".join(secs.get("leçon", "").split())[:240], "step": " ".join(secs.get("étape", "").split())[:80],
                 "visages": [{"id": x, "title": t(x)} for x in visages],
                 "places": [{"id": x, "title": t(x)} for x in links.get("Lieu", [])],
-                "bindings": binds, "blocks": blocks,
+                "bindings": binds, "blocks": blocks, "open": open_sections("unit", bodies[u]),
+                "passeur": " ".join(secs.get("passeur", "").split())[:160],
                 "alerts": [a for i in [u] + kids for a in _alerts_for(i, rels[i], errs, warns)],
             })
         books.append({
@@ -205,11 +207,11 @@ function vBook(b){let h=`<h2>${esc(b.title)}</h2>${steps(b.marche)}`;
  for(const c of extra)h+=chap(c);
  return h+'</div>'}
 function chap(c){const metas=[...new Set(c.bindings.map(b=>b.metaphor_t))];
- return card(`data-go="${esc(c.id)}" aria-label="Ouvrir ${esc(c.title)}"`,`<span class="tag">ch. ${c.order??'?'}</span>${on.element&&c.element?`<span class="tag el">${esc(c.element)}</span>`:''}<span class="tag">${esc(c.status)}</span>${alertTags(c.alerts)}<h3>${esc(c.title)}</h3><p>${esc(c.lesson)}</p>${steps(c.marche)}${credoRow(c.bindings)}`+
+ return card(`data-go="${esc(c.id)}" aria-label="Ouvrir ${esc(c.title)}"`,`<span class="tag">ch. ${c.order??'?'}</span>${on.element&&c.element?`<span class="tag el">${esc(c.element)}</span>`:''}<span class="tag">${esc(c.status)}</span>${alertTags(c.alerts)}${c.open.length?`<span class="tag warn">${c.open.length} ouverte(s)</span>`:''}<h3>${esc(c.title)}</h3><p>${esc(c.lesson)}</p>${steps(c.marche)}${credoRow(c.bindings)}`+
   (on.meta&&metas.length?`<p>Métaphores : ${metas.map(esc).join(', ')}</p>`:'')+(on.visage&&c.visages.length?`<p>Visages : ${c.visages.map(v=>esc(v.title)).join(', ')}</p>`:''))}
-function vChapter(b,c){let h=`<h2>${esc(c.title)}</h2><p>${esc(b.title)} · chapitre ${c.order??'?'}${c.step?' · étape : '+esc(c.step):''}</p>${steps(c.marche)}<p>${esc(c.lesson)}</p><div class="cols">`;
+function vChapter(b,c){let h=`<h2>${esc(c.title)}</h2><p>${esc(b.title)} · chapitre ${c.order??'?'}${c.step?' · étape : '+esc(c.step):''}</p>${steps(c.marche)}<p>${esc(c.lesson)}</p>${c.open.length?`<p>Sections encore ouvertes : ${c.open.map(esc).join(', ')}</p>`:''}${c.passeur&&on.visage?`<p>Passeur : ${esc(c.passeur)}</p>`:''}<div class="cols">`;
  if(on.credo||on.meta||on.visage)h+=`<div class="box"><h4>Cellules de mapping</h4>`+(c.bindings.length?`<table><tr>${on.credo?'<th>Message</th><th>Intensité</th><th>Rôle</th>':''}${on.meta?'<th>Métaphore</th>':''}${on.visage?'<th>Visage</th>':''}<th>Statut</th></tr>`+c.bindings.map(x=>`<tr>${on.credo?`<td>${x.message??'?'}</td><td>${x.intensity??'?'}</td><td>${esc(x.role)}</td>`:''}${on.meta?`<td>${esc(x.metaphor_t)}${on.element&&x.metaphor_el?` <span class="tag">${esc(x.metaphor_el)}</span>`:''}</td>`:''}${on.visage?`<td>${esc(x.visage_t)}</td>`:''}<td>${esc(x.status)}</td></tr>`).join('')+'</table>':'<p>Aucune cellule.</p>')+'</div>';
- h+=`<div class="box"><h4>Blocs (marches 3 à 6)</h4>`+(c.blocks.length?`<table><tr><th>Bloc</th><th>Marche</th><th>Statut</th></tr>`+c.blocks.map(x=>`<tr><td>${esc(x.title)}</td><td>${x.marche} · ${esc(MARCHES[x.marche-1]||'?')}</td><td>${esc(x.status)}</td></tr>`).join('')+'</table>':'<p>Pas encore de bloc : la marche 3 (synopsis-trame) commence ici.</p>')+'</div>';
+ h+=`<div class="box"><h4>Blocs (marches 3 à 6)</h4>`+(c.blocks.length?`<table><tr><th>Bloc</th><th>Marche</th><th>Statut</th></tr>`+c.blocks.map(x=>`<tr><td>${esc(x.title)}${x.open.length?` <span class="tag warn">ouvert : ${x.open.map(esc).join(', ')}</span>`:''}</td><td>${x.marche} · ${esc(MARCHES[x.marche-1]||'?')}</td><td>${esc(x.status)}</td></tr>`).join('')+'</table>':'<p>Pas encore de bloc : la marche 3 (synopsis-trame) commence ici.</p>')+'</div>';
  if(on.visage)h+=`<div class="box"><h4>Visages et lieux</h4><p>${c.visages.map(v=>esc(v.title)).join(', ')||'Aucun visage.'}</p><p>${c.places.map(v=>esc(v.title)).join(', ')||'Aucun lieu.'}</p></div>`;
  if(on.alert)h+=`<div class="box"><h4>Alertes</h4>`+(c.alerts.length?`<ul class="al">${c.alerts.map(a=>`<li class="k-${a.k}">${esc(a.t)}</li>`).join('')}</ul>`:'<p>Aucune.</p>')+'</div>';
  return h+'</div>'}
