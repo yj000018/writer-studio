@@ -73,7 +73,7 @@ Validée telle quelle (DY-33) :
 
 ## 5. Les rôles de l'IA selon les marches
 
-Demande de Yannick (16:27, annexe A) : développer l'approche en tenant compte de la capacité de l'IA à « coacher, guider, mentorer, faire accoucher, critiquer, driver ». Matrice écrite sur sa décision (bouton « ⭐ Oui, l'écrire », DY-34) ; **chaque rôle et chaque case restent à valider** un par un.
+Demande de Yannick (16:27, annexe A) : développer l'approche en tenant compte de la capacité de l'IA à « coacher, guider, mentorer, faire accoucher, critiquer, driver ». Matrice écrite sur sa décision (bouton « ⭐ Oui, l'écrire », DY-34) ; matrice et curseur **validés tels quels** le 2026-12-08, réponse reçue entre 16:30 et 16:37 (bouton « ⭐ Oui, tels quels », DY-35), à ajuster pendant la tranche verticale.
 
 | Rôle | Posture | 1 Vision | 2 Archi. | 3 Trame | 4 Story. | 5 Synth. | 6 Litt. |
 |---|---|---|---|---|---|---|---|
@@ -84,13 +84,13 @@ Demande de Yannick (16:27, annexe A) : développer l'approche en tenant compte d
 | **Gardien** | tenir : cohérence, propagation, fidélité au storyboard (DOC) | ● | ●●● | ●●● | ●●● | ●● | ●● |
 | **Coach / Driver** | mener : ordre du jour de chaque séance, rythme, budget, carnet partagé (Agents' Room) | ●● | ●● | ●● | ●● | ●● | ●● |
 
-●●● rôle dominant · ●● présent · ● ponctuel · · absent (proposition de l'assistant).
+●●● rôle dominant · ●● présent · ● ponctuel · · absent.
 
-**Curseur d'initiative** (proposition) : « je mène » ↔ « tu mènes », réglable par marche. Côté « je mène », l'IA attend la question de l'auteur et répond ; côté « tu mènes », le Coach propose l'ordre du jour, enchaîne et ne s'arrête qu'aux portes et aux écarts. Le curseur ne lève jamais une règle : rien n'est validé sans l'auteur.
+**Curseur d'initiative** (validé, DY-35) : « je mène » ↔ « tu mènes », réglable par marche. Côté « je mène », l'IA attend la question de l'auteur et répond ; côté « tu mènes », le Coach propose l'ordre du jour, enchaîne et ne s'arrête qu'aux portes et aux écarts. Le curseur ne lève jamais une règle : rien n'est validé sans l'auteur.
 
 ## 6. Ordre de construction
 
-Validé (bouton « ⭐ Tranche verticale », DY-34) : **une tranche verticale d'abord**. Un chapitre du canon fictif descend jusqu'à la marche 5 (texte synthétique) pour éprouver la chaîne entière, portes et rôles compris ; on élargit ensuite. Cette tranche ne produit aucune prose de l'œuvre réelle : elle sert à tester la plateforme.
+Validé (bouton « ⭐ Tranche verticale », DY-34) : **une tranche verticale d'abord**. Le chapitre `U-1` du livre du Feu de démonstration (`tests/fixtures/mapping-demo`, choisi par DY-35) descend jusqu'à la marche 5 (texte synthétique) pour éprouver la chaîne entière, portes et rôles compris ; on élargit ensuite. Cette tranche ne produit aucune prose de l'œuvre réelle : elle sert à tester la plateforme.
 
 ## Annexe A — Demandes de Yannick, texte original
 
