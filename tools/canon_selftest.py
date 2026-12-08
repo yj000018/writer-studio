@@ -160,6 +160,21 @@ with _tf.TemporaryDirectory() as tmp:
     except ValueError:
         pass
 c12 += [None, None, None]
+# Variantes (C13)
+if not any(w.startswith("C13") and "G-S1" in w and "aucune choisie" in w for w in m_warn):
+    missing.append(("C13", "variantes en concurrence non signalées"))
+with _tf.TemporaryDirectory() as tmp:
+    v = pathlib.Path(tmp, "v")
+    _sh.copytree(demo, v)
+    for name in ("S-1A.md", "S-1B.md"):
+        f = v / "L4" / name
+        f.write_text(f.read_text(encoding="utf-8").replace("ws_status: proposed", "ws_status: validated"), encoding="utf-8")
+    v_err, _, _ = check(v)
+    if not any(x.startswith("C13") and "plusieurs variantes validées" in x for x in v_err):
+        missing.append(("C13", "deux variantes validées acceptées"))
+if not any(b["group"] == "G-S1" for c in (mm["books"][0]["chapters"] if mm["books"] else []) for b in c["blocks"]):
+    missing.append(("CARTE", "groupe de variantes absent"))
+c12 += [None, None, None]
 # Marche 3 et sections ouvertes (journal des manques M-02, M-04)
 if not any("S-1.md" in w and "section ouverte" in w and "Trame" in w for w in m_warn):
     missing.append(("C10", "section ouverte non signalée"))
@@ -172,7 +187,7 @@ with _tf.TemporaryDirectory() as tmp:
     if not any("S-1.md" in x and "sans unité valide" in x for x in e_err):
         missing.append(("C10", "bloc de trame sans unité accepté"))
 blk = [b for c in mm["books"][0]["chapters"] for b in c["blocks"]] if mm["books"] else []
-if not blk or blk[0]["open"] != ["Trame"]:
+if not any(b["id"] == "S-1" and b["open"] == ["Trame"] for b in blk):
     missing.append(("CARTE", "sections ouvertes d'un bloc absentes"))
 c12 += [None, None, None]
 

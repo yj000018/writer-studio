@@ -14,6 +14,9 @@ Contrôles (règles issues de SPEC-v3, CONTRATS-v3 et du test T01) :
   C9  liens [[wikilink]] et liens Markdown relatifs résolus
   C10 gabarits de la plateforme (spec/PLATEFORME-v1.md) : sections attendues par type ; sections
       ouvertes (« non décidé ») en avertissement ; bloc de trame (marche 3) rattaché à une unité
+  C13 variantes (ARCHITECTURE-v1, ajout ⭐ « variantes à chaque marche ») : les nœuds qui partagent
+      `ws_variant_group` sont des alternatives ; au plus une validée (erreur), sinon « à choisir »
+      (avertissement). Les variantes non choisies restent gardées, en proposition.
       (character, place, teacher, motif) — erreur si le nœud est validé, avertissement sinon ;
       renvois `ws_id` des sections Apparitions / Occurrences (avertissement s'ils sont inconnus
       ou ne visent pas une unité `unit` / `beat`) ;
@@ -59,6 +62,7 @@ def check(canon_dir):
     nodes = {}
     refs_to_check = []
     blocks_to_check = []
+    variants = {}
     bodies = {}
     stems = {p.stem for p in canon_dir.rglob("*.md")}
 
@@ -114,6 +118,8 @@ def check(canon_dir):
             warnings.append(f"C10 {rel}: section ouverte (non décidée) : {label}")
         if ws_type == "storyboard_block":
             blocks_to_check.append((rel, fm.get("ws_unit")))
+        if fm.get("ws_variant_group"):
+            variants.setdefault(str(fm["ws_variant_group"]), []).append((rel, ws_status))
         refs_to_check += [(rel, ref) for ref in section_refs(body)]
         if fm.get("ws_id"):
             bodies[fm["ws_id"]] = body
@@ -139,6 +145,12 @@ def check(canon_dir):
             for parent in [refs] if isinstance(refs, str) else refs:
                 if parent not in nodes:
                     errors.append(f"C5 {rel}: {field} pointe vers un ws_id inconnu : {parent}")
+    for group, members in sorted(variants.items()):
+        chosen = [r for r, st in members if st in ("validated", "frozen")]
+        if len(chosen) > 1:
+            errors.append(f"C13 variantes {group} : plusieurs variantes validées ({', '.join(str(r) for r in chosen)}) ; une seule peut l'être")
+        elif not chosen and len(members) > 1:
+            warnings.append(f"C13 variantes {group} : {len(members)} variantes en concurrence, aucune choisie")
     for rel, unit in blocks_to_check:
         if not unit or unit not in nodes or nodes[unit][1].get("ws_type") != "unit":
             errors.append(f"C10 {rel}: bloc de trame sans unité valide (ws_unit) : {unit}")

@@ -103,7 +103,9 @@ def model(canon_dir, title):
             kids = attached.get(u, [])
             binds = [binding(b) for b in kids if nodes[b].get("ws_type") == "binding"]
             blocks = [{"id": k, "title": t(k), "marche": marche(nodes[k]), "status": nodes[k].get("ws_status", "?"),
-                       "open": open_sections(nodes[k].get("ws_type"), bodies[k])}
+                       "open": open_sections(nodes[k].get("ws_type"), bodies[k]),
+                       "group": str(nodes[k].get("ws_variant_group") or ""),
+                       "flux": " ".join(body_sections(bodies[k]).get("flux", "").split())[:140]}
                       for k in kids if nodes[k].get("ws_type") != "binding"]
             visages = sorted(set(links.get("Visage", [])) | {b["visage"] for b in binds if b["visage"]})
             chapters.append({
@@ -211,7 +213,7 @@ function chap(c){const metas=[...new Set(c.bindings.map(b=>b.metaphor_t))];
   (on.meta&&metas.length?`<p>Métaphores : ${metas.map(esc).join(', ')}</p>`:'')+(on.visage&&c.visages.length?`<p>Visages : ${c.visages.map(v=>esc(v.title)).join(', ')}</p>`:''))}
 function vChapter(b,c){let h=`<h2>${esc(c.title)}</h2><p>${esc(b.title)} · chapitre ${c.order??'?'}${c.step?' · étape : '+esc(c.step):''}</p>${steps(c.marche)}<p>${esc(c.lesson)}</p>${c.open.length?`<p>Sections encore ouvertes : ${c.open.map(esc).join(', ')}</p>`:''}${c.passeur&&on.visage?`<p>Passeur : ${esc(c.passeur)}</p>`:''}<div class="cols">`;
  if(on.credo||on.meta||on.visage)h+=`<div class="box"><h4>Cellules de mapping</h4>`+(c.bindings.length?`<table><tr>${on.credo?'<th>Message</th><th>Intensité</th><th>Rôle</th>':''}${on.meta?'<th>Métaphore</th>':''}${on.visage?'<th>Visage</th>':''}<th>Statut</th></tr>`+c.bindings.map(x=>`<tr>${on.credo?`<td>${x.message??'?'}</td><td>${x.intensity??'?'}</td><td>${esc(x.role)}</td>`:''}${on.meta?`<td>${esc(x.metaphor_t)}${on.element&&x.metaphor_el?` <span class="tag">${esc(x.metaphor_el)}</span>`:''}</td>`:''}${on.visage?`<td>${esc(x.visage_t)}</td>`:''}<td>${esc(x.status)}</td></tr>`).join('')+'</table>':'<p>Aucune cellule.</p>')+'</div>';
- h+=`<div class="box"><h4>Blocs (marches 3 à 6)</h4>`+(c.blocks.length?`<table><tr><th>Bloc</th><th>Marche</th><th>Statut</th></tr>`+c.blocks.map(x=>`<tr><td>${esc(x.title)}${x.open.length?` <span class="tag warn">ouvert : ${x.open.map(esc).join(', ')}</span>`:''}</td><td>${x.marche} · ${esc(MARCHES[x.marche-1]||'?')}</td><td>${esc(x.status)}</td></tr>`).join('')+'</table>':'<p>Pas encore de bloc : la marche 3 (synopsis-trame) commence ici.</p>')+'</div>';
+ h+=`<div class="box"><h4>Blocs (marches 3 à 6)</h4>`+(c.blocks.length?`<table><tr><th>Bloc</th><th>Marche</th><th>Statut</th></tr>`+c.blocks.map(x=>`<tr><td>${esc(x.title)}${x.group?` <span class="tag">variante · ${esc(x.group)}</span>`:''}${x.flux?`<br><small>${esc(x.flux)}</small>`:''}${x.open.length?` <span class="tag warn">ouvert : ${x.open.map(esc).join(', ')}</span>`:''}</td><td>${x.marche} · ${esc(MARCHES[x.marche-1]||'?')}</td><td>${esc(x.status)}</td></tr>`).join('')+'</table>':'<p>Pas encore de bloc : la marche 3 (synopsis-trame) commence ici.</p>')+'</div>';
  if(on.visage)h+=`<div class="box"><h4>Visages et lieux</h4><p>${c.visages.map(v=>esc(v.title)).join(', ')||'Aucun visage.'}</p><p>${c.places.map(v=>esc(v.title)).join(', ')||'Aucun lieu.'}</p></div>`;
  if(on.alert)h+=`<div class="box"><h4>Alertes</h4>`+(c.alerts.length?`<ul class="al">${c.alerts.map(a=>`<li class="k-${a.k}">${esc(a.t)}</li>`).join('')}</ul>`:'<p>Aucune.</p>')+'</div>';
  return h+'</div>'}
