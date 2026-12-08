@@ -196,10 +196,12 @@ function vOverview(){let h=`<div class="grid">`;
  if(D.foundations.length){h+=`<h2>Fondations (vision et méta-œuvre)</h2><div class="grid">`+D.foundations.map(f=>`<div class="card empty" style="cursor:default;color:inherit;border-style:solid"><span class="tag">${esc(f.level)}</span><span class="tag">${esc(f.type)}</span><span class="tag">${esc(f.status)}</span><h3 style="font-size:16px">${esc(f.title)}</h3></div>`).join('')+'</div>'}
  if(on.alert&&D.alerts.length)h+=`<h2>Alertes hors livres</h2><ul class="al">${D.alerts.map(a=>`<li class="k-${a.k}">${esc(a.t)}</li>`).join('')}</ul>`;
  return h}
-function vBook(b){let h=`<h2>${esc(b.title)}</h2>${steps(b.marche)}<div class="grid" style="margin-top:12px">`;
- const by=Object.fromEntries(b.chapters.map(c=>[c.order,c]));const n=Math.max(b.size,...b.chapters.map(c=>c.order||0),0);
+function vBook(b){let h=`<h2>${esc(b.title)}</h2>${steps(b.marche)}`;
+ if(on.alert&&b.alerts.length)h+=`<div class="box" style="margin-top:12px"><h4>Alertes du livre</h4><ul class="al">${b.alerts.map(a=>`<li class="k-${a.k}">${esc(a.t)}</li>`).join('')}</ul></div>`;
+ h+=`<div class="grid" style="margin-top:12px">`;
+ const by={};for(const c of b.chapters)if(c.order)(by[c.order]=by[c.order]||[]).push(c);const n=Math.max(b.size,...b.chapters.map(c=>c.order||0),0);
  const extra=b.chapters.filter(c=>!c.order);
- for(let o=1;o<=n;o++){const c=by[o];if(!c){h+=`<div class="card empty"><h3>Rang ${o}</h3><p>Pas encore de chapitre.</p></div>`;continue}h+=chap(c)}
+ for(let o=1;o<=n;o++){const cs=by[o];if(!cs){h+=`<div class="card empty"><h3>Rang ${o}</h3><p>Pas encore de chapitre.</p></div>`;continue}for(const c of cs)h+=chap(c)}
  for(const c of extra)h+=chap(c);
  return h+'</div>'}
 function chap(c){const metas=[...new Set(c.bindings.map(b=>b.metaphor_t))];
