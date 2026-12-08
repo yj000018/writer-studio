@@ -1,0 +1,74 @@
+# Writer Studio — Architecture v1 : deux volets, une échelle de raffinement, une carte maîtresse
+
+> Statut : **découpage validé par Yannick le 2026-12-08, réponse reçue entre 15:57 et 16:01** (bouton « ⭐ Oui, écrire la spec » ; « ⭐ Carte maîtresse » comme brique suivante ; journal DY-31). Le flux de raffinement (§2) reprend la demande de Yannick du 2026-12-08 à 16:02 (texte original en annexe A, journal DY-32). Ce qui n'est pas cité de Yannick est une **proposition de l'assistant**, marquée comme telle.
+> Place : ce document organise SPEC-v3 §3 (niveaux L0–L7) et les specs PLATEFORME-v1, STYLE-v1, MAPPING-v1 en un plan de route. Il ne remplace aucune d'elles.
+
+## 1. Deux volets
+
+Demande de Yannick (15:55, annexe A) : une couche de conception qui « orchestre le tout » comme une grande carte, puis « un autre volet rédaction écriture ».
+
+| Volet | Couche | Ce qu'elle porte | État au 2026-12-08 |
+|---|---|---|---|
+| **A. L'Architecte** (concevoir, orchestrer) | A1 Structure | pentalogie, progression, arcs, articulations, ossature | ✅ ossature, arcs déclarés, colonne, Matrix (C11) |
+| | A2 Credo | leçons de vie spirituelle à transmettre | 🟡 porté par le mapping (C12), sans vue dédiée |
+| | A3 Éléments | visages, dilemme, résolution, ton, style, formes propres à chaque élément | 🟡 Bible et visages (C10) ; ton et forme par élément à faire |
+| | A4 Allégorie | métaphores, histoire et sens caché | 🟡 métaphores mappées ; **niveaux de lecture** à faire (proposition : surface, symbole, sens profond) |
+| | A5 Carte maîtresse | la vue qui orchestre A1–A4 | 🔴 brique suivante (§4) |
+| **B. L'Atelier** (écrire, réviser) | B1 Zoom | mini-arcs dans le chapitre, scènes, battements | 🔴 |
+| | B2 Tension | rebondissements, aventure, suspense | 🔴 (étape 4 de la plateforme) |
+| | B3 Style | effets réglables comme les filtres d'un éditeur d'image | ✅ STYLE-v1, Atelier de style à curseurs |
+| | B4 Analyse et révision | Critiques typées, relecteurs simulés | 🟡 spécifiées |
+| | B5 Notation | qualité dans un texte, entre chapitres, entre livres | 🔴 |
+| | B6 Liaison | liens, fluidité, continuité, non-répétition | 🟡 non-répétition des métaphores (C12) ; continuité du texte à faire |
+
+## 2. L'échelle de raffinement
+
+Demande de Yannick (16:02, annexe A) : partir de la vision et descendre ; à chaque niveau, peu de mots d'abord ; puis développer la chair autour de la structure, **itérativement** ; pas de texte littéraire parfait du premier coup ; **régler tous les paramètres à chaque niveau avant de valider une version** à pousser au niveau suivant ; **garder les versions**.
+
+Correspondance proposée avec les niveaux de SPEC-v3 (proposition de l'assistant ; L5 et L6 sont dédoublés) :
+
+| Marche | Ce qu'on produit | Densité | Niveau SPEC-v3 |
+|---|---|---|---|
+| 1. Vision | mission, credo, ton, interdits | quelques phrases | L0 |
+| 2. Architecture | méta-œuvre, livres, ossature, mapping credo × éléments × métaphores × visages | une ligne par nœud | L1–L4 |
+| 3. Synopsis-trame | par chapitre et par bloc : flux, message clé, situation, contexte, métaphore, trame | **quelques mots** par bloc | L5a (nouveau) |
+| 4. Storyboard détaillé | affinage **bloc par bloc** : image, visage, contexte, message ajustés | quelques lignes par bloc | L5b |
+| 5. Texte synthétique | premier texte **court** qui donne le **flux et le ton** | un paragraphe par bloc | L6a (nouveau) |
+| 6. Texte littéraire | la couche belle et séduisante : fluidité, impact | texte complet | L6b |
+| 7. Production | illustration, voix, exports | — | L7 |
+
+### 2.1 La porte de chaque marche
+
+Proposition de l'assistant, pour mettre en œuvre la règle de Yannick « on tune à chaque niveau tous les paramètres avant de valider » :
+
+1. **Paramètres de la marche** : chaque marche a son panneau de réglages (par exemple : style et tension dès la marche 3, en version grossière ; style fin à la marche 6). Le réglage est un nœud versionné, comme le profil de style (STYLE-v1).
+2. **Contrôles** : le vérificateur passe (C10–C12 et les contrôles propres à la marche) ; les avertissements restants sont lus par l'auteur.
+3. **Validation** : l'auteur valide une **version** de la marche (source citée et datée, règle T01). Seule une version validée nourrit la marche suivante.
+4. **Versions gardées** : chaque version reste lisible (Git, `ws_version`) ; on peut comparer deux versions, revenir à une ancienne, ou garder deux variantes en parallèle avant de choisir.
+5. **Remontée** : un changement à une marche haute marque les marches basses à relire (propagation existante, liens forts et faibles).
+
+## 3. Ce que le benchmark apporte à cette échelle
+
+Voir BENCHMARK-OUTILS-ECRITURE §4 (deuxième vague) : génération hiérarchique avec intervention à chaque étape (Dramatron), plan détaillé qui contraint la rédaction (DOC), agents de planification et d'écriture spécialisés autour d'un brouillon partagé (Agents' Room), rapports de répétition et de rythme (ProWritingAid), courbes d'arc et de rythme d'un manuscrit (Marlowe).
+
+## 4. La carte maîtresse (brique suivante)
+
+Proposition de l'assistant, à valider :
+
+- **Une seule vue**, générée depuis le canon, qui relie credo, éléments, livres, chapitres, métaphores, visages et lieux.
+- **Zoom** du plus haut au plus bas : pentalogie → livre → chapitre → bloc ; à chaque niveau, la marche atteinte (1 à 7) et l'état (proposé, validé, à relire).
+- **Calques** qu'on allume ou éteint : credo, éléments, métaphores, visages, alertes C10–C12.
+- **Lecture seule** : on modifie le canon par le dialogue et les nœuds, pas dans la carte ; la carte reflète.
+- Construite sur `canon_map.py` (graphe et propagation) et `canon_mapping.py` (grille), sans nouveau format.
+
+## Annexe A — Demandes de Yannick, texte original
+
+Session `session_01FjaTHV2aZ8zrejhUzuSss3`, 2026-12-08, heure de Zurich, reproduites telles quelles, fautes de frappe comprises.
+
+**15:55**
+
+> « Je vois plusieurs couches / structure (pentalogie progression aj sei. Des livre dans les cbapjtre. Arechi ossature progression Arcs articulations etc / Et lesson de vie spirituelle credo a transmettre / Et exploration wlements wt leurs visage dilemma resolutjon ton style formes / Allégorie et métaphores histoire wt sens cache profond / Comme grand mainmap orchestrent le.tout / Ensuite un autre volet rédaction écriture avec / Structure drill down mini arc dans chapitre / Rebondissement aventure suspense / Style écriture / Etc / Avec comme un éditeur d image et ses fires et effets speciaux / spéciauxanalyse et révision / Notation qualité intra text et inter chapitres et.livre / Liens fluidité continuité non-repetktions / Etc »
+
+**16:02**
+
+> « Benchmark doit ide tinier plus de features a adapter a notre approche AI et top down / On devrait idéalement t commencer par vision pour descendre vers incarnation dans architecture puis synopsis et story board... tres peu de mot encore juste les flux messages clefs situations et context et métaphores trame d histoire etc / Puis on développera la chair autour de la structure iterativemwnt / But pas texte littéraire parfait du premier coup mais plutôt passer de synopsis a story board détaillé affinage bloc par bloc on adapté l image le visage le context le message ... / Poir areiver enfin a un premier text synthétique court pour donner feeling du flux et du ton / Puis seulement écriture a proprement parler on ajoute la couche littéraire belle séduisante facilitant la fluidité et l impact / On tune a chaque niveau tous les paramètres avant de valider une version a pousser au niveau suivant (on garde les versions »
