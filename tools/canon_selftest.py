@@ -160,6 +160,11 @@ with _tf.TemporaryDirectory() as tmp:
     except ValueError:
         pass
 c12 += [None, None, None]
+# Marche 4 : sections Image et Visage (M-05)
+for label in ("Image", "Visage"):
+    if not any("S-1D.md" in w and w.endswith(label) for w in m_warn):
+        missing.append(("C10", f"marche 4 : section {label} non exigée"))
+c12 += [None, None]
 # Variantes (C13)
 if not any(w.startswith("C13") and "G-S1" in w and "aucune choisie" in w for w in m_warn):
     missing.append(("C13", "variantes en concurrence non signalées"))

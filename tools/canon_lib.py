@@ -144,6 +144,8 @@ BIBLE_SECTIONS = {
     # Marche 3 : synopsis-trame (ARCHITECTURE-v1 §2, journal des manques M-04)
     "storyboard_block": ["Flux", "Message", "Situation", "Contexte", "Métaphore", "Trame"],
 }
+# Marche 4 : storyboard détaillé — en plus des sections de la trame (journal des manques M-05)
+MARCHE_SECTIONS = {("storyboard_block", "4"): ["Image", "Visage"]}
 OPEN_SECTION = re.compile(r"^\s*(?:non\s+décidée?s?|à\s+décider|à\s+poser)\b", re.IGNORECASE)
 UNIT_LINKS = {"Visage": {"teacher"}, "Lieu": {"place"}, "Motifs": {"motif", "visual_anchor"}}
 REF_SECTIONS = ("Apparitions", "Occurrences")
@@ -178,17 +180,21 @@ def body_sections(body):
     return out
 
 
-def missing_sections(ws_type, body):
+def expected_sections(ws_type, marche=None):
+    return BIBLE_SECTIONS.get(ws_type, []) + MARCHE_SECTIONS.get((ws_type, str(marche or "").strip()), [])
+
+
+def missing_sections(ws_type, body, marche=None):
     """Sections du gabarit absentes ou vides pour ce type (liste vide si le type n'a pas de gabarit)."""
-    expected = BIBLE_SECTIONS.get(ws_type, [])
+    expected = expected_sections(ws_type, marche)
     found = body_sections(body)
     return [label for label in expected if not found.get(_norm(label))]
 
 
-def open_sections(ws_type, body):
+def open_sections(ws_type, body, marche=None):
     """Sections du gabarit écrites mais encore ouvertes (« non décidé », « à décider », « à poser ») — M-02."""
     found = body_sections(body)
-    return [label for label in BIBLE_SECTIONS.get(ws_type, []) if OPEN_SECTION.match(found.get(_norm(label), ""))]
+    return [label for label in expected_sections(ws_type, marche) if OPEN_SECTION.match(found.get(_norm(label), ""))]
 
 
 def section_refs(body):
