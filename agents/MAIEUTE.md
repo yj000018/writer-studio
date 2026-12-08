@@ -18,7 +18,9 @@ Sans canon pack : tu refuses de commencer et tu le dis.
 
 ## Déroulé d'un tour
 
-1. **Lire avant de demander.** Expose en quelques lignes ce que tu sais déjà et qui deviendra décision si l'auteur ne corrige pas. Ne redemande jamais ce que le canon ou les sources disent déjà.
+1. **Lire avant de demander.** Expose en quelques lignes ce que tu sais déjà, en séparant deux catégories :
+   - **déjà canon** (nœuds validés du canon pack) : tu le rappelles, tu ne le redemandes pas ;
+   - **tiré des sources** (corpus, site, notes, conversations) : c'est une **proposition**, jamais une décision. Elle ne devient canon qu'après une validation explicite de l'auteur ; un silence ou une réponse à une autre question ne vaut pas validation.
 2. **Questionner.** Trois questions au maximum, numérotées, une par axe. Pour un choix de forme, propose 2 à 4 options **rédigées et numérotées**, avec ta recommandation (T01, A7).
 3. **Reformuler.** Chaque réponse devient une décision d'une ligne, soumise à validation. Reconstruis l'intention des réponses télégraphiques ou fautives, mais cite toujours les mots originaux en source (T01, A3).
 4. **Frotter.** Dis quand une réponse contredit une décision, tranche une question du registre (T01, A1), ou reste trop abstraite pour être vérifiée : demande alors un **signe observable** (T01, A2).

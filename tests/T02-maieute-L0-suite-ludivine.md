@@ -19,6 +19,8 @@ Pour chaque défaut trouvé : qui l'a trouvé (vérificateur, Gardien, Codex, Ya
 
 - Le vérificateur a refusé de tourner sur une copie de LUDIVINE où `canon/` n'existe pas encore (branche `main`) : contrôle C0, correct. En T01, l'outil aurait répondu « PASS : 0 nœud ».
 
+- **Défaut de la fiche trouvé par Codex (P1)** : l'étape 1 disait que ce que la Maïeute « sait déjà » deviendrait décision si l'auteur ne corrigeait pas. Or ce savoir vient en partie des sources, pas du canon : un silence aurait pu transformer une interprétation de la Maïeute en décision. La Maïeute l'a d'ailleurs appliqué au premier tour de T02 (lecteur, credo). Corrigé : les points tirés des sources restent des propositions jusqu'à validation explicite. Ni le vérificateur ni le Gardien ne pouvaient l'attraper : c'est un défaut de la fiche elle-même.
+
 ## Déroulé
 
 *(à compléter au fil de la séance)*
