@@ -85,6 +85,9 @@ def plan(canon_dir, envois, manques_path=None):
             fm += [f"ws_order: {tfm['ws_order']}"] if tfm.get("ws_order") else []
             fm += [f"ws_variant_group: {group}", f"ws_derives_from: [{', '.join(parents)}]", "ws_version: 1", "---", ""]
             text = str(d.get("text", "")).replace("\r", "")
+            if tfm.get("ws_type") == "storyboard_block":
+                # l'éditeur envoie « Libellé : texte » ; on rétablit les sections « **Libellé :** »
+                text = re.sub(r"(?m)^(Flux|Message|Situation|Contexte|Métaphore|Trame|Image|Visage) : ", r"**\1 :** ", text)
             writes.append((root / "inbox" / f"{wid}.md", "\n".join(fm) + f"\n# Variante proposée — {tfm.get('title', target)}\n\n> Envoyée depuis l'application (éditeur), variante de `{target}`. Non validée.\n\n{text}\n\n{src}\n"))
             done.append(doc_id)
         else:
@@ -124,18 +127,24 @@ def main(argv):
         print("ERREUR : des demandes « Il me manque » attendent --manques CHEMIN")
         return 1
     if "--apply" in argv:
+        if rows:
+            mp = pathlib.Path(manques)
+            try:
+                journal = mp.read_text(encoding="utf-8")
+            except OSError as exc:
+                print(f"ERREUR : journal des manques illisible ({exc}) ; rien n'est écrit")
+                return 1
         for p, content in writes:
             if p.exists():
                 print(f"ERREUR : {p} existe déjà ; rien de plus n'est écrit")
                 return 1
+        if rows:  # le journal d'abord : s'il échoue, aucun nœud n'est encore écrit
+            mp.write_text(journal.rstrip("\n") + "\n" + "\n".join(rows) + "\n", encoding="utf-8")
         for p, content in writes:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(content, encoding="utf-8")
         for p, k, v in edits:
             p.write_text(set_field(p.read_text(encoding="utf-8"), k, v, add_after="ws_status"), encoding="utf-8")
-        if rows:
-            mp = pathlib.Path(manques)
-            mp.write_text(mp.read_text(encoding="utf-8").rstrip("\n") + "\n" + "\n".join(rows) + "\n", encoding="utf-8")
         print("Traités (à marquer « versé ») : " + ", ".join(done) if done else "Rien à verser.")
     else:
         print("Simulation : rien n'est écrit (ajoute --apply).")

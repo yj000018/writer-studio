@@ -334,6 +334,17 @@ with _tf.TemporaryDirectory() as tmp:
         (not any(x.startswith(("C13", "C14", "C10")) and "inbox" in x for x in i_err), "nœuds versés conformes"),
         ("APP-m1" in jm.read_text(encoding="utf-8") and "Trouver / un synonyme" in jm.read_text(encoding="utf-8"), "manque ajouté au journal"),
     ]
+    # storyboard : sections rétablies ; journal absent : rien n'est écrit
+    ib2 = pathlib.Path(tmp, "ib2")
+    _sh.copytree(demo, ib2)
+    env2 = pathlib.Path(tmp, "env2.json")
+    env2.write_text(_json.dumps({"propositions": [{"id": "s1", "data": {"kind": "text", "target": "S-1", "text": "Flux : a\n\nMessage : 1\n\nSituation : b\n\nContexte : c\n\nMétaphore : d\n\nTrame : e", "status": "nouveau"}}],
+                                 "manques": [{"id": "m2", "data": {"text": "x", "status": "nouveau"}}]}), encoding="utf-8")
+    r2 = _sp.run([sys.executable, str(root / "tools/canon_inbox.py"), str(ib2), str(env2), "--manques", str(pathlib.Path(tmp, "absent.md")), "--apply"], capture_output=True, text=True)
+    inbox_cases.append((r2.returncode == 1 and not (ib2 / "inbox").exists(), "journal illisible : rien n'est écrit"))
+    r3 = _sp.run([sys.executable, str(root / "tools/canon_inbox.py"), str(ib2), str(env2), "--manques", str(jm), "--apply"], capture_output=True, text=True)
+    inbox_cases.append((r3.returncode == 0 and "**Situation :** b" in (ib2 / "inbox/V-APP-s1.md").read_text(encoding="utf-8")
+                        and not any("V-APP-s1" in x and "absente" in x for x in check(ib2)[1]), "storyboard : sections rétablies"))
     app_cases += inbox_cases
 missing += [("APP", label) for ok, label in app_cases if not ok]
 c14 += [None] * len(app_cases)
