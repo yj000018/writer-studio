@@ -198,6 +198,10 @@ def check_ossature(nodes, bodies, errors, warnings):
             errors.append(f"C11 {rel}: rang ws_order absent ou non entier")
             continue
         units_by_volume.setdefault(vol, []).append((order, ws_id, rel))
+        if fm.get("ws_tension") not in (None, ""):
+            t = _order({"ws_order": fm.get("ws_tension")})
+            if t is None or not 1 <= t <= 5:
+                warnings.append(f"C11 {rel}: ws_tension doit être un entier de 1 à 5 : {fm.get('ws_tension')}")
         for label, links in unit_links(bodies.get(ws_id, "")).items():
             for ref in links:
                 if ref not in nodes:
