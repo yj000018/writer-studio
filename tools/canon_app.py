@@ -6,6 +6,9 @@ Usage :
 Une page autonome qui embarque l'export du canon (`canon_export.py`) et réunit les vues :
 classeur et tableau de liège (à la manière de Scrivener), carte mentale, niveaux de détail d'un
 chapitre (marches 2 à 6), réglages hérités, ordre du jour du Coach. Lecture seule sur le canon.
+A3 : vue Éditeur — un bloc, synonymes et réécriture selon le profil (capacité `sample`), variantes
+côte à côte, rapports en marge (échos, fidélité au storyboard, notes, profil effectif) ; une version
+proposée va dans `propositions` (jamais une validation).
 A1 : un bouton « Il me manque… » dans chaque vue garde la demande (vue, élément, texte) dans la
 base de la page (capacité `db`, collection `manques`) ; l'assistant la lit et la construit.
 Les réglages proposés sont gardés de même (collection `propositions`) : ce sont des propositions,
@@ -75,6 +78,16 @@ main{flex:1 1 auto;min-height:0}header{flex:0 0 auto}@media(max-width:760px){hea
 .fx input{grid-column:1/3;width:100%;accent-color:var(--coral);height:28px}.fx output{text-align:right;font-variant-numeric:tabular-nums}
 pre{background:var(--ice);border-radius:10px;padding:12px;font-size:13px;overflow-x:auto}
 .btn{min-height:44px;padding:9px 18px;border-radius:10px;border:0;background:var(--coral);color:#fff;font-weight:600}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+/* Éditeur (A3) */
+.editor{height:100%;overflow:auto;padding:14px max(2vw,14px) 90px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:16px;align-content:start}
+@media(max-width:900px){.editor{grid-template-columns:1fr}}
+.editor select{min-height:40px;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.editor textarea#ed-text{width:100%;min-height:300px;font:17px/1.7 Georgia,serif;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:10px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tools .btn{min-height:40px;padding:7px 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;min-height:36px}
+.side .box{background:var(--ice);border-radius:12px;padding:12px;margin-bottom:12px}.side h3{font-size:15px;margin-bottom:6px}.side ul{margin:0;padding-left:18px;font-size:14px}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}.vs .v{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font:15px/1.6 Georgia,serif;white-space:pre-wrap}
+.vs .v h4{font:600 13px system-ui;margin:0 0 6px;color:var(--mute)}
 /* Ordre du jour */
 .agenda{padding:14px max(2vw,14px) 40px;overflow:auto;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-content:start}@media(max-width:860px){.agenda{grid-template-columns:1fr}}
 .agenda ol{padding-left:22px}.agenda li{margin-bottom:10px}.agenda li ul{color:var(--mute);font-size:14px;padding-left:18px}
@@ -91,6 +104,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}dialog textarea{width:100%;min-heigh
 <button role="tab" data-v="binder" aria-selected="true">Classeur</button>
 <button role="tab" data-v="mind" aria-selected="false">Carte mentale</button>
 <button role="tab" data-v="levels" aria-selected="false">Niveaux</button>
+<button role="tab" data-v="editor" aria-selected="false">Éditeur</button>
 <button role="tab" data-v="settings" aria-selected="false">Réglages</button>
 <button role="tab" data-v="agenda" aria-selected="false">Ordre du jour</button>
 </nav></header>
@@ -98,6 +112,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}dialog textarea{width:100%;min-heigh
 <section class="view on" id="v-binder" role="tabpanel"><div class="binder"><div class="tree" id="tree" aria-label="Classeur de l'œuvre"></div><div class="pane" id="pane" aria-live="polite"></div></div></section>
 <section class="view" id="v-mind" role="tabpanel"><div class="mm"><svg id="mm" role="img" aria-label="Carte mentale de l'œuvre"></svg><div class="hint">Clique un nœud pour l'ouvrir dans le classeur · glisse pour déplacer · molette ou pincement pour zoomer</div></div></section>
 <section class="view" id="v-levels" role="tabpanel"><div class="levels" id="levels"></div></section>
+<section class="view" id="v-editor" role="tabpanel"><div class="editor" id="editor"></div></section>
 <section class="view" id="v-settings" role="tabpanel"><div class="settings" id="settings"></div></section>
 <section class="view" id="v-agenda" role="tabpanel"><div class="agenda" id="agenda"></div></section>
 </main>
@@ -206,16 +221,77 @@ function showNode(){const d=draft[scope]||{};document.getElementById('pnode').te
 function renderAgenda(){const el=document.getElementById('agenda');
  el.innerHTML=`<section><h2 style="font-size:21px;margin-bottom:8px">Ordre du jour du Coach</h2>${D.agenda.length?'<ol>'+D.agenda.map(a=>`<li><b>${esc(a.title)}</b><ul>${a.items.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></li>`).join('')+'</ol>':'<p class="mute">Rien à trancher.</p>'}</section>
  <section><h2 style="font-size:21px;margin-bottom:8px">Carnet des rôles</h2>${D.notebook.map(g=>`<h3 style="font-size:16px;margin-top:10px">${esc(g.title)}</h3>${g.entries.map(e=>`<div class="entry"><b>${esc(e.role_t)} · ${esc(e.kind)}</b>${esc(e.text)}</div>`).join('')}`).join('')||'<p class="mute">Aucune entrée.</p>'}</section>`}
+/* ---------- éditeur (A3) ---------- */
+let sample=null,edId=null,edBase='',variants=[],edCtrl=null;const edDraft={};
+const STOP=new Set('alors aussi autre avant avec avoir bien cela celle celui cette ces chaque comme dans depuis des donc elle elles encore entre être fait faire leur leurs lui mais même moins nous parce pendant peut plus pour quand quel quelle quelque rien sans sera sont sous tout toute tous toutes très une vers vous était étaient avait avaient puis où qui que quoi dont ainsi ici là tant trop peu bientôt jamais toujours déjà enfin'.split(' '));
+const fold=w=>w.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function wordsOf(t){const out=[];let pos=0;for(const m of String(t).matchAll(/[A-Za-zÀ-ÿœæ'’-]+/g)){let w=m[0].toLowerCase().replace(/^[a-z]['’]/,'');if(w.length>=4&&!STOP.has(w))out.push([pos,w]);pos++}return out}
+function echoes(t,win=60){const last={},out=[];for(const [p,w] of wordsOf(t)){const k=fold(w);if(k in last&&p-last[k]<=win)out.push([w,p-last[k]]);last[k]=p}return out}
+function sourceStory(id){const seen=new Set([id]);const todo=[...(N[id]?.derives||[])];while(todo.length){const p=todo.shift();if(seen.has(p)||!N[p])continue;seen.add(p);if(N[p].type==='storyboard_block')return p;if(['text_block'].includes(N[p].type))todo.push(...N[p].derives)}return null}
+function fidelity(t,sid){if(!sid)return[];const roots=new Set(wordsOf(t).map(([,w])=>fold(w).slice(0,5)));const out=[];
+ for(const s of N[sid].sections){if(!['Flux','Situation','Contexte','Visage','Métaphore'].includes(s.l))continue;const raw=s.t.replace(/`[^`]*`/g,' ').replace(/\([^()]*\)/g,' ').replace(/\b[A-Z]{2,}(?:-[A-Z0-9]+)+\b/g,' ');
+  const key=[...new Set(wordsOf(raw).map(([,w])=>w).filter(w=>w.length>=5))];if(!key.length)continue;const miss=key.filter(w=>!roots.has(fold(w).slice(0,5)));out.push({l:s.l,share:Math.round(100*(key.length-miss.length)/key.length),miss})}return out}
+function evalsFor(id){return Object.values(N).filter(n=>n.type==='evaluation'&&n.target===id)}
+function profileOf(id){const eff=D.effective[id]||D.effective.oeuvre||{};const out={};for(const [k,label] of Object.entries(D.effects)){const v=(draft[id]||{})[k]??(eff[k]?eff[k][0]:null);if(v!=null)out[label]=v}return out}
+function editables(){return Object.keys(N).filter(k=>['text_block','storyboard_block'].includes(N[k].type)).sort((a,b)=>(N[b].marche-N[a].marche)||a.localeCompare(b))}
+function edText(){return document.getElementById('ed-text')?.value??''}
+function renderEditor(){const el=document.getElementById('editor');const ids=editables();if(!ids.length){el.innerHTML='<p class="mute">Aucun bloc à éditer pour l\'instant.</p>';return}
+ if(!edId||!N[edId])edId=ids[0];const n=N[edId];edBase=n.text||n.sections.filter(x=>!/^Source|^Révision/.test(x.l)).map(x=>x.l+' : '+x.t).join('\n\n');
+ const cur=edDraft[edId]??edBase;const prof=profileOf(edId);
+ el.innerHTML=`<div><label for="ed-sel" class="mute">Bloc :</label> <select id="ed-sel">${ids.map(i=>`<option value="${esc(i)}" ${i===edId?'selected':''}>marche ${N[i].marche} · ${esc(N[i].title)}</option>`).join('')}</select>
+ <p class="mute" style="margin:6px 0 0">${stat(n.status)} Les modifications restent ici tant que tu ne les proposes pas ; rien n'est écrit dans le canon sans ta validation.</p>
+ <textarea id="ed-text" aria-label="Texte du bloc">${esc(cur)}</textarea>
+ <div class="tools"><button class="btn ghost" id="ed-syn" type="button">Synonymes du mot sélectionné</button><button class="btn" id="ed-rw" type="button">Réécrire selon le profil</button><button class="btn ghost" id="ed-keep" type="button">Garder comme variante</button><button class="btn ghost" id="ed-stop" type="button" hidden>Arrêter</button></div>
+ <div id="ed-out" aria-live="polite"></div>
+ <h3 style="font-size:16px;margin-top:14px">Variantes de cette séance</h3><div class="vs" id="ed-vs"></div>
+ <div class="tools"><button class="btn" id="ed-prop" type="button">Proposer la version en cours</button><span class="mute" id="ed-msg" aria-live="polite"></span></div></div>
+ <aside class="side" id="ed-side"></aside>`;
+ document.getElementById('ed-sel').onchange=e=>{edId=e.target.value;variants=[];renderEditor()};
+ const ta=document.getElementById('ed-text');ta.oninput=()=>{edDraft[edId]=ta.value;renderSide()};
+ document.getElementById('ed-syn').onclick=synonyms;document.getElementById('ed-rw').onclick=rewrite;
+ document.getElementById('ed-keep').onclick=()=>{variants.push({label:'Version '+(variants.length+1),text:edText()});renderVariants()};
+ document.getElementById('ed-stop').onclick=()=>edCtrl&&edCtrl.abort();document.getElementById('ed-prop').onclick=proposeText;
+ renderVariants();renderSide();if(!sample)document.getElementById('ed-out').innerHTML='<p class="mute">Synonymes et réécriture demandent Claude : indisponibles dans cette vue. Les rapports en marge fonctionnent.</p>'}
+function renderSide(){const side=document.getElementById('ed-side');if(!side)return;const t=edText();const ec=echoes(t);const sid=sourceStory(edId);const fid=fidelity(t,sid);const ev=evalsFor(edId);const prof=profileOf(edId);
+ side.innerHTML=`<div class="box"><h3>Profil de style effectif</h3>${Object.keys(prof).length?'<ul>'+Object.entries(prof).map(([k,v])=>`<li>${esc(k)} : ${v}</li>`).join('')+'</ul>':'<p class="mute">Aucun réglage validé ni proposé ici : le ton suit la vision (L0-10).</p>'}</div>
+ <div class="box"><h3>Échos (60 mots)</h3>${ec.length?'<ul>'+ec.map(([w,d])=>`<li>« ${esc(w)} » revient après ${d} mots</li>`).join('')+'</ul>':'<p class="mute">Aucun.</p>'}</div>
+ <div class="box"><h3>Fidélité au storyboard</h3>${sid?(fid.length?'<ul>'+fid.map(f=>`<li>${f.share<60?'<b>oubli possible</b> — ':''}${esc(f.l)} : ${f.share} %${f.miss.length?' ; manquent : '+f.miss.slice(0,6).map(esc).join(', '):''}</li>`).join('')+'</ul>':'<p class="mute">Rien à comparer.</p>')+`<p class="mute">Source : ${esc(N[sid].title)}</p>`:'<p class="mute">Pas de storyboard source.</p>'}</div>
+ <div class="box"><h3>Notes des Critiques</h3>${ev.length?ev.map(e=>'<ul>'+Object.entries(e.sc).map(([k,v])=>`<li>${esc(D.criteria[k]||k)} : ${esc(v)}/5</li>`).join('')+'</ul>').join(''):'<p class="mute">Aucune évaluation.</p>'}</div>`}
+function renderVariants(){const vs=document.getElementById('ed-vs');if(!vs)return;vs.innerHTML=variants.length?variants.map((v,i)=>`<div class="v"><h4>${esc(v.label)}</h4>${esc(v.text)}<div class="tools"><button class="btn ghost" data-use="${i}" type="button">Reprendre</button></div></div>`).join(''):'<p class="mute">Garde une version, ou réécris, pour comparer côte à côte.</p>';
+ vs.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const ta=document.getElementById('ed-text');ta.value=variants[+b.dataset.use].text;edDraft[edId]=ta.value;renderSide()})}
+function guard(){return "Garde-fous absolus : aucune morale énoncée ; pas de solennité ni de ton de chaire ; aucune consolation facile, la mort n'est ni expliquée ni réparée ; ni jargon spirituel ni majuscules sacrées. N'ajoute aucun événement. Ne cite aucune œuvre existante."}
+async function synonyms(){const out=document.getElementById('ed-out');const ta=document.getElementById('ed-text');const a=ta.selectionStart,b=ta.selectionEnd;const w=ta.value.slice(a,b).trim();
+ if(!w){out.innerHTML='<p class="mute">Sélectionne d\'abord un mot ou une courte expression dans le texte.</p>';return}if(!sample){out.innerHTML='<p class="mute">Indisponible ici.</p>';return}
+ out.innerHTML='<p class="mute">Recherche de synonymes…</p>';const ctxt=ta.value.slice(Math.max(0,a-200),Math.min(ta.value.length,b+200));
+ try{const r=await sample.json(`Tu aides un auteur français. Propose 8 remplaçants pour « ${w} » dans ce contexte, du plus simple au plus imagé, adaptés à un récit sobre et poétique (profil : ${JSON.stringify(profileOf(edId))}). Contexte : « ${ctxt} ». Réponds en JSON : {"synonymes":["…"]}.`);
+  const list=(r&&Array.isArray(r.synonymes)?r.synonymes:[]).map(String).slice(0,10);
+  out.innerHTML=list.length?`<p class="mute">Remplacer « ${esc(w)} » par :</p><div class="chips">${list.map((x,i)=>`<button type="button" data-s="${i}">${esc(x)}</button>`).join('')}</div>`:'<p class="mute">Aucun synonyme reçu.</p>';
+  out.querySelectorAll('[data-s]').forEach(btn=>btn.onclick=()=>{const v=list[+btn.dataset.s];ta.setRangeText(v,a,b,'select');edDraft[edId]=ta.value;renderSide();out.innerHTML=`<p class="mute">« ${esc(w)} » → « ${esc(v)} ».</p>`})}
+ catch(e){out.innerHTML=`<p class="mute">${e&&e.code==='rate_limited'?'Trop de demandes : réessaie dans un moment.':e&&e.code==='not_granted'?'Claude n\'est pas autorisé ici.':'La recherche a échoué.'}</p>`}}
+async function rewrite(){const out=document.getElementById('ed-out');if(!sample){out.innerHTML='<p class="mute">Indisponible ici.</p>';return}
+ const ta=document.getElementById('ed-text');const a=ta.selectionStart,b=ta.selectionEnd;const part=a!==b?ta.value.slice(a,b):ta.value;const sid=sourceStory(edId);
+ const story=sid?N[sid].sections.filter(x=>!/^Source|^Révision/.test(x.l)).map(x=>x.l+' : '+x.t).join('\n'):'';
+ edCtrl=new AbortController();document.getElementById('ed-stop').hidden=false;out.innerHTML='<div class="vs"><div class="v"><h4>Avant</h4></div><div class="v"><h4>Après</h4><span id="ed-live">…</span></div></div>';out.querySelector('.v').append(document.createTextNode(part));
+ try{const r=await sample(`Tu es l'atelier de réécriture d'un studio d'écriture. Réécris en français le passage ci-dessous selon ce profil de style (0 = absent, 100 = très marqué) : ${JSON.stringify(profileOf(edId))}.\n${guard()}\n${story?'Respecte le storyboard dont il dérive :\n'+story+'\n':''}Garde les faits et les personnages. Réponds uniquement par le passage réécrit.\n\nPassage :\n${part}`,{signal:edCtrl.signal,cache:false,onText:({text})=>{const l=document.getElementById('ed-live');if(l)l.textContent=text}});
+  variants.push({label:'Réécriture '+(variants.length+1),text:a!==b?ta.value.slice(0,a)+r.text+ta.value.slice(b):r.text});renderVariants();
+  out.insertAdjacentHTML('beforeend','<p class="mute">Gardée dans les variantes : « Reprendre » pour l\'utiliser.</p>')}
+ catch(e){out.innerHTML=`<p class="mute">${edCtrl.signal.aborted?'Réécriture arrêtée.':e&&e.code==='rate_limited'?'Trop de demandes : réessaie dans un moment.':e&&e.code==='not_granted'?'Claude n\'est pas autorisé ici.':'La réécriture a échoué.'}</p>`}
+ finally{document.getElementById('ed-stop').hidden=true;edCtrl=null}}
+async function proposeText(){const m=document.getElementById('ed-msg');const t=edText();if(t===edBase){m.textContent='Rien de modifié.';return}
+ if(!db){m.textContent='Pas de sauvegarde ici : copie le texte dans le chat.';return}
+ try{await db.collection('propositions').doc(new Date().toISOString().replace(/[:.]/g,'-')).set({kind:'text',target:edId,text:t,at:new Date().toISOString(),status:'nouveau'});m.textContent='Proposition envoyée : l\'assistant la versera au canon comme variante, à valider.'}
+ catch(e){m.textContent='L\'envoi a échoué : copie le texte dans le chat.'}}
+(async()=>{try{sample=window.claude?await window.claude.use('sample'):null}catch(e){sample=null}if(view==='editor')renderEditor()})();
 /* ---------- vues ---------- */
 function showView(v){view=v;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- if(v==='mind')drawMind();if(v==='levels')renderLevels();if(v==='settings')renderSettings();if(v==='agenda')renderAgenda()}
+ if(v==='mind')drawMind();if(v==='levels')renderLevels();if(v==='settings')renderSettings();if(v==='editor')renderEditor();if(v==='agenda')renderAgenda()}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.v)});
 new ResizeObserver(()=>{if(view==='mind')drawMind()}).observe(mm);
 renderTree();renderPane();
 /* ---------- A1 : « Il me manque… » et propositions (db) ---------- */
-let db=null,uid=null;const VIEWNAME={binder:'Classeur',mind:'Carte mentale',levels:'Niveaux',settings:'Réglages',agenda:'Ordre du jour'};
+let db=null,uid=null;const VIEWNAME={editor:'Éditeur',binder:'Classeur',mind:'Carte mentale',levels:'Niveaux',settings:'Réglages',agenda:'Ordre du jour'};
 const dlg=document.getElementById('dlg'),msg=document.getElementById('dlg-msg');
-function ctx(){const target=view==='levels'?lvUnit:view==='settings'?scope:cur;return {view,target:target||'',targetTitle:target&&N[target]?N[target].title:(target||'')}}
+function ctx(){const target=view==='levels'?lvUnit:view==='settings'?scope:view==='editor'?edId:cur;return {view,target:target||'',targetTitle:target&&N[target]?N[target].title:(target||'')}}
 document.getElementById('fab').onclick=()=>{const c=ctx();document.getElementById('dlg-ctx').textContent=`Vue : ${VIEWNAME[c.view]}${c.targetTitle?' · élément : '+c.targetTitle:''}`;msg.textContent=db?'':'La sauvegarde n\'est pas disponible dans cette vue : copie ton texte dans le chat.';dlg.showModal();loadMine()};
 document.getElementById('dlg-close').onclick=()=>dlg.close();
 document.getElementById('dlg-send').onclick=async()=>{const t=document.getElementById('dlg-text').value.trim();if(!t){msg.textContent='Écris d\'abord ce qui manque.';return}
