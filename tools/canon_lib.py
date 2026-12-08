@@ -1,0 +1,87 @@
+"""Lecture des nœuds du canon d'une œuvre (Markdown + frontmatter).
+
+Bibliothèque partagée par canon_check.py et canon_pack.py.
+Aucune dépendance externe ; ne contacte aucun réseau ; n'exécute aucun code de l'œuvre.
+Le parseur ne couvre que le sous-ensemble YAML utilisé par le canon :
+`clé: valeur`, `clé: [a, b]`, chaînes entre guillemets.
+"""
+import pathlib
+import re
+
+LEVEL_ORDER = ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7"]
+
+
+def _strip_comment(raw):
+    """Retire un commentaire YAML ` # …` situé hors d'une chaîne entre guillemets."""
+    quote = None
+    for i, ch in enumerate(raw):
+        if ch in "\"'":
+            quote = None if quote == ch else (quote or ch)
+        elif ch == "#" and quote is None and (i == 0 or raw[i - 1] in " \t"):
+            return raw[:i]
+    return raw
+
+
+def _parse_value(raw):
+    raw = _strip_comment(raw).strip()
+    if raw.startswith("[") and raw.endswith("]"):
+        inner = raw[1:-1].strip()
+        return [v.strip().strip('"').strip("'") for v in inner.split(",") if v.strip()] if inner else []
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
+        return raw[1:-1]
+    return raw
+
+
+def parse_node(path):
+    """Retourne (frontmatter: dict, corps: str, erreur: str | None)."""
+    text = pathlib.Path(path).read_text(encoding="utf-8")
+    if not text.startswith("---\n"):
+        return {}, text, "frontmatter absent (le fichier doit commencer par ---)"
+    end = text.find("\n---", 4)
+    if end == -1:
+        return {}, text, "frontmatter non fermé"
+    fm = {}
+    for n, line in enumerate(text[4:end].splitlines(), start=2):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if ":" not in line:
+            return fm, text[end + 4:], f"ligne {n} du frontmatter illisible : {line!r}"
+        key, value = line.split(":", 1)
+        fm[key.strip()] = _parse_value(value)
+    return fm, text[end + 4:].lstrip("\n"), None
+
+
+class CanonPathError(ValueError):
+    """Le chemin du canon n'existe pas ou n'est pas un dossier."""
+
+
+def require_canon_dir(canon_dir):
+    root = pathlib.Path(canon_dir)
+    if not root.is_dir():
+        raise CanonPathError(f"dossier du canon introuvable : {root}")
+    return root
+
+
+def split_proposals(body):
+    """Sépare le corps d'un nœud en (partie canon, sections « Proposition »)."""
+    kept, proposals = [], []
+    for block in body.split("\n\n"):
+        (proposals if block.lstrip().startswith("**Proposition") else kept).append(block)
+    return "\n\n".join(kept).strip(), [p.strip() for p in proposals]
+
+
+def iter_nodes(canon_dir):
+    """Itère sur les nœuds du canon (README.md exclu). Lève CanonPathError si le dossier manque."""
+    root = require_canon_dir(canon_dir)
+    for path in sorted(root.rglob("*.md")):
+        if path.name.lower() == "readme.md":
+            continue
+        yield path
+
+
+def level_rank(level):
+    return LEVEL_ORDER.index(level) if level in LEVEL_ORDER else len(LEVEL_ORDER)
+
+
+WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]")
+MDLINK = re.compile(r"\]\(([^)]+)\)")
