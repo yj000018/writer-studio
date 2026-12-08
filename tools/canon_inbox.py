@@ -1,0 +1,146 @@
+"""Boîte d'arrivée : verse dans le canon ce qui a été envoyé depuis l'application (STUDIO-APP-v1, A2).
+
+Usage :
+  python3 tools/canon_inbox.py CHEMIN/VERS/canon ENVOIS.json [--manques spec/JOURNAL-MANQUES.md] [--apply]
+
+ENVOIS.json : {"manques": [{"id", "data"}…], "propositions": [{"id", "data"}…]}, tels que la base de
+la page les rend (l'assistant les lit avec ses outils et les enregistre dans ce fichier).
+- Proposition `settings` → nœud `settings` proposé (`inbox/R-….md`), portée et effets fx_.
+- Proposition `text` → nœud de même type que le bloc visé, **variante proposée** (`inbox/V-….md`),
+  même unité, même marche, mêmes parents ; le bloc visé et la variante partagent `ws_variant_group`
+  (ajouté au bloc visé s'il n'en a pas). C13 garde au plus une variante validée.
+- Demande « Il me manque… » → une ligne du journal des manques (`--manques`).
+Rien n'est jamais validé ici : tout arrive en `proposed`, avec la date d'envoi comme source.
+Par défaut : simulation (liste de ce qui serait écrit). Avec --apply : écrit, et affiche les id
+traités pour que l'assistant les marque « versé » dans la base de la page.
+"""
+import json
+import pathlib
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from canon_lib import CanonPathError, iter_nodes, parse_node, require_canon_dir, set_field  # noqa: E402
+from canon_critiques import EFFECTS  # noqa: E402
+
+TEXT_TYPES = {"text_block", "storyboard_block"}
+
+
+def _slug(s):
+    return re.sub(r"[^0-9A-Za-z]+", "-", str(s)).strip("-")[:40]
+
+
+def _when(at):
+    m = re.match(r"(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})", str(at or ""))
+    return (m.group(1), m.group(2)) if m else ("AAAA-MM-JJ", "HH:MM")
+
+
+def plan(canon_dir, envois, manques_path=None):
+    root = require_canon_dir(canon_dir)
+    nodes = {}
+    for path in iter_nodes(canon_dir):
+        fm, body, err = parse_node(path)
+        if err or not fm.get("ws_id"):
+            raise ValueError(f"{path}: {err or 'ws_id absent'}")
+        nodes[fm["ws_id"]] = (path, fm)
+    writes, edits, rows, done, skipped = [], [], [], [], []
+    for item in envois.get("propositions", []):
+        doc_id, d = item.get("id"), item.get("data") or {}
+        if d.get("status") not in (None, "nouveau"):
+            continue
+        day, hm = _when(d.get("at"))
+        src = f"**Source (mots de Yannick) :** proposition envoyée depuis l'application du studio le {day} à {hm} (base de la page, document `propositions/{doc_id}`)."
+        if d.get("kind") == "settings":
+            scope = str(d.get("scope", "")).strip()
+            if scope != "oeuvre" and scope not in nodes:
+                skipped.append((doc_id, f"portée inconnue : {scope}"))
+                continue
+            fx = {k: v for k, v in (d.get("fx") or {}).items() if k in EFFECTS and isinstance(v, (int, float)) and 0 <= v <= 100}
+            if not fx:
+                skipped.append((doc_id, "aucun effet valide"))
+                continue
+            wid = f"R-APP-{_slug(doc_id)}"
+            fm = ["---", f'title: "Réglage proposé — {scope}"', "tags: [type/meta, status/draft]", "type: meta", "element: UNIVERSEL",
+                  "status: draft", f"updated: {day}", f"ws_id: {wid}", "ws_type: settings", "ws_level: L0", "ws_origin: Y",
+                  "ws_status: proposed", f"ws_scope: {scope}"] + [f"fx_{k}: {int(v)}" for k, v in sorted(fx.items())] + ["ws_version: 1", "---", ""]
+            writes.append((root / "inbox" / f"{wid}.md", "\n".join(fm) + f"\n# Réglage proposé — {scope}\n\n{src}\n"))
+            done.append(doc_id)
+        elif d.get("kind") == "text":
+            target = d.get("target")
+            if target not in nodes or nodes[target][1].get("ws_type") not in TEXT_TYPES:
+                skipped.append((doc_id, f"bloc visé inconnu : {target}"))
+                continue
+            tpath, tfm = nodes[target]
+            group = tfm.get("ws_variant_group") or f"G-{target}"
+            if not tfm.get("ws_variant_group"):
+                edits.append((tpath, "ws_variant_group", group))
+            wid = f"V-APP-{_slug(doc_id)}"
+            parents = tfm.get("ws_derives_from") or []
+            parents = [parents] if isinstance(parents, str) else list(parents)
+            fm = ["---", f'title: "Variante proposée — {str(tfm.get("title", target)).replace(chr(34), "")}"', "tags: [type/meta, status/draft]",
+                  "type: meta", f"element: {tfm.get('element', 'UNIVERSEL')}", "status: draft", f"updated: {day}", f"ws_id: {wid}",
+                  f"ws_type: {tfm.get('ws_type')}", f"ws_level: {tfm.get('ws_level', 'L6')}"]
+            fm += [f"ws_marche: {tfm['ws_marche']}"] if tfm.get("ws_marche") else []
+            fm += ["ws_origin: Y", "ws_status: proposed", f"ws_unit: {tfm.get('ws_unit')}"] if tfm.get("ws_unit") else ["ws_origin: Y", "ws_status: proposed"]
+            fm += [f"ws_order: {tfm['ws_order']}"] if tfm.get("ws_order") else []
+            fm += [f"ws_variant_group: {group}", f"ws_derives_from: [{', '.join(parents)}]", "ws_version: 1", "---", ""]
+            text = str(d.get("text", "")).replace("\r", "")
+            writes.append((root / "inbox" / f"{wid}.md", "\n".join(fm) + f"\n# Variante proposée — {tfm.get('title', target)}\n\n> Envoyée depuis l'application (éditeur), variante de `{target}`. Non validée.\n\n{text}\n\n{src}\n"))
+            done.append(doc_id)
+        else:
+            skipped.append((doc_id, f"genre inconnu : {d.get('kind')}"))
+    for item in envois.get("manques", []):
+        doc_id, d = item.get("id"), item.get("data") or {}
+        if d.get("status") not in (None, "nouveau"):
+            continue
+        day, hm = _when(d.get("at"))
+        where = d.get("view", "?") + (f", {d.get('targetTitle') or d.get('target')}" if d.get("target") else "")
+        text = " ".join(str(d.get("text", "")).split()).replace("|", "/")
+        rows.append(f"| APP-{_slug(doc_id)} | {day} {hm} | application ({where}) | « {text} » (demande de Yannick, base de la page `manques/{doc_id}`) | à analyser | ouvert |")
+        done.append(doc_id)
+    return writes, edits, rows, done, skipped
+
+
+def main(argv):
+    if len(argv) < 3:
+        print(__doc__)
+        return 2
+    try:
+        envois = json.loads(pathlib.Path(argv[2]).read_text(encoding="utf-8"))
+        manques = argv[argv.index("--manques") + 1] if "--manques" in argv else None
+        writes, edits, rows, done, skipped = plan(argv[1], envois, manques)
+    except (CanonPathError, ValueError, OSError, json.JSONDecodeError) as exc:
+        print(f"ERREUR : {exc}")
+        return 1
+    for p, _ in writes:
+        print(f"nœud : {p}")
+    for p, k, v in edits:
+        print(f"champ : {p} ← {k}: {v}")
+    for r in rows:
+        print(f"manque : {r}")
+    for i, why in skipped:
+        print(f"ignoré : {i} ({why})")
+    if rows and not manques:
+        print("ERREUR : des demandes « Il me manque » attendent --manques CHEMIN")
+        return 1
+    if "--apply" in argv:
+        for p, content in writes:
+            if p.exists():
+                print(f"ERREUR : {p} existe déjà ; rien de plus n'est écrit")
+                return 1
+        for p, content in writes:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(content, encoding="utf-8")
+        for p, k, v in edits:
+            p.write_text(set_field(p.read_text(encoding="utf-8"), k, v, add_after="ws_status"), encoding="utf-8")
+        if rows:
+            mp = pathlib.Path(manques)
+            mp.write_text(mp.read_text(encoding="utf-8").rstrip("\n") + "\n" + "\n".join(rows) + "\n", encoding="utf-8")
+        print("Traités (à marquer « versé ») : " + ", ".join(done) if done else "Rien à verser.")
+    else:
+        print("Simulation : rien n'est écrit (ajoute --apply).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
