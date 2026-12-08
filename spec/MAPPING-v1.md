@@ -61,4 +61,4 @@ Comme tout nœud : proposé par le studio, validé par l'auteur, propagé s'il c
 
 ## 6. Outils à construire
 
-`canon_mapping.py` (grille, fils, alertes C12, suggestions), gabarit `templates/mapping/binding.md`, jeu d'essai fictif. Tout reste local, sans réseau ni prose générée.
+`canon_mapping.py` (grille, fils, alertes C12, suggestions), gabarit `templates/mapping/binding.md`, jeu d'essai fictif. Tout reste local, sans réseau ni prose générée. — *Fait (2026-12-08) : `tools/canon_mapping_rules.py` (C12), `tools/canon_mapping.py`, `templates/mapping/`, `tests/fixtures/mapping-demo/`.*

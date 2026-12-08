@@ -70,6 +70,23 @@ if step_matches("trois-actes", 2, "Acte III"):
     missing.append(("C11", "« Acte III » accepté pour « Acte II »"))
 c11 += [None, None]
 
+# C12 — mapping (tests/fixtures/mapping-demo, canon fictif)
+m_err, m_warn, _ = check(root / "tests/fixtures/mapping-demo")
+c12 = [
+    (m_err, "B-5", "ws_intensity"),
+    (m_warn, "message 3", "porté 0 fois"),
+    (m_warn, "M-BRAISE", "plusieurs fois le message 1"),
+    (m_warn, "redescend", "B-1 → B-2"),
+    (m_warn, "B-3", "M-VAGUE (EAU) dans un livre FEU"),
+]
+for bucket, a, b in c12:
+    if not any(line.startswith("C12") and a in line and b in line for line in bucket):
+        missing.append(("C12", f"{a} : {b}"))
+from canon_mapping import build as build_mapping  # noqa: E402
+if "Message 3 (porté 0 fois)" not in build_mapping(root / "tests/fixtures/mapping-demo"):
+    missing.append(("C12", "suggestion pour le message 3 absente"))
+c12.append(None)
+
 # Bible assemblée (étape 2) — mêmes jeux d'essai
 from canon_bible import build as build_bible  # noqa: E402
 bible, _ = build_bible(root / "tests/fixtures/bible-demo")
@@ -85,5 +102,5 @@ try:
     missing.append(("BIBLE", "canon absent accepté"))
 except (CanonPathError, ValueError):
     pass
-print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1 + len(bible_cases) + 1 + len(c11)} cas attendus détectés")
+print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1 + len(bible_cases) + 1 + len(c11) + len(c12)} cas attendus détectés")
 sys.exit(1 if missing else 0)
