@@ -34,5 +34,20 @@ for bucket, fname, needle in c10:
         missing.append(("C10", f"{fname} : {needle}"))
 if any("C-oren.md" in line for line in b_err + b_warn):
     missing.append(("C10", "C-oren.md complet signalé à tort"))
-print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1} cas attendus détectés")
+# Bible assemblée (étape 2) — mêmes jeux d'essai
+from canon_bible import build as build_bible  # noqa: E402
+bible, _ = build_bible(root / "tests/fixtures/bible-demo")
+canon_part, _, annex_part = bible.partition("## Annexe — NON CANON")
+bible_cases = [
+    ("Oren" in canon_part, "personnage validé dans la Bible"),
+    ("La forge" not in canon_part and "La forge" in annex_part, "lieu proposé relégué en annexe NON CANON"),
+    ("Unité 1" not in bible, "unité L3 exclue de la Bible"),
+]
+missing += [("BIBLE", label) for ok, label in bible_cases if not ok]
+try:
+    build_bible(root / "tests/fixtures/canon-defauts-illisible")
+    missing.append(("BIBLE", "canon absent accepté"))
+except (CanonPathError, ValueError):
+    pass
+print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1 + len(bible_cases) + 1} cas attendus détectés")
 sys.exit(1 if missing else 0)
