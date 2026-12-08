@@ -1,6 +1,6 @@
 # Writer Studio — Critiques v1 : réglages hérités, fiches d'évaluation, rapports de liaison
 
-> Statut : **construit sur décision de Yannick du 2026-12-08** (réponse « Les 3 », reçue entre 16:49 et 16:50, à la question « Prochaine brique de la plateforme (75 %) ? » qui proposait fiche d'évaluation, héritage des réglages et rapports de liaison ; journal DY-38). Ces trois briques mettent en œuvre des ajouts ⭐ validés : fiche d'évaluation et courbe (BENCHMARK §3, ajout 5, DY-27), rapports de liaison (BENCHMARK §4, DY-33), héritage des réglages (ARCHITECTURE-v1 §2.2, DY-34). Les **listes de critères et d'effets** ci-dessous sont des **propositions de l'assistant**, à valider.
+> Statut : **construit sur décision de Yannick du 2026-12-08** (réponse « Les 3 », reçue entre 16:49 et 16:50, à la question « Prochaine brique de la plateforme (75 %) ? » qui proposait fiche d'évaluation, héritage des réglages et rapports de liaison ; journal DY-38). Ces trois briques mettent en œuvre des ajouts ⭐ validés : fiche d'évaluation et courbe (BENCHMARK §3, ajout 5, DY-27), rapports de liaison (BENCHMARK §4, DY-33), héritage des réglages (ARCHITECTURE-v1 §2.2, DY-34). Les 10 **critères** sont **validés tels quels** (bouton « ⭐ Oui, tels quels », réponse reçue entre 16:55 et 17:05, DY-39), à ajuster à l'usage ; les 12 effets sont ceux de la grille validée de STYLE-v1 (DY-28).
 > Principe : les Critiques **signalent et notent** ; elles ne réécrivent pas. L'auteur tranche (L0-03 reste un garde-fou, pas une note de style).
 
 ## 1. Réglages hérités (`ws_type: settings`)
@@ -16,7 +16,7 @@
 
 - `ws_target` : le nœud évalué (bloc, unité, livre) ; `ws_evaluator` : qui note (un rôle de Critique, un lecteur simulé, l'auteur).
 - Chaque critère s'écrit `sc_<clé>: 1..5` ; un commentaire par critère peut suivre dans le corps (« **Ton :** trop orné »).
-- Critères proposés (inspirés de Fictionary, Marlowe, DOC, et du canon Ludivine) :
+- Critères validés (DY-39 ; inspirés de Fictionary, Marlowe, DOC, et du canon Ludivine) :
 
 | Clé | Critère | Source |
 |---|---|---|
