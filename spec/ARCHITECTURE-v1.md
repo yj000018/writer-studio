@@ -13,7 +13,7 @@ Demande de Yannick (15:55, annexe A) : une couche de conception qui « orchestre
 | | A2 Credo | leçons de vie spirituelle à transmettre | 🟡 porté par le mapping (C12), sans vue dédiée |
 | | A3 Éléments | visages, dilemme, résolution, ton, style, formes propres à chaque élément | 🟡 Bible et visages (C10) ; ton et forme par élément à faire |
 | | A4 Allégorie | métaphores, histoire et sens caché | 🟡 métaphores mappées ; **niveaux de lecture** à faire (proposition : surface, symbole, sens profond) |
-| | A5 Carte maîtresse | la vue qui orchestre A1–A4 | 🔴 brique suivante (§4) |
+| | A5 Carte maîtresse | la vue qui orchestre A1–A4 | ✅ `tools/canon_master.py` (§4) |
 | **B. L'Atelier** (écrire, réviser) | B1 Zoom | mini-arcs dans le chapitre, scènes, battements | 🔴 |
 | | B2 Tension | rebondissements, aventure, suspense | 🔴 (étape 4 de la plateforme) |
 | | B3 Style | effets réglables comme les filtres d'un éditeur d'image | 🟡 grille validée (STYLE-v1, DY-28) ; Atelier à curseurs : prototype publié le 2026-12-08 comme page artifact privée de Yannick, **hors de ce dépôt**, non versionné ici ni relié au canon (le profil exporté se copie à la main) |
@@ -60,6 +60,8 @@ Validée telle quelle (DY-33) :
 - **Calques** qu'on allume ou éteint : credo, éléments, métaphores, visages, alertes C10–C12.
 - **Lecture seule** : on modifie le canon par le dialogue et les nœuds, pas dans la carte ; la carte reflète.
 - Construite sur `canon_map.py` (graphe et propagation) et `canon_mapping.py` (grille), sans nouveau format.
+
+**Réalisation (2026-12-08)** : `tools/canon_master.py`. Marche d'un nœud déduite de `ws_level` (L0 → 1, L1–L4 → 2, L5 → 4, L6 → 6, L7 → 7) ou du champ facultatif `ws_marche` (3 à 6) ; marche d'un chapitre ou d'un livre = la plus haute marche d'un nœud validé qui s'y rattache (`ws_unit`). Le champ `ws_marche` et le type `storyboard_block` du jeu d'essai sont des **propositions** tant que les gabarits des marches 3 à 6 ne sont pas écrits.
 
 ## Annexe A — Demandes de Yannick, texte original
 
