@@ -343,7 +343,7 @@ renderTree();renderPane();
 /* ---------- Hors claude.ai (Vercel, DY-53) : chaque envoi prépare une issue GitHub que l'auteur valide ---------- */
 const WEB_REPO='__WEB__';let WEB_ON=false,PEND=[],outT=null;const URLMAX=7000;
 const sentMsg=t=>WEB_ON?'Préparé, pas encore envoyé : clique « Créer l\'issue » en bas de l\'écran, puis valide-la sur GitHub.':t;
-function issueShim(){const coll=n=>({doc:id=>({set:async data=>{PEND.push({collection:n,id,data});clearTimeout(outT);outT=setTimeout(showIssues,0)}}),orderBy:()=>({limit:()=>({get:async()=>({docs:[]})})})});return {collection:coll}}
+function issueShim(){const coll=n=>({doc:id=>({set:async data=>{PEND.push({collection:n,id,data:JSON.parse(JSON.stringify(data))});clearTimeout(outT);outT=setTimeout(showIssues,0)}}),orderBy:()=>({limit:()=>({get:async()=>({docs:[]})})})});return {collection:coll}}
 function issueUrl(items){const kinds=[...new Set(items.map(x=>x.collection))].join(', ');const title=`[app] ${items.length} envoi(s) : ${kinds}`;
  const lines=items.map(x=>{const d=x.data;return `- ${x.collection} · ${d.target||d.scope||d.view||''} · ${String(d.text||d.choice||d.kind||'').slice(0,120).replace(/\s+/g,' ')}`}).join('\n');
  const body=`Envoi depuis l'application Writer Studio (instantané du ${D.generated}).\n\n${lines}\n\n<!-- ws-app -->\n\`\`\`json\n${JSON.stringify(items,null,1)}\n\`\`\`\n`;
