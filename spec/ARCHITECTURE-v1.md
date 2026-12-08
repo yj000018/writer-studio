@@ -88,6 +88,8 @@ Demande de Yannick (16:27, annexe A) : développer l'approche en tenant compte d
 
 **Carnet partagé** (construit sur décision DY-42, ajout ⭐ Agents' Room) : `tools/canon_carnet.py`. Les rôles écrivent des entrées `ws_type: carnet` (`ws_role`, `ws_target`, `ws_kind` : question, proposition, critique, alerte, note), jamais validées ; le Coach calcule depuis le canon un **ordre du jour** pour l'auteur (variantes à choisir, propositions à valider, sections ouvertes à poser, erreurs à corriger, écarts à lire). Contrôle C15.
 
+**Fidélité au storyboard** (construit sur décision DY-43, ajout ⭐ DOC) : `tools/canon_fidelite.py`. Chaque texte des marches 5 et 6 dérive d'un bloc de storyboard (C16) ; pour chaque section porteuse du bloc, le rapport donne la part des mots retrouvés dans le texte et signale un **oubli possible** sous le seuil (60 %). La section Image, brief d'illustration, est montrée sans être signalée. Les **notes d'auteur entre parenthèses** ne sont pas comptées (bouton « ⭐ Parenthèses ignorées », DY-44). Aide de lecture : l'auteur tranche.
+
 **Curseur d'initiative** (validé, DY-35) : « je mène » ↔ « tu mènes », réglable par marche. Côté « je mène », l'IA attend la question de l'auteur et répond ; côté « tu mènes », le Coach propose l'ordre du jour, enchaîne et ne s'arrête qu'aux portes et aux écarts. Le curseur ne lève jamais une règle : rien n'est validé sans l'auteur.
 
 ## 6. Ordre de construction

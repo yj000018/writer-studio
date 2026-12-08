@@ -15,3 +15,4 @@ Canon **fictif** pour l'auto-test de C14, des réglages hérités, des notes et 
 | `T-A2` : note éditoriale en citation (« maison » ×3) | ignorée par le rapport de liaison |
 | `U-A1` : ws_tension 2 ; `U-A2` : ws_tension 9 | courbe : tension 2 au rang 1 ; C11 : tension hors 1..5 (avertissement), trou au rang 2 |
 | `C-1`, `C-2` : entrées de carnet (Critiques, Maïeute) ; `C-3` : rôle inconnu, cible inconnue | carnet groupé par cible ; C15 : deux erreurs |
+| `S-A1` : storyboard du bloc de `T-A1` ; son Contexte (lanterne rouge, portail) n'est pas dans le texte | fidélité : oubli possible signalé sur Contexte ; `T-A2`, `T-A3` sans source : C16 |
