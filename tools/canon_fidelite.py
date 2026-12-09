@@ -26,6 +26,7 @@ from canon_liaison import _fold, is_text, words  # noqa: E402
 SECTIONS = ["Flux", "Situation", "Contexte", "Image", "Visage", "Métaphore"]
 NOT_FLAGGED = {"Image"}  # brief d'illustration (L0-09, L7) : montré, jamais signalé
 AUTHOR_NOTE = re.compile(r"\([^()]*\)")  # notes d'auteur entre parenthèses, non comptées (DY-44)
+INBOX_LABEL = re.compile(r"(?im)^\s*Précision\s*:|⭐")  # étiquettes de la boîte d'arrivée (M-07), non comptées
 NODE_ID = re.compile(r"\b[A-Z]{2,}(?:-[A-Z0-9]+)+\b")
 STORY = {"storyboard_block"}
 
@@ -87,7 +88,7 @@ def analyse(canon_dir, threshold=0.6):
             rows = []
             for label in SECTIONS:
                 raw = secs.get(label.lower(), "") or secs.get(label, "")
-                raw = AUTHOR_NOTE.sub(" ", NODE_ID.sub(" ", BACKTICK_REF.sub(" ", raw)))
+                raw = INBOX_LABEL.sub(" ", AUTHOR_NOTE.sub(" ", NODE_ID.sub(" ", BACKTICK_REF.sub(" ", raw))))
                 key = sorted({w for _, w in words(raw) if len(w) >= 5})
                 if not key:
                     continue
