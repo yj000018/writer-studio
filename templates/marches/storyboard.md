@@ -35,4 +35,6 @@ ws_version: 1
 
 **Image :** <!-- « Que voit-on ? » plan, cadre, lumière : la base du brief d'illustration (L0-09, L7) -->
 
+**Lieu (facultatif) :** <!-- « Où, précisément, se tient le personnage ? » seuil, place, distance : utile quand la Situation ne le dit pas (DY-56) -->
+
 **Visage :** <!-- « Quel visage de la Vie, ou quel passeur, et comment se manifeste-t-il ? » `ID-VISAGE` -->
