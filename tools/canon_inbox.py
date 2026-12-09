@@ -23,7 +23,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import CanonPathError, iter_nodes, parse_node, require_canon_dir, set_field  # noqa: E402
+from canon_lib import OPEN_SECTION, CanonPathError, iter_nodes, parse_node, require_canon_dir, set_field  # noqa: E402
 from canon_critiques import EFFECTS  # noqa: E402
 
 TEXT_TYPES = {"text_block", "storyboard_block"}
@@ -39,13 +39,22 @@ def _when(at):
 
 
 def answer_section(text, section, choice, src):
-    """Remplit (ou ajoute) la section « **section :** » avec la réponse choisie, ajoute la source
+    """Remplit la section « **section :** » si elle est ouverte (ou l'ajoute si elle manque) ; si elle est
+    déjà décidée, ajoute la réponse comme « Précision : » sans rien effacer (M-07). Ajoute la source
     citée et datée, et monte ws_version d'un cran. Le statut du nœud ne change pas."""
     head_end = text.find("\n---", 4) + 4
     head, body = text[:head_end], text[head_end:]
     pat = re.compile(rf"(?ms)^\*\*{re.escape(section)}(?:\s*\([^)]*\))?\s*:\*\*.*?(?=^\*\*[^*\n]+:\*\*|^#|\Z)")
     line = f"**{section} :** {choice}\n\n"
-    body = pat.sub(lambda m: line, body, count=1) if pat.search(body) else body.rstrip("\n") + "\n\n" + line
+    m0 = pat.search(body)
+    if not m0:
+        body = body.rstrip("\n") + "\n\n" + line
+    else:
+        current = m0.group(0).split(":**", 1)[1].strip()
+        if not current or OPEN_SECTION.match(current):  # section ouverte : la réponse la décide
+            body = body[:m0.start()] + line + body[m0.end():]
+        else:  # section déjà décidée : la réponse la précise, sans rien effacer (M-07)
+            body = body[:m0.start()] + m0.group(0).rstrip("\n") + f"\n\nPrécision : {choice}\n\n" + body[m0.end():]
     body = body.rstrip("\n") + "\n\n" + src + "\n"
     m = re.search(r"(?m)^ws_version:\s*(\d+)", head)
     if m:

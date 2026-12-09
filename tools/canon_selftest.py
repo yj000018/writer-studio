@@ -355,6 +355,13 @@ with _tf.TemporaryDirectory() as tmp:
     u1 = (ib / "L3/u1.md").read_text(encoding="utf-8")
     inbox_cases.append((r4.returncode == 0 and "**Leçon :** ⭐ Laisser passer" in u1 and "en réponse à « Quelle leçon ? »" in u1
                         and "ws_version: 2" in u1 and (ib / "inbox/C-APP-r2.md").exists(), "réponse versée : section remplie, sourcée, version montée ; sans section : carnet"))
+    # M-07 : une réponse sur une section déjà décidée la précise sans l'effacer
+    from canon_inbox import answer_section  # noqa: E402
+    doc = "---\nws_version: 1\n---\n\n**Flux :** dehors → mains → goutte.\n\n**Image :** non décidée\n"
+    r = answer_section(doc, "Flux", "⭐ Bruit étouffé", "**Source :** x")
+    r = answer_section(r, "Image", "Plan large", "**Source :** y")
+    inbox_cases.append(("dehors → mains → goutte." in r and "Précision : ⭐ Bruit étouffé" in r and "**Image :** Plan large" in r
+                        and "non décidée" not in r and "ws_version: 3" in r, "réponse : section décidée précisée (rien d'effacé), section ouverte remplie"))
     app_cases += inbox_cases
     # DY-53 : envois de l'application publiée, relus depuis les issues GitHub
     from canon_issues import convert as gh_convert  # noqa: E402
