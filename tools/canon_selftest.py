@@ -362,6 +362,14 @@ with _tf.TemporaryDirectory() as tmp:
     r = answer_section(r, "Image", "Plan large", "**Source :** y")
     inbox_cases.append(("dehors → mains → goutte." in r and "Précision : ⭐ Bruit étouffé" in r and "**Image :** Plan large" in r
                         and "non décidée" not in r and "ws_version: 3" in r, "réponse : section décidée précisée (rien d'effacé), section ouverte remplie"))
+    # M-08 : une réponse identique envoyée deux fois n'est versée qu'une fois, mais les deux sont marquées traitées
+    dup_dir = pathlib.Path(tmp, "dup")
+    shutil.copytree(root / "tests/fixtures/critiques-demo", dup_dir)
+    rr = {"target": "U-A1", "section": "Leçon", "question": "Q ?", "choice": "⭐ Pareil", "status": "nouveau"}
+    from canon_inbox import plan as inbox_plan  # noqa: E402
+    pl = inbox_plan(str(dup_dir), {"reponses": [{"id": "d2", "data": {**rr, "at": "2026-12-09T23:49:00Z"}}, {"id": "d1", "data": {**rr, "at": "2026-12-09T23:48:00Z"}}]})
+    flat = repr(pl)
+    inbox_cases.append((flat.count("⭐ Pareil") >= 1 and "'d1'" in flat and "'d2'" in flat and flat.count("Q ?") == 1, "réponse en double : versée une fois, les deux marquées traitées"))
     app_cases += inbox_cases
     # DY-53 : envois de l'application publiée, relus depuis les issues GitHub
     from canon_issues import convert as gh_convert  # noqa: E402

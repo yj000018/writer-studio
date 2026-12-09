@@ -119,7 +119,8 @@ def plan(canon_dir, envois, manques_path=None):
             done.append(doc_id)
         else:
             skipped.append((doc_id, f"genre inconnu : {d.get('kind')}"))
-    for item in envois.get("reponses", []):
+    seen_answers = set()
+    for item in sorted(envois.get("reponses", []), key=lambda x: str((x.get("data") or {}).get("at") or "")):
         doc_id, d = item.get("id"), item.get("data") or {}
         if d.get("status") not in (None, "nouveau"):
             continue
@@ -130,6 +131,11 @@ def plan(canon_dir, envois, manques_path=None):
         if target not in nodes or not choice:
             skipped.append((doc_id, f"réponse sans cible connue ou sans choix : {target}"))
             continue
+        key = (target, section, choice)
+        if key in seen_answers:  # même réponse à la même section, envoyée deux fois (M-08) : versée une fois
+            done.append(doc_id)
+            continue
+        seen_answers.add(key)
         tpath, tfm = nodes[target]
         src = (f"**Source ({section or 'réponse'}, application) :** « {choice} » ({day} {hm}), en réponse à « {question} » "
                f"(Maïeute de l'application, base de la page `reponses/{doc_id}`).")
