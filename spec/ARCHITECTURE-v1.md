@@ -94,6 +94,8 @@ Demande de Yannick (16:27, annexe A) : développer l'approche en tenant compte d
 
 **Identifiants sûrs** (M-12, DY-67) : `tools/canon_ids.py CANON PRÉFIXE [--n N]` donne les prochains `ws_id` libres d'une série (le plus grand + 1, jamais un trou réutilisé) et refuse de répondre si un nœud est illisible ; `write_new()` crée un nœud sans jamais écraser un fichier existant.
 
+**Chapitre en PDF** (DY-68) : `tools/canon_pdf.py CANON ID-UNITÉ -o chapitre.pdf [--briefs] [--titre …]` met en page le chapitre à lire (police FreeSerif ; arrêt si elle manque). Seul le texte validé y entre, puisqu'il vient de `canon_chapitre.py`.
+
 **Curseur d'initiative** (validé, DY-35) : « je mène » ↔ « tu mènes », réglable par marche. Côté « je mène », l'IA attend la question de l'auteur et répond ; côté « tu mènes », le Coach propose l'ordre du jour, enchaîne et ne s'arrête qu'aux portes et aux écarts. Le curseur ne lève jamais une règle : rien n'est validé sans l'auteur.
 
 ## 6. Ordre de construction
