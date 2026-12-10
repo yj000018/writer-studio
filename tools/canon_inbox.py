@@ -31,7 +31,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from canon_lib import OPEN_SECTION, CanonPathError, iter_nodes, parse_node, require_canon_dir, set_field  # noqa: E402
 from canon_critiques import EFFECTS  # noqa: E402
 
-TEXT_TYPES = {"text_block", "storyboard_block"}
+TEXT_TYPES = {"text_block", "storyboard_block", "media_brief"}
+BRIEF_LABELS = "Illustrations|Ancres visuelles|Ne pas montrer|Voix|Sons et silences"
 
 
 def _slug(s):
@@ -76,7 +77,10 @@ def plan(canon_dir, envois, manques_path=None):
             raise ValueError(f"{path}: {err or 'ws_id absent'}")
         nodes[fm["ws_id"]] = (path, fm)
     writes, edits, rows, done, skipped, answers, valids = [], [], [], [], [], [], []
-    batch_valid, batch_groups = set(), {}  # validations déjà retenues dans ce lot (C13 : une seule variante par groupe)
+    batch_valid, batch_groups = set(), {}
+    # Un nœud qui reçoit aussi une réponse dans ce lot change de contenu et de version : le clic « Valider » portait sur l'ancien.
+    answered = {str((x.get("data") or {}).get("target")) for x in envois.get("reponses", [])
+                if (x.get("data") or {}).get("status") in (None, "nouveau") and str((x.get("data") or {}).get("section") or "").strip()}  # validations déjà retenues dans ce lot (C13 : une seule variante par groupe)
     for item in envois.get("propositions", []):
         doc_id, d = item.get("id"), item.get("data") or {}
         if d.get("status") not in (None, "nouveau"):
@@ -121,12 +125,16 @@ def plan(canon_dir, envois, manques_path=None):
             if tfm.get("ws_type") == "storyboard_block":
                 # l'éditeur envoie « Libellé : texte » ; on rétablit les sections « **Libellé :** »
                 text = re.sub(r"(?m)^(Flux|Message|Situation|Contexte|Métaphore|Trame|Image|Visage) : ", r"**\1 :** ", text)
+            elif tfm.get("ws_type") == "media_brief":
+                text = re.sub(rf"(?m)^({BRIEF_LABELS}) : ", r"**\1 :** ", text)
             writes.append((root / "inbox" / f"{wid}.md", "\n".join(fm) + f"\n# Variante proposée — {tfm.get('title', target)}\n\n> Envoyée depuis l'application (éditeur), variante de `{target}`. Non validée.\n\n{text}\n\n{src}\n"))
             done.append(doc_id)
         elif d.get("kind") == "validation":
             target, version = d.get("target"), str(d.get("version", "")).strip()
             why = validation_refusal(nodes, target, version)
             group = nodes[target][1].get("ws_variant_group") if target in nodes else None
+            if not why and target in answered:
+                why = f"{target} reçoit aussi une réponse dans cet envoi : sa version change, le clic « Valider » est à refaire"
             if not why and target in batch_valid:
                 why = f"{target} : validation déjà versée dans cet envoi"
             if not why and group and group in batch_groups:
@@ -204,8 +212,10 @@ def validation_refusal(nodes, target, version):
 
 
 def validate_node(text, src):
-    """Passe ws_status à validated et ajoute la source de la validation ; la version ne change pas."""
-    return set_field(text, "ws_status", "validated").rstrip("\n") + "\n\n" + src + "\n"
+    """Passe ws_status à validated (et le statut du coffre à active, comme canon_revalidate) et ajoute la source ;
+    la version ne change pas."""
+    text = set_field(set_field(text, "ws_status", "validated"), "status", "active", add_after="ws_status")
+    return text.rstrip("\n") + "\n\n" + src + "\n"
 
 
 def main(argv):

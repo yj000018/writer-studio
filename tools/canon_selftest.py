@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from canon_check import check  # noqa: E402
-from canon_lib import CanonPathError, _parse_value, set_field  # noqa: E402
+from canon_lib import CanonPathError, _parse_value, iter_nodes, parse_node, set_field  # noqa: E402
 
 root = pathlib.Path(__file__).resolve().parents[1]
 errors, warnings, _ = check(root / "tests/fixtures/canon-defauts")
@@ -400,8 +400,24 @@ with _tf.TemporaryDirectory() as tmp:
     vb = inbox_plan(str(vd), {"propositions": [vv("b1", "T-A2", "1"), vv("b2", "T-A3", "1"), vv("b3", "T-A2", "1")]})
     inbox_cases.append(([p.name for p, _ in vb[6]] == ["t2.md"] and "même envoi" in dict(vb[4]).get("b2", "") and "déjà versée" in dict(vb[4]).get("b3", ""),
                         "validation : deux variantes du même groupe dans un lot, une seule versée ; doublon ignoré"))
-    vn = validate_node("---\nws_status: proposed\nws_version: 2\n---\n\nTexte.\n", "**Validation :** bouton x")
-    inbox_cases.append(("ws_status: validated" in vn and "ws_version: 2" in vn and vn.rstrip().endswith("**Validation :** bouton x"), "validation : statut changé, version gardée, source ajoutée"))
+    va = inbox_plan(str(vd), {"propositions": [vv("a1", "T-A2", "1")], "reponses": [{"id": "ra", "data": {"target": "T-A2", "section": "Note", "question": "Q", "choice": "x", "status": "nouveau"}}]})
+    inbox_cases.append((not va[6] and "réponse" in dict(va[4]).get("a1", ""), "validation refusée quand le même lot répond au nœud (version changée)"))
+    # bout à bout : validation appliquée et variante de brief versée, canon toujours conforme
+    e2e = pathlib.Path(tmp, "e2e")
+    shutil.copytree(root / "tests/fixtures/chapitre-demo", e2e)
+    e2e_tb = next(fm["ws_id"] for f in iter_nodes(e2e) for fm, _, _ in [parse_node(f)] if fm.get("ws_type") == "text_block" and fm.get("ws_status") == "proposed")
+    e2e_v = next(fm.get("ws_version", 1) for f in iter_nodes(e2e) for fm, _, _ in [parse_node(f)] if fm.get("ws_id") == e2e_tb)
+    ee = pathlib.Path(tmp, "e2e.json")
+    ee.write_text(_json.dumps({"propositions": [vv("e1", e2e_tb, str(e2e_v)),
+        {"id": "e2", "data": {"kind": "text", "target": "B-1", "text": "Illustrations : une main\n\nNe pas montrer : la Divine", "status": "nouveau"}}]}), encoding="utf-8")
+    re2 = _sp.run([sys.executable, str(root / "tools/canon_inbox.py"), str(e2e), str(ee), "--apply"], capture_output=True, text=True)
+    e_err, _, _ = check(e2e)
+    e_base = set(check(root / "tests/fixtures/chapitre-demo")[0])  # le jeu d'essai porte déjà une erreur voulue
+    inbox_cases.append((re2.returncode == 0 and "e1, e2" in re2.stdout and set(e_err) <= e_base
+                        and "**Ne pas montrer :** la Divine" in (e2e / "inbox/V-APP-e2.md").read_text(encoding="utf-8"),
+                        "bout à bout : validation appliquée et variante de brief versée, aucune erreur nouvelle au contrôle"))
+    vn = validate_node("---\nstatus: draft\nws_status: proposed\nws_version: 2\n---\n\nTexte.\n", "**Validation :** bouton x")
+    inbox_cases.append(("status: active" in vn and "ws_status: validated" in vn and "ws_version: 2" in vn and vn.rstrip().endswith("**Validation :** bouton x"), "validation : statut changé, version gardée, source ajoutée"))
     app_cases += inbox_cases
     # DY-53 : envois de l'application publiée, relus depuis les issues GitHub
     from canon_issues import convert as gh_convert  # noqa: E402
