@@ -412,5 +412,35 @@ try:
     missing.append(("BIBLE", "canon absent accepté"))
 except (CanonPathError, ValueError):
     pass
+# Chapitre à lire (M-11) et sections du brief, marche 7 (M-10) — tests/fixtures/chapitre-demo, canon fictif
+from canon_chapitre import build as build_chapitre  # noqa: E402
+ch_err, ch_warn, _ = check(root / "tests/fixtures/chapitre-demo")
+chap, n_blocks = build_chapitre(root / "tests/fixtures/chapitre-demo", "U-1", briefs=True)
+chap_plain, _ = build_chapitre(root / "tests/fixtures/chapitre-demo", "U-1")
+chap_cases = [
+    (any(w.startswith("C10") and "b1.md" in w and w.endswith("Voix") for w in ch_warn), "brief marche 7 : section Voix exigée"),
+    (not any("b2.md" in line for line in ch_err + ch_warn), "brief complet et validé : rien signalé"),
+    (n_blocks == 2 and chap.index("Sentence d'ouverture") < chap.index("bloc un") < chap.index("bloc deux"), "chapitre : exergue puis blocs dans l'ordre"),
+    ("à exclure" not in chap and "marche 5" in chap, "chapitre : proposition exclue, repli sur la marche 5 signalé"),
+    ("Note d'en-tête" not in chap and "Validation" not in chap, "chapitre : ni note d'en-tête ni provenance"),
+    ("Brief deux" in chap and "Brief un" not in chap and "Annexe" not in chap_plain, "chapitre : briefs validés en annexe, seulement avec --briefs"),
+]
+try:
+    build_chapitre(root / "tests/fixtures/chapitre-demo", "T-2L")
+    chap_cases.append((False, "chapitre : un nœud qui n'est pas une unité refusé"))
+except ValueError:
+    chap_cases.append((True, "chapitre : un nœud qui n'est pas une unité refusé"))
+chap_cases.append(("autre fin" not in chap, "chapitre : paragraphe « Proposition » d'un nœud validé exclu"))
+with _tf.TemporaryDirectory() as tmp:
+    bad = pathlib.Path(tmp, "c")
+    _sh.copytree(root / "tests/fixtures/chapitre-demo", bad)
+    (bad / "L6/casse.md").write_text("pas de frontmatter", encoding="utf-8")
+    try:
+        build_chapitre(bad, "U-1")
+        chap_cases.append((False, "chapitre : nœud illisible refusé"))
+    except ValueError:
+        chap_cases.append((True, "chapitre : nœud illisible refusé"))
+missing += [("CHAP", label) for ok, label in chap_cases if not ok]
+bible_cases += [None] * len(chap_cases)
 print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1 + len(bible_cases) + 1 + len(c11) + len(c12)} cas attendus détectés")
 sys.exit(1 if missing else 0)
