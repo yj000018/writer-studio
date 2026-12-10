@@ -145,7 +145,10 @@ BIBLE_SECTIONS = {
     "storyboard_block": ["Flux", "Message", "Situation", "Contexte", "Métaphore", "Trame"],
 }
 # Marche 4 : storyboard détaillé — en plus des sections de la trame (journal des manques M-05)
-MARCHE_SECTIONS = {("storyboard_block", "4"): ["Image", "Visage"]}
+MARCHE_SECTIONS = {
+    ("storyboard_block", "4"): ["Image", "Visage"],
+    ("media_brief", "7"): ["Illustrations", "Ancres visuelles", "Ne pas montrer", "Voix", "Sons et silences"],  # M-10, DY-65
+}
 OPEN_SECTION = re.compile(r"^\s*(?:non\s+décidée?s?|à\s+décider|à\s+poser)\b", re.IGNORECASE)
 UNIT_LINKS = {"Visage": {"teacher"}, "Lieu": {"place"}, "Motifs": {"motif", "visual_anchor"}}
 REF_SECTIONS = ("Apparitions", "Occurrences")
