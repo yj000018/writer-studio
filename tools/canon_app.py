@@ -397,7 +397,7 @@ window.addEventListener('beforeunload',e=>{if(PEND.length){e.preventDefault();e.
 /* ---------- A1 : « Il me manque… » et propositions (db) ---------- */
 let db=null,uid=null;const VIEWNAME={maieute:'Maïeute',editor:'Éditeur',read:'Lire',binder:'Classeur',mind:'Carte mentale',levels:'Niveaux',settings:'Réglages',agenda:'Ordre du jour'};
 const dlg=document.getElementById('dlg'),msg=document.getElementById('dlg-msg');
-function ctx(){const target=view==='levels'?lvUnit:view==='settings'?scope:view==='editor'?edId:cur;return {view,target:target||'',targetTitle:target&&N[target]?N[target].title:(target||'')}}
+function ctx(){const target=view==='levels'?lvUnit:view==='settings'?scope:view==='editor'?edId:view==='read'?rdId:cur;return {view,target:target||'',targetTitle:target&&N[target]?N[target].title:(target||'')}}
 document.getElementById('fab').onclick=()=>{const c=ctx();document.getElementById('dlg-ctx').textContent=`Vue : ${VIEWNAME[c.view]}${c.targetTitle?' · élément : '+c.targetTitle:''}`;msg.textContent=db?'':'La sauvegarde n\'est pas disponible dans cette vue : copie ton texte dans le chat.';dlg.showModal();loadMine()};
 document.getElementById('dlg-close').onclick=()=>dlg.close();
 dlg.addEventListener('close',()=>{const g=document.getElementById('gh');if(g&&dlg.contains(g))document.body.appendChild(g)});
