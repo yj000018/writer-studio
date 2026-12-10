@@ -9,7 +9,8 @@ l'auteur la valide lui-même ; `canon_issues.py` la relit pour `canon_inbox.py`.
 
 Une page autonome qui embarque l'export du canon (`canon_export.py`) et réunit les vues :
 classeur et tableau de liège (à la manière de Scrivener), carte mentale, niveaux de détail d'un
-chapitre (marches 2 à 6), réglages hérités, ordre du jour du Coach. Lecture seule sur le canon.
+chapitre (marches 2 à 6), réglages hérités, ordre du jour du Coach, et « Lire » : le texte validé
+de chaque chapitre (`canon_chapitre.py`). Lecture seule sur le canon.
 A3 : vue Éditeur — un bloc, synonymes et réécriture selon le profil (capacité `sample`), variantes
 côte à côte, rapports en marge (échos, fidélité au storyboard, notes, profil effectif) ; une version
 proposée va dans `propositions` (jamais une validation).
@@ -29,6 +30,8 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from canon_export import export  # noqa: E402
+from canon_chapitre import build as build_chapitre  # noqa: E402
+from canon_lib import iter_nodes, parse_node  # noqa: E402
 from canon_lib import CanonPathError  # noqa: E402
 
 PAGE = r"""<!DOCTYPE html>
@@ -114,6 +117,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);colo
 dialog::backdrop{background:rgba(0,0,0,.35)}dialog textarea{width:100%;min-height:120px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.mute{color:var(--mute);font-size:13.5px}
 .mine li{font-size:14px;margin:4px 0}
+.read{max-width:38em;margin:0 auto;padding:18px 20px 80px;overflow:auto;height:100%;box-sizing:border-box}.read .txt{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.65}.read .txt p{margin:0 0 .8em}.read .sep{text-align:center;color:var(--mute);letter-spacing:.4em}.read .ex{text-align:center;margin:1.2em 0 1.6em}
 </style></head><body>
 <header><h1>Writer Studio · __TITLE__ <small>instantané du __GEN__</small></h1>
 <nav class="tabs" role="tablist" aria-label="Vues">
@@ -122,6 +126,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}dialog textarea{width:100%;min-heigh
 <button role="tab" data-v="mind" aria-selected="false">Carte mentale</button>
 <button role="tab" data-v="levels" aria-selected="false">Niveaux</button>
 <button role="tab" data-v="editor" aria-selected="false">Éditeur</button>
+<button role="tab" data-v="read" aria-selected="false">Lire</button>
 <button role="tab" data-v="settings" aria-selected="false">Réglages</button>
 <button role="tab" data-v="agenda" aria-selected="false">Ordre du jour</button>
 </nav></header>
@@ -131,6 +136,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}dialog textarea{width:100%;min-heigh
 <section class="view" id="v-levels" role="tabpanel"><div class="levels" id="levels"></div></section>
 <section class="view" id="v-maieute" role="tabpanel"><div class="mai" id="mai"></div></section>
 <section class="view" id="v-editor" role="tabpanel"><div class="editor" id="editor"></div></section>
+<section class="view" id="v-read" role="tabpanel"><div class="read" id="read"></div></section>
 <section class="view" id="v-settings" role="tabpanel"><div class="settings" id="settings"></div></section>
 <section class="view" id="v-agenda" role="tabpanel"><div class="agenda" id="agenda"></div></section>
 </main>
@@ -354,9 +360,19 @@ document.addEventListener('click',async e=>{if(e.target.id!=='mai-send')return;c
  m.textContent=failed?`${ok} réponse(s) envoyée(s) ; ${failed} n'ont pas pu l'être et restent affichées : réessaie, ou recopie-les dans le chat.`:sentMsg(`${ok} réponse(s) envoyée(s). Elles entreront au canon, sourcées et datées.`);renderHist();
  const next=ans.filter(q=>q.sent).map(q=>q.target).pop();
  if(ok&&!failed&&maiChain&&sample&&next&&!maiBusy){if(maiRounds>=CHAIN_MAX){maiQs=[];renderQs();offerPause(next)}else await chainAsk(next,true,m)}});
+/* ---------- Lire (M-11, DY-66) : le texte validé d'un chapitre, assemblé par canon_chapitre.py ---------- */
+let rdId=null;
+function mdRead(md){let first=true;return md.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{
+ if(b.startsWith('# '))return '';if(b==='* * *')return '<p class="sep">* * *</p>';if(b.startsWith('> '))return `<p class="mute">${esc(b.slice(2))}</p>`;
+ const h=esc(b).replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>');const ex=first&&/^\*.*\*$/.test(b);first=false;return `<p${ex?' class="ex"':''}>${h}</p>`}).join('')}
+function renderRead(){const el=document.getElementById('read');const ch=D.chapters||[];
+ if(!ch.length){el.innerHTML='<p class="mute">Aucun chapitre n\'a encore de texte validé (marches 5 ou 6).</p>';return}
+ if(!rdId||!ch.some(c=>c.id===rdId))rdId=ch[0].id;const c=ch.find(x=>x.id===rdId);
+ el.innerHTML=`<div class="row"><label class="mute" for="rd-sel">Chapitre</label><select id="rd-sel">${ch.map(x=>`<option value="${esc(x.id)}"${x.id===rdId?' selected':''}>${esc(x.title)}</option>`).join('')}</select><span class="mute">${c.blocks} bloc(s) · seul le texte validé</span></div><h2>${esc(c.title)}</h2><div class="txt">${mdRead(c.md)}</div>`;
+ document.getElementById('rd-sel').onchange=e=>{rdId=e.target.value;renderRead()}}
 /* ---------- vues ---------- */
 function showView(v){view=v;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- if(v==='mind')drawMind();if(v==='levels')renderLevels();if(v==='settings')renderSettings();if(v==='editor')renderEditor();if(v==='maieute')renderMai();if(v==='agenda')renderAgenda()}
+ if(v==='mind')drawMind();if(v==='levels')renderLevels();if(v==='settings')renderSettings();if(v==='editor')renderEditor();if(v==='maieute')renderMai();if(v==='agenda')renderAgenda();if(v==='read')renderRead()}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showView(b.dataset.v)});
 new ResizeObserver(()=>{if(view==='mind')drawMind()}).observe(mm);
 renderTree();renderPane();
@@ -379,9 +395,9 @@ function showIssues(){const items=PEND.slice();let box=document.getElementById('
  box.querySelectorAll('[data-g]').forEach(a=>a.onclick=()=>{const done=new Set(groups[+a.dataset.g]);PEND=PEND.filter(x=>!done.has(x));setTimeout(showIssues,0)})}
 window.addEventListener('beforeunload',e=>{if(PEND.length){e.preventDefault();e.returnValue=''}});
 /* ---------- A1 : « Il me manque… » et propositions (db) ---------- */
-let db=null,uid=null;const VIEWNAME={maieute:'Maïeute',editor:'Éditeur',binder:'Classeur',mind:'Carte mentale',levels:'Niveaux',settings:'Réglages',agenda:'Ordre du jour'};
+let db=null,uid=null;const VIEWNAME={maieute:'Maïeute',editor:'Éditeur',read:'Lire',binder:'Classeur',mind:'Carte mentale',levels:'Niveaux',settings:'Réglages',agenda:'Ordre du jour'};
 const dlg=document.getElementById('dlg'),msg=document.getElementById('dlg-msg');
-function ctx(){const target=view==='levels'?lvUnit:view==='settings'?scope:view==='editor'?edId:cur;return {view,target:target||'',targetTitle:target&&N[target]?N[target].title:(target||'')}}
+function ctx(){const target=view==='levels'?lvUnit:view==='settings'?scope:view==='editor'?edId:view==='read'?rdId:cur;return {view,target:target||'',targetTitle:target&&N[target]?N[target].title:(target||'')}}
 document.getElementById('fab').onclick=()=>{const c=ctx();document.getElementById('dlg-ctx').textContent=`Vue : ${VIEWNAME[c.view]}${c.targetTitle?' · élément : '+c.targetTitle:''}`;msg.textContent=db?'':'La sauvegarde n\'est pas disponible dans cette vue : copie ton texte dans le chat.';dlg.showModal();loadMine()};
 document.getElementById('dlg-close').onclick=()=>dlg.close();
 dlg.addEventListener('close',()=>{const g=document.getElementById('gh');if(g&&dlg.contains(g))document.body.appendChild(g)});
@@ -403,6 +419,19 @@ async function propose(){const pm=document.getElementById('pmsg');const d=draft[
 """
 
 
+def chapters(canon_dir):
+    """Chapitres à lire (vue « Lire ») : texte validé assemblé par canon_chapitre.py, unités sans texte omises."""
+    out = []
+    for path in iter_nodes(canon_dir):
+        fm, _, err = parse_node(path)
+        if err or fm.get("ws_type") != "unit":
+            continue
+        md, n = build_chapitre(canon_dir, fm["ws_id"])
+        if n:
+            out.append({"id": fm["ws_id"], "title": md.splitlines()[0].lstrip("# ").strip(), "md": md, "blocks": n})
+    return out
+
+
 def main(argv):
     if len(argv) < 2 or "-o" not in argv:
         print(__doc__)
@@ -410,6 +439,7 @@ def main(argv):
     title = argv[argv.index("--titre") + 1] if "--titre" in argv else pathlib.Path(argv[1]).resolve().parent.name
     try:
         data = export(argv[1], title)
+        data["chapters"] = chapters(argv[1])
     except (CanonPathError, ValueError) as exc:
         print(f"ERREUR : {exc}")
         return 1

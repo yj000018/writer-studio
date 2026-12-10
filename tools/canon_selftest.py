@@ -440,6 +440,13 @@ with _tf.TemporaryDirectory() as tmp:
         chap_cases.append((False, "chapitre : nœud illisible refusé"))
     except ValueError:
         chap_cases.append((True, "chapitre : nœud illisible refusé"))
+with _tf.TemporaryDirectory() as tmp:
+    import subprocess as _sp2
+    pg = pathlib.Path(tmp, "lire.html")
+    r = _sp2.run([sys.executable, str(root / "tools/canon_app.py"), str(root / "tests/fixtures/chapitre-demo"), "-o", str(pg)], capture_output=True, text=True)
+    html = pg.read_text(encoding="utf-8") if r.returncode == 0 else ""
+    chap_cases.append(('data-v="read"' in html and '"chapters": [{"id": "U-1"' in html and "à exclure" not in html.split('"chapters"', 1)[-1],
+                       "app : vue « Lire » avec le texte validé du chapitre, sans la proposition"))
 missing += [("CHAP", label) for ok, label in chap_cases if not ok]
 bible_cases += [None] * len(chap_cases)
 print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1 + len(bible_cases) + 1 + len(c11) + len(c12)} cas attendus détectés")
