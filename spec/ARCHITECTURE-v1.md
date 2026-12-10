@@ -92,6 +92,8 @@ Demande de Yannick (16:27, annexe A) : développer l'approche en tenant compte d
 
 **Chapitre à lire** (M-11, DY-65) : `tools/canon_chapitre.py CANON ID-UNITÉ [--briefs]`. Assemble, en lecture seule, l'exergue validée puis le texte validé de chaque bloc dans l'ordre (marche 6, sinon marche 5 signalée), et en annexe les briefs de production validés. Les propositions et variantes non choisies restent dehors. Le brief de la marche 7 a ses cinq sections exigées par C10 (Illustrations, Ancres visuelles, Ne pas montrer, Voix, Sons et silences).
 
+**Identifiants sûrs** (M-12, DY-67) : `tools/canon_ids.py CANON PRÉFIXE [--n N]` donne les prochains `ws_id` libres d'une série (le plus grand + 1, jamais un trou réutilisé) et refuse de répondre si un nœud est illisible ; `write_new()` crée un nœud sans jamais écraser un fichier existant.
+
 **Curseur d'initiative** (validé, DY-35) : « je mène » ↔ « tu mènes », réglable par marche. Côté « je mène », l'IA attend la question de l'auteur et répond ; côté « tu mènes », le Coach propose l'ordre du jour, enchaîne et ne s'arrête qu'aux portes et aux écarts. Le curseur ne lève jamais une règle : rien n'est validé sans l'auteur.
 
 ## 6. Ordre de construction
