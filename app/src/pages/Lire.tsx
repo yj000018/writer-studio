@@ -9,7 +9,7 @@ export function Lire() {
   const setCtx = useStudio((s) => s.setCtx);
   const { id } = useParams();
   const ch = canon.chapters.find((c) => c.id === id) ?? canon.chapters[0];
-  useEffect(() => { if (ch) setCtx({ view: 'lire', target: ch.id, targetTitle: ch.title }); }, [ch, setCtx]);
+  useEffect(() => { setCtx({ view: 'lire', target: ch?.id ?? '', targetTitle: ch?.title ?? '' }); }, [ch, setCtx]);
 
   if (!ch) return <div className="page"><div className="empty">Aucun chapitre n'a encore tous ses blocs validés en marche 6.</div></div>;
   return (

@@ -33,7 +33,8 @@ export function Atelier() {
   const selected = variants.find((v) => v.id === vid) ?? pickDefault(variants);
 
   useEffect(() => {
-    if (unit) setCtx({ view: 'atelier', target: slot ? (selected?.id ?? unit.id) : unit.id, targetTitle: slot ? slot.title : cleanTitle(unit.title) });
+    if (!unit) setCtx({ view: 'atelier', target: '', targetTitle: '' });
+    else setCtx({ view: 'atelier', target: slot ? (selected?.id ?? unit.id) : unit.id, targetTitle: slot ? slot.title : cleanTitle(unit.title) });
   }, [unit, slot, selected, setCtx]);
 
   if (!unit) return <div className="page"><div className="empty">Aucun chapitre dans le canon.</div></div>;

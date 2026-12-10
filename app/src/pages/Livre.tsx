@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useStudio } from '../store';
 import { BookLadder } from './Piloter';
@@ -8,6 +9,8 @@ export function Livre() {
   const canon = useStudio((s) => s.canon)!;
   const { id } = useParams();
   const book = canon.books.find((b) => b.id === id);
+  const setCtx = useStudio((s) => s.setCtx);
+  useEffect(() => setCtx({ view: 'livre', target: book?.id ?? '', targetTitle: book ? cleanTitle(book.title) : '' }), [book, setCtx]);
   if (!book) return <div className="page"><div className="empty">Livre introuvable. <Link to="/">Revenir à Piloter</Link></div></div>;
   const n = canon.nodes[book.id];
   const open = n ? n.sections.filter((s) => OPEN.test(s.t)) : [];

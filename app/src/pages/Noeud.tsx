@@ -10,7 +10,7 @@ export function Noeud() {
   const setCtx = useStudio((s) => s.setCtx);
   const { id = '' } = useParams();
   const n = canon.nodes[id];
-  useEffect(() => { if (n) setCtx({ view: 'noeud', target: n.id, targetTitle: cleanTitle(n.title) }); }, [n, setCtx]);
+  useEffect(() => { setCtx({ view: 'noeud', target: n?.id ?? '', targetTitle: n ? cleanTitle(n.title) : '' }); }, [n, setCtx]);
   if (!n) return <div className="page"><div className="empty">Nœud introuvable : {id}</div></div>;
   const below = Object.values(canon.nodes).filter((x) => x.derives.includes(n.id));
   const link = (x: string) => canon.nodes[x] ? <Link key={x} className="chip" to={`/noeud/${x}`}>{cleanTitle(canon.nodes[x].title)}</Link> : <span key={x} className="chip">{x}</span>;

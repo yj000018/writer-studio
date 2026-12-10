@@ -31,7 +31,7 @@ export function Maieute() {
 
   useEffect(() => {
     setPick(null); setFree(''); setQ(base ?? null);
-    if (!base) return;
+    if (!base) { setCtx({ view: 'maieute', target: '', targetTitle: '' }); return; }
     setCtx({ view: 'maieute', target: base.target, targetTitle: cleanTitle(canon.nodes[base.target]?.title ?? base.target) });
     if (!backend?.ai) return;
     let live = true;
