@@ -466,24 +466,28 @@ with _tf.TemporaryDirectory() as tmp:
         chap_cases.append((False, "identifiants : canon illisible, rien proposé"))
     except ValueError:
         chap_cases.append((True, "identifiants : canon illisible, rien proposé"))
-# Chapitre en PDF (DY-68) — même jeu d'essai
-from canon_pdf import main as pdf_main, render as pdf_render  # noqa: E402
-with _tf.TemporaryDirectory() as tmp:
-    out = pathlib.Path(tmp, "c.pdf")
-    import contextlib as _cl, io as _io
-    with _cl.redirect_stdout(_io.StringIO()):
-        rc = pdf_main(["x", str(root / "tests/fixtures/chapitre-demo"), "U-1", "-o", str(out), "--briefs"])
-    try:
-        from pypdf import PdfReader
+# Chapitre en PDF (DY-68) — même jeu d'essai. Facultatif : sans reportlab, pypdf ou FreeSerif, ces cas
+# sont annoncés « sautés » et non comptés, pour que l'auto-test reste sans dépendance.
+import importlib.util as _iu  # noqa: E402
+_font_dir = pathlib.Path("/usr/share/fonts/truetype/freefont")
+_pdf_skip = [m for m in ("reportlab", "pypdf") if _iu.find_spec(m) is None] + ([] if (_font_dir / "FreeSerif.ttf").is_file() else ["FreeSerif"])
+if _pdf_skip:
+    print(f"SAUTÉ PDF : {', '.join(_pdf_skip)} absent(s) ; 2 cas non comptés")
+else:
+    from canon_pdf import main as pdf_main, render as pdf_render  # noqa: E402
+    from pypdf import PdfReader  # noqa: E402
+    import contextlib as _cl, io as _io  # noqa: E402
+    with _tf.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp, "c.pdf")
+        with _cl.redirect_stdout(_io.StringIO()):
+            rc = pdf_main(["x", str(root / "tests/fixtures/chapitre-demo"), "U-1", "-o", str(out), "--briefs"])
         txt = " ".join(pg.extract_text() or "" for pg in PdfReader(str(out)).pages) if rc == 0 else ""
-    except ImportError:
-        txt = "bloc deux" if rc == 0 and out.read_bytes()[:4] == b"%PDF" else ""
-    chap_cases.append((rc == 0 and "bloc deux" in txt and "exclure" not in txt, "PDF : texte validé mis en page, proposition absente"))
-    try:
-        pdf_render("# T\n\nx", pathlib.Path(tmp, "f.pdf"), font_dir=str(pathlib.Path(tmp, "aucune")))
-        chap_cases.append((False, "PDF : police absente refusée"))
-    except ValueError:
-        chap_cases.append((True, "PDF : police absente refusée"))
+        chap_cases.append((rc == 0 and "bloc deux" in txt and "exclure" not in txt, "PDF : texte validé mis en page, proposition absente"))
+        try:
+            pdf_render("# T\n\nx", pathlib.Path(tmp, "f.pdf"), font_dir=str(pathlib.Path(tmp, "aucune")))
+            chap_cases.append((False, "PDF : police absente refusée"))
+        except ValueError:
+            chap_cases.append((True, "PDF : police absente refusée"))
 missing += [("CHAP", label) for ok, label in chap_cases if not ok]
 bible_cases += [None] * len(chap_cases)
 print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1 + len(bible_cases) + 1 + len(c11) + len(c12)} cas attendus détectés")
