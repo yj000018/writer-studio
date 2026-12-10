@@ -13,7 +13,12 @@ la page les rend (l'assistant les lit avec ses outils et les enregistre dans ce 
   nœud, la section est remplie avec le choix de Yannick, la source est citée et datée (T01) et la
   version monte ; sinon, la réponse arrive au carnet pour l'assistant.
 - Demande « Il me manque… » → une ligne du journal des manques (`--manques`).
-Rien n'est jamais validé ici : tout arrive en `proposed`, avec la date d'envoi comme source.
+- Proposition `validation` (app v2, bouton « Valider cette version », DY-70) → le nœud visé passe à
+  `validated`, avec la source citée et datée, **seulement si** : il est `proposed`, sa version est celle que
+  Yannick avait sous les yeux, il n'a plus de section « à poser », et aucune autre variante de son groupe
+  n'est validée (sinon : ignoré, avec la raison, et c'est à Yannick de dire laquelle garder).
+En dehors de ce clic explicite de Yannick, rien n'est validé ici : tout arrive en `proposed`, avec la date
+d'envoi comme source. La PR qui verse les envois reste soumise à son accord de fusion.
 Par défaut : simulation (liste de ce qui serait écrit). Avec --apply : écrit, et affiche les id
 traités pour que l'assistant les marque « versé » dans la base de la page.
 """
@@ -23,10 +28,14 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import OPEN_SECTION, CanonPathError, iter_nodes, parse_node, require_canon_dir, set_field  # noqa: E402
+from canon_lib import OPEN_SECTION, CanonPathError, iter_nodes, missing_sections, open_sections, parse_node, require_canon_dir, set_field  # noqa: E402
+
+QUOTE = re.compile(r"«[^»]{2,}»")  # mêmes règles que canon_check C7
+TIME = re.compile(r"\b\d{1,2}:\d{2}\b")
 from canon_critiques import EFFECTS  # noqa: E402
 
-TEXT_TYPES = {"text_block", "storyboard_block"}
+TEXT_TYPES = {"text_block", "storyboard_block", "media_brief"}
+BRIEF_LABELS = "Illustrations|Ancres visuelles|Ne pas montrer|Voix|Sons et silences"
 
 
 def _slug(s):
@@ -70,7 +79,11 @@ def plan(canon_dir, envois, manques_path=None):
         if err or not fm.get("ws_id"):
             raise ValueError(f"{path}: {err or 'ws_id absent'}")
         nodes[fm["ws_id"]] = (path, fm)
-    writes, edits, rows, done, skipped, answers = [], [], [], [], [], []
+    writes, edits, rows, done, skipped, answers, valids = [], [], [], [], [], [], []
+    batch_valid, batch_groups = set(), {}
+    # Un nœud qui reçoit aussi une réponse dans ce lot change de contenu et de version : le clic « Valider » portait sur l'ancien.
+    answered = {str((x.get("data") or {}).get("target")) for x in envois.get("reponses", [])
+                if (x.get("data") or {}).get("status") in (None, "nouveau") and str((x.get("data") or {}).get("section") or "").strip()}  # validations déjà retenues dans ce lot (C13 : une seule variante par groupe)
     for item in envois.get("propositions", []):
         doc_id, d = item.get("id"), item.get("data") or {}
         if d.get("status") not in (None, "nouveau"):
@@ -112,10 +125,34 @@ def plan(canon_dir, envois, manques_path=None):
             fm += [f"ws_order: {tfm['ws_order']}"] if tfm.get("ws_order") else []
             fm += [f"ws_variant_group: {group}", f"ws_derives_from: [{', '.join(parents)}]", "ws_version: 1", "---", ""]
             text = str(d.get("text", "")).replace("\r", "")
+            words = " ".join(text.replace("«", "\"").replace("»", "\"").split())
+            vsrc_y = src[:-1] + f" : « {words[:160]}{'…' if len(words) > 160 else ''} »."  # C7 : les mots de l'auteur, entre « »
             if tfm.get("ws_type") == "storyboard_block":
                 # l'éditeur envoie « Libellé : texte » ; on rétablit les sections « **Libellé :** »
                 text = re.sub(r"(?m)^(Flux|Message|Situation|Contexte|Métaphore|Trame|Image|Visage) : ", r"**\1 :** ", text)
-            writes.append((root / "inbox" / f"{wid}.md", "\n".join(fm) + f"\n# Variante proposée — {tfm.get('title', target)}\n\n> Envoyée depuis l'application (éditeur), variante de `{target}`. Non validée.\n\n{text}\n\n{src}\n"))
+            elif tfm.get("ws_type") == "media_brief":
+                text = re.sub(rf"(?m)^({BRIEF_LABELS}) : ", r"**\1 :** ", text)
+            writes.append((root / "inbox" / f"{wid}.md", "\n".join(fm) + f"\n# Variante proposée — {tfm.get('title', target)}\n\n> Envoyée depuis l'application (éditeur), variante de `{target}`. Non validée.\n\n{text}\n\n{vsrc_y}\n"))
+            done.append(doc_id)
+        elif d.get("kind") == "validation":
+            target, version = d.get("target"), str(d.get("version", "")).strip()
+            why = validation_refusal(nodes, target, version)
+            group = nodes[target][1].get("ws_variant_group") if target in nodes else None
+            if not why and target in answered:
+                why = f"{target} reçoit aussi une réponse dans cet envoi : sa version change, le clic « Valider » est à refaire"
+            if not why and target in batch_valid:
+                why = f"{target} : validation déjà versée dans cet envoi"
+            if not why and group and group in batch_groups:
+                why = f"une autre variante du groupe {group} est validée dans ce même envoi ({batch_groups[group]}) : dis laquelle garder"
+            if why:
+                skipped.append((doc_id, why))
+                continue
+            vsrc = (f"**Validation :** bouton « Valider cette version » de l'application du studio, le {day} à {hm}, "
+                    f"sur la version {version} (base de la page, document `propositions/{doc_id}`).")
+            valids.append((nodes[target][0], vsrc))
+            batch_valid.add(target)
+            if group:
+                batch_groups[group] = target
             done.append(doc_id)
         else:
             skipped.append((doc_id, f"genre inconnu : {d.get('kind')}"))
@@ -156,7 +193,42 @@ def plan(canon_dir, envois, manques_path=None):
         text = " ".join(str(d.get("text", "")).split()).replace("|", "/")
         rows.append(f"| APP-{_slug(doc_id)} | {day} {hm} | application ({where}) | « {text} » (demande de Yannick, base de la page `manques/{doc_id}`) | à analyser | ouvert |")
         done.append(doc_id)
-    return writes, edits, rows, done, skipped, answers
+    return writes, edits, rows, done, skipped, answers, valids
+
+
+def validation_refusal(nodes, target, version):
+    """Raison de ne pas verser un clic « Valider », ou None s'il peut l'être."""
+    if target not in nodes:
+        return f"nœud visé inconnu : {target}"
+    path, fm = nodes[target]
+    if fm.get("ws_status") != "proposed":
+        return f"{target} n'est pas en proposition ({fm.get('ws_status')})"
+    if str(fm.get("ws_version", "1")) != version:
+        return f"{target} a changé depuis le clic (version {fm.get('ws_version')} au lieu de {version}) : à revalider"
+    _, body, _ = parse_node(path)
+    ws_type, marche = fm.get("ws_type"), fm.get("ws_marche")
+    if re.search(r"(?m)^\*\*[^*\n]+:\*\*\s*(non\s+décidée?s?|à\s+décider|à\s+poser)", body, re.I) or open_sections(ws_type, body, marche):
+        return f"{target} a encore une section à poser"
+    gaps = missing_sections(ws_type, body, marche)
+    if gaps:
+        return f"{target} : section du gabarit absente ou vide ({', '.join(gaps)}) : à compléter avant de valider"
+    if fm.get("ws_origin") == "Y":  # C7 : un nœud de Yannick validé cite ses mots, horodatés
+        source = next((b for b in body.split("\n\n") if b.lstrip().startswith("**Source")), "")
+        if not (QUOTE.search(source) and TIME.search(source)):
+            return f"{target} : sa source ne cite pas tes mots entre « » avec l'heure : à reprendre dans le chat"
+    group = fm.get("ws_variant_group")
+    if group:
+        rival = [i for i, (_, f) in nodes.items() if i != target and f.get("ws_variant_group") == group and f.get("ws_status") in ("validated", "frozen")]
+        if rival:
+            return f"une autre variante du groupe {group} est déjà validée ({', '.join(rival)}) : dis laquelle garder"
+    return None
+
+
+def validate_node(text, src):
+    """Passe ws_status à validated (et le statut du coffre à active, comme canon_revalidate) et ajoute la source ;
+    la version ne change pas."""
+    text = set_field(set_field(text, "ws_status", "validated"), "status", "active", add_after="ws_status")
+    return text.rstrip("\n") + "\n\n" + src + "\n"
 
 
 def main(argv):
@@ -166,7 +238,7 @@ def main(argv):
     try:
         envois = json.loads(pathlib.Path(argv[2]).read_text(encoding="utf-8"))
         manques = argv[argv.index("--manques") + 1] if "--manques" in argv else None
-        writes, edits, rows, done, skipped, answers = plan(argv[1], envois, manques)
+        writes, edits, rows, done, skipped, answers, valids = plan(argv[1], envois, manques)
     except (CanonPathError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(f"ERREUR : {exc}")
         return 1
@@ -178,6 +250,8 @@ def main(argv):
         print(f"manque : {r}")
     for p, sec, choice, _ in answers:
         print(f"réponse : {p} ← {sec} : {choice}")
+    for p, _ in valids:
+        print(f"validation : {p} ← validated (clic de Yannick)")
     for i, why in skipped:
         print(f"ignoré : {i} ({why})")
     if rows and not manques:
@@ -204,6 +278,8 @@ def main(argv):
             p.write_text(set_field(p.read_text(encoding="utf-8"), k, v, add_after="ws_status"), encoding="utf-8")
         for p, sec, choice, src in answers:
             p.write_text(answer_section(p.read_text(encoding="utf-8"), sec, choice, src), encoding="utf-8")
+        for p, src in valids:
+            p.write_text(validate_node(p.read_text(encoding="utf-8"), src), encoding="utf-8")
         print("Traités (à marquer « versé ») : " + ", ".join(done) if done else "Rien à verser.")
     else:
         print("Simulation : rien n'est écrit (ajoute --apply).")

@@ -9,3 +9,8 @@ raw-git/
 __pycache__/
 .pytest_cache/
 .DS_Store
+
+# Application v2 : sortie du build (Vercel la reconstruit), dépendances
+web/
+app/node_modules/
+app/*.tsbuildinfo
