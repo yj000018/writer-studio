@@ -229,11 +229,29 @@ function UnitView({ unit, blocks }: { unit: CanonNode; blocks: ReturnType<typeof
   );
 }
 
+/** Le storyboard source d'un nœud, en remontant les textes intermédiaires (marche 6 → marche 5 → storyboard), comme canon_fidelite.sources(). */
+export function storyOf(canon: { nodes: Record<string, CanonNode> }, node: CanonNode): CanonNode | undefined {
+  const seen = new Set<string>([node.id]);
+  let frontier = [...node.derives];
+  for (let depth = 0; depth < 4 && frontier.length; depth++) {
+    const next: string[] = [];
+    for (const id of frontier) {
+      const n = canon.nodes[id];
+      if (!n || seen.has(id)) continue;
+      seen.add(id);
+      if (n.type === 'storyboard_block') return n;
+      next.push(...n.derives);
+    }
+    frontier = next;
+  }
+  return undefined;
+}
+
 function Inspector({ node }: { node?: CanonNode }) {
   const canon = useStudio((s) => s.canon)!;
   const backend = useStudio((s) => s.backend);
   const [tab, setTab] = useState<'ctx' | 'fid' | 'style' | 'ia'>('ctx');
-  const parent = node ? canon.nodes[node.derives.find((d) => canon.nodes[d]?.type === 'storyboard_block') ?? node.derives[0] ?? ''] : undefined;
+  const parent = node ? storyOf(canon, node) ?? canon.nodes[node.derives[0] ?? ''] : undefined;
   const fid = node && parent && node.text ? fidelite(parent.sections, node.text) : [];
   const eff = node ? canon.effective[node.id] ?? canon.effective[node.unit ?? ''] ?? {} : {};
   const [ask, setAsk] = useState('');

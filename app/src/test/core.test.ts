@@ -5,6 +5,7 @@ import { openQuestions, parseAsk } from '../lib/maieute';
 import { fidelite } from '../lib/fidelite';
 import { groupForUrls, issueOf, reponse, validation, variante } from '../lib/envois';
 import { unitProgress } from '../lib/progress';
+import { storyOf } from '../pages/Atelier';
 
 function node(p: Partial<CanonNode> & { id: string }): CanonNode {
   return { rel: p.id + '.md', title: p.id, marche: 1, derives: [], informed: [], fx: {}, sc: {}, sections: [], text: '', notes: '', type: 'decision', level: 'L1', status: 'proposed', version: '1', origin: 'C', element: 'EAU', ...p } as CanonNode;
@@ -60,6 +61,16 @@ describe('fidélité', () => {
     expect(r.label).toBe('Flux');
     expect(r.part).toBeGreaterThan(0.5);
     expect(r.missing).toContain('torre');
+  });
+});
+
+describe('lignée', () => {
+  it('remonte un texte littéraire au storyboard par le texte court', () => {
+    const m5 = node({ id: 'M5', type: 'text_block', marche: 5, derives: ['S1'] });
+    const m6 = node({ id: 'M6', type: 'text_block', marche: 6, derives: ['M5'] });
+    const c = { nodes: { ...canon.nodes, M5: m5, M6: m6 } };
+    expect(storyOf(c, m6)?.id).toBe('S1');
+    expect(storyOf(c, canon.nodes.V)).toBeUndefined();
   });
 });
 
