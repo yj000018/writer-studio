@@ -447,6 +447,25 @@ with _tf.TemporaryDirectory() as tmp:
     html = pg.read_text(encoding="utf-8") if r.returncode == 0 else ""
     chap_cases.append(('data-v="read"' in html and '"chapters": [{"id": "U-1"' in html and "à exclure" not in html.split('"chapters"', 1)[-1],
                        "app : vue « Lire » avec le texte validé du chapitre, sans la proposition"))
+# Identifiants sûrs (M-12) — tests/fixtures/chapitre-demo, canon fictif
+from canon_ids import next_ids, write_new  # noqa: E402
+chap_cases.append((next_ids(root / "tests/fixtures/chapitre-demo", "T-", 2) == ["T-01", "T-02"]
+                   and next_ids(root / "tests/fixtures/chapitre-demo", "EX-", 1, 1) == ["EX-2"], "identifiants : série lue, suivant donné"))
+with _tf.TemporaryDirectory() as tmp:
+    _sh.copytree(root / "tests/fixtures/chapitre-demo", pathlib.Path(tmp, "c"))
+    target = pathlib.Path(tmp, "c/L6/ex.md")
+    before = target.read_text(encoding="utf-8")
+    try:
+        write_new(target, "écrasé")
+        chap_cases.append((False, "identifiants : écriture sur un nœud existant refusée"))
+    except FileExistsError:
+        chap_cases.append((target.read_text(encoding="utf-8") == before, "identifiants : écriture sur un nœud existant refusée"))
+    (pathlib.Path(tmp, "c/L6/casse.md")).write_text("sans frontmatter", encoding="utf-8")
+    try:
+        next_ids(pathlib.Path(tmp, "c"), "T-")
+        chap_cases.append((False, "identifiants : canon illisible, rien proposé"))
+    except ValueError:
+        chap_cases.append((True, "identifiants : canon illisible, rien proposé"))
 missing += [("CHAP", label) for ok, label in chap_cases if not ok]
 bible_cases += [None] * len(chap_cases)
 print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1 + len(bible_cases) + 1 + len(c11) + len(c12)} cas attendus détectés")
