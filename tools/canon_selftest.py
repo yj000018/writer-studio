@@ -430,6 +430,16 @@ try:
     chap_cases.append((False, "chapitre : un nœud qui n'est pas une unité refusé"))
 except ValueError:
     chap_cases.append((True, "chapitre : un nœud qui n'est pas une unité refusé"))
+chap_cases.append(("autre fin" not in chap, "chapitre : paragraphe « Proposition » d'un nœud validé exclu"))
+with _tf.TemporaryDirectory() as tmp:
+    bad = pathlib.Path(tmp, "c")
+    _sh.copytree(root / "tests/fixtures/chapitre-demo", bad)
+    (bad / "L6/casse.md").write_text("pas de frontmatter", encoding="utf-8")
+    try:
+        build_chapitre(bad, "U-1")
+        chap_cases.append((False, "chapitre : nœud illisible refusé"))
+    except ValueError:
+        chap_cases.append((True, "chapitre : nœud illisible refusé"))
 missing += [("CHAP", label) for ok, label in chap_cases if not ok]
 bible_cases += [None] * len(chap_cases)
 print("\n".join(f"MANQUÉ {c} {f}" for c, f in missing) or f"PASS: {len(expected) + 2 + len(c10) + 1 + len(bible_cases) + 1 + len(c11) + len(c12)} cas attendus détectés")

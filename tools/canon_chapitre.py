@@ -8,7 +8,8 @@ Lecture seule sur le canon. Pour l'unité donnée (`ws_type: unit`), on prend :
 - pour chaque rang de bloc (`ws_order`), le texte validé de la marche la plus haute (6, sinon 5),
   la marche 5 étant signalée comme version courte ;
 - avec --briefs, en annexe, les briefs de production validés (`ws_type: media_brief`).
-Seul ce qui est validé entre ; une proposition ou une variante non choisie reste dehors.
+Seul ce qui est validé entre ; une proposition ou une variante non choisie reste dehors, de même
+qu'un paragraphe « Proposition » inclus dans un nœud validé. Un nœud illisible fait échouer l'assemblage.
 Les notes d'en-tête (« > ») et les sections de provenance (Source, Validation…) ne sont pas lues.
 """
 import argparse
@@ -17,7 +18,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import CanonPathError, iter_nodes, parse_node  # noqa: E402
+from canon_lib import CanonPathError, iter_nodes, parse_node, split_proposals  # noqa: E402
 
 VALID = ("validated", "frozen")
 PROVENANCE = re.compile(r"^\*\*(Source|Validation|Révision|Revalidation)\b")
@@ -42,6 +43,7 @@ def _order(fm):
 def _prose(body, notes=True):
     """Paragraphes à lire : sans titre, note d'en-tête ni provenance ; sans notes de travail si notes."""
     out = []
+    body, _ = split_proposals(body)  # une « Proposition » incluse dans un nœud validé reste dehors
     for block in re.split(r"\n\s*\n", body):
         b = block.strip()
         if not b or b.startswith(("#", ">")) or PROVENANCE.match(b) or (notes and TEXT_NOTES.match(b)):
@@ -56,11 +58,15 @@ def _title(body, fm):
 
 
 def collect(canon_dir, unit_id):
-    nodes = {}
+    nodes, unreadable = {}, []
     for path in iter_nodes(canon_dir):
         fm, body, err = parse_node(path)
-        if not err and fm.get("ws_id"):
+        if err:
+            unreadable.append(f"{path.name} : {err}")
+        elif fm.get("ws_id"):
             nodes[fm["ws_id"]] = (fm, body)
+    if unreadable:  # un bloc illisible pourrait être la version validée : on refuse plutôt que d'assembler à moitié
+        raise ValueError("nœud(s) illisible(s) : " + " ; ".join(unreadable))
     if unit_id not in nodes or nodes[unit_id][0].get("ws_type") != "unit":
         raise ValueError(f"unité introuvable : {unit_id}")
     mine = [(fm, body) for fm, body in nodes.values() if fm.get("ws_unit") == unit_id and fm.get("ws_status") in VALID]

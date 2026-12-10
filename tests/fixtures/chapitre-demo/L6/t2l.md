@@ -23,3 +23,5 @@ ws_marche: 6
 Texte littéraire du bloc deux.
 
 *Carnet : une ligne.*
+
+**Proposition, non validée :** autre fin, à exclure.
