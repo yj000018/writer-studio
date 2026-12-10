@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStudio } from '../store';
 import { blockMarche, blocksOf, cleanTitle, isValid, MARCHE_LABEL, OPEN, section, unitsOf } from '../data/canon';
 import type { CanonNode } from '../data/types';
@@ -15,6 +15,8 @@ export function Atelier() {
   const canon = useStudio((s) => s.canon)!;
   const setCtx = useStudio((s) => s.setCtx);
   const params = useParams();
+  const [search] = useSearchParams();
+  const wanted = search.get('v'); // variante nommée par le lien (palette, « Relire les propositions »)
   const nav = useNavigate();
 
   const units = useMemo(() => canon.books.flatMap((b) => unitsOf(canon, b.id)), [canon]);
@@ -27,7 +29,7 @@ export function Atelier() {
 
   const variants = slot ? slot.byMarche[marche] ?? [] : [];
   const [vid, setVid] = useState('');
-  useEffect(() => setVid(pickDefault(variants)?.id ?? ''), [unit?.id, order, marche]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => setVid(variants.find((v) => v.id === wanted)?.id ?? pickDefault(variants)?.id ?? ''), [unit?.id, order, marche, wanted]); // eslint-disable-line react-hooks/exhaustive-deps
   const selected = variants.find((v) => v.id === vid) ?? pickDefault(variants);
 
   useEffect(() => {

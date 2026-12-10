@@ -9,7 +9,7 @@ interface Cmd { label: string; hint: string; go: string }
 /** Où mène un nœud : l'unité ouvre l'Atelier sur son premier bloc ; un bloc ouvre l'Atelier sur sa marche. */
 export function routeOf(n: CanonNode): string {
   if (n.type === 'unit') return `/atelier/${n.id}`;
-  if (n.unit && n.order && n.order !== '0') return `/atelier/${n.unit}/${n.order}/${n.marche}`;
+  if (n.unit && n.order && n.order !== '0') return `/atelier/${n.unit}/${n.order}/${n.marche}?v=${encodeURIComponent(n.id)}`;
   if (n.type === 'volume') return `/livre/${n.id}`;
   return `/noeud/${n.id}`;
 }
