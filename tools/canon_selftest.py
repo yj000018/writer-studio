@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from canon_check import check  # noqa: E402
-from canon_lib import CanonPathError, _parse_value  # noqa: E402
+from canon_lib import CanonPathError, _parse_value, set_field  # noqa: E402
 
 root = pathlib.Path(__file__).resolve().parents[1]
 errors, warnings, _ = check(root / "tests/fixtures/canon-defauts")
@@ -373,6 +373,28 @@ with _tf.TemporaryDirectory() as tmp:
     pl2 = inbox_plan(str(dup_dir), {"reponses": [{"id": "n1", "data": {**ns, "question": "Première ?", "at": "2026-12-09T23:48:00Z"}}, {"id": "n2", "data": {**ns, "question": "Seconde ?", "at": "2026-12-09T23:49:00Z"}}]})
     inbox_cases.append(("Première ?" in repr(pl2) and "Seconde ?" in repr(pl2), "réponses sans section, mêmes mots, questions différentes : toutes deux gardées"))
     inbox_cases.append((flat.count("⭐ Pareil") >= 1 and "'d1'" in flat and "'d2'" in flat and flat.count("Q ?") == 1, "réponse en double : versée une fois, les deux marquées traitées"))
+    # DY-70 : clic « Valider cette version » de l'application v2 — versé seulement dans les cas sûrs
+    from canon_inbox import validate_node  # noqa: E402
+    vd = pathlib.Path(tmp, "valid")
+    shutil.copytree(root / "tests/fixtures/critiques-demo", vd)
+    u2 = vd / "L3/u2.md"
+    u2.write_text(u2.read_text(encoding="utf-8") + "\n**Leçon :** à poser\n", encoding="utf-8")
+    for f in ("L6/t1.md", "L6/t3.md"):
+        t = vd / f
+        t.write_text(set_field(t.read_text(encoding="utf-8"), "ws_variant_group", "G-V", add_after="ws_status"), encoding="utf-8")
+    t1 = vd / "L6/t1.md"
+    t1.write_text(set_field(t1.read_text(encoding="utf-8"), "ws_status", "validated"), encoding="utf-8")
+    vv = lambda i, t, v: {"id": i, "data": {"kind": "validation", "target": t, "title": t, "version": v, "at": "2026-12-10T21:00:00Z", "status": "nouveau"}}
+    vp = inbox_plan(str(vd), {"propositions": [vv("ok", "T-A2", "1"), vv("ver", "T-A2", "3"), vv("val", "V-AIR", "1"),
+                                                 vv("open", "U-A2", "1"), vv("riv", "T-A3", "1"), vv("nx", "X-404", "1")]})
+    vskip = dict(vp[4])
+    inbox_cases += [
+        ([str(p.name) for p, _ in vp[6]] == ["t2.md"] and vp[3] == ["ok"], "validation : versée quand la version, le statut et les sections le permettent"),
+        ("changé" in vskip.get("ver", "") and "proposition" in vskip.get("val", "") and "à poser" in vskip.get("open", "")
+         and "T-A1" in vskip.get("riv", "") and "inconnu" in vskip.get("nx", ""), "validation refusée : version changée, déjà validé, section ouverte, variante rivale, nœud inconnu"),
+    ]
+    vn = validate_node("---\nws_status: proposed\nws_version: 2\n---\n\nTexte.\n", "**Validation :** bouton x")
+    inbox_cases.append(("ws_status: validated" in vn and "ws_version: 2" in vn and vn.rstrip().endswith("**Validation :** bouton x"), "validation : statut changé, version gardée, source ajoutée"))
     app_cases += inbox_cases
     # DY-53 : envois de l'application publiée, relus depuis les issues GitHub
     from canon_issues import convert as gh_convert  # noqa: E402
@@ -393,6 +415,10 @@ with _tf.TemporaryDirectory() as tmp:
     rb = _sp.run([sys.executable, str(root / "tools/canon_app.py"), str(root / "tests/fixtures/critiques-demo"), "-o", str(page) + "2", "--web", "x y"], capture_output=True, text=True)
     app_cases.append((rw.returncode == 0 and "const WEB_REPO='yj000018/writer-studio'" in page.read_text(encoding="utf-8") and rb.returncode == 1,
                       "--web : dépôt inscrit dans la page ; dépôt mal formé refusé"))
+    ad = pathlib.Path(tmp, "canon.json")
+    ra = _sp.run([sys.executable, str(root / "tools/canon_appdata.py"), str(root / "tests/fixtures/critiques-demo"), "-o", str(ad)], capture_output=True, text=True)
+    adj = _json.loads(ad.read_text(encoding="utf-8")) if ra.returncode == 0 else {}
+    app_cases.append((adj.get("schema") == 1 and "chapters" in adj and "U-A1" in adj.get("nodes", {}), "app v2 : canon.json au schéma 1, avec nœuds et chapitres"))
 missing += [("APP", label) for ok, label in app_cases if not ok]
 c14 += [None] * len(app_cases)
 c12 += c14

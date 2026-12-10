@@ -1,10 +1,10 @@
-"""Offline documentation checks only; never imports or runs historical Writer code."""
+"""Offline documentation checks only; never imports or runs historical Writer code. Skips app dependencies (node_modules) and the build output (web/)."""
 import pathlib, re, sys
 from urllib.parse import unquote
 root = pathlib.Path(__file__).resolve().parents[1]
 errors = []
 for path in root.rglob('*'):
-    if not path.is_file() or '.git' in path.parts:
+    if not path.is_file() or '.git' in path.parts or 'node_modules' in path.parts or path.parts[len(root.parts)] == 'web':
         continue
     try:
         text = path.read_text()

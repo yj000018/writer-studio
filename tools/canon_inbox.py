@@ -13,7 +13,12 @@ la page les rend (l'assistant les lit avec ses outils et les enregistre dans ce 
   nœud, la section est remplie avec le choix de Yannick, la source est citée et datée (T01) et la
   version monte ; sinon, la réponse arrive au carnet pour l'assistant.
 - Demande « Il me manque… » → une ligne du journal des manques (`--manques`).
-Rien n'est jamais validé ici : tout arrive en `proposed`, avec la date d'envoi comme source.
+- Proposition `validation` (app v2, bouton « Valider cette version », DY-70) → le nœud visé passe à
+  `validated`, avec la source citée et datée, **seulement si** : il est `proposed`, sa version est celle que
+  Yannick avait sous les yeux, il n'a plus de section « à poser », et aucune autre variante de son groupe
+  n'est validée (sinon : ignoré, avec la raison, et c'est à Yannick de dire laquelle garder).
+En dehors de ce clic explicite de Yannick, rien n'est validé ici : tout arrive en `proposed`, avec la date
+d'envoi comme source. La PR qui verse les envois reste soumise à son accord de fusion.
 Par défaut : simulation (liste de ce qui serait écrit). Avec --apply : écrit, et affiche les id
 traités pour que l'assistant les marque « versé » dans la base de la page.
 """
@@ -70,7 +75,7 @@ def plan(canon_dir, envois, manques_path=None):
         if err or not fm.get("ws_id"):
             raise ValueError(f"{path}: {err or 'ws_id absent'}")
         nodes[fm["ws_id"]] = (path, fm)
-    writes, edits, rows, done, skipped, answers = [], [], [], [], [], []
+    writes, edits, rows, done, skipped, answers, valids = [], [], [], [], [], [], []
     for item in envois.get("propositions", []):
         doc_id, d = item.get("id"), item.get("data") or {}
         if d.get("status") not in (None, "nouveau"):
@@ -117,6 +122,16 @@ def plan(canon_dir, envois, manques_path=None):
                 text = re.sub(r"(?m)^(Flux|Message|Situation|Contexte|Métaphore|Trame|Image|Visage) : ", r"**\1 :** ", text)
             writes.append((root / "inbox" / f"{wid}.md", "\n".join(fm) + f"\n# Variante proposée — {tfm.get('title', target)}\n\n> Envoyée depuis l'application (éditeur), variante de `{target}`. Non validée.\n\n{text}\n\n{src}\n"))
             done.append(doc_id)
+        elif d.get("kind") == "validation":
+            target, version = d.get("target"), str(d.get("version", "")).strip()
+            why = validation_refusal(nodes, target, version)
+            if why:
+                skipped.append((doc_id, why))
+                continue
+            vsrc = (f"**Validation :** bouton « Valider cette version » de l'application du studio, le {day} à {hm}, "
+                    f"sur la version {version} (base de la page, document `propositions/{doc_id}`).")
+            valids.append((nodes[target][0], vsrc))
+            done.append(doc_id)
         else:
             skipped.append((doc_id, f"genre inconnu : {d.get('kind')}"))
     seen_answers = set()
@@ -156,7 +171,32 @@ def plan(canon_dir, envois, manques_path=None):
         text = " ".join(str(d.get("text", "")).split()).replace("|", "/")
         rows.append(f"| APP-{_slug(doc_id)} | {day} {hm} | application ({where}) | « {text} » (demande de Yannick, base de la page `manques/{doc_id}`) | à analyser | ouvert |")
         done.append(doc_id)
-    return writes, edits, rows, done, skipped, answers
+    return writes, edits, rows, done, skipped, answers, valids
+
+
+def validation_refusal(nodes, target, version):
+    """Raison de ne pas verser un clic « Valider », ou None s'il peut l'être."""
+    if target not in nodes:
+        return f"nœud visé inconnu : {target}"
+    path, fm = nodes[target]
+    if fm.get("ws_status") != "proposed":
+        return f"{target} n'est pas en proposition ({fm.get('ws_status')})"
+    if str(fm.get("ws_version", "1")) != version:
+        return f"{target} a changé depuis le clic (version {fm.get('ws_version')} au lieu de {version}) : à revalider"
+    _, body, _ = parse_node(path)
+    if re.search(r"(?m)^\*\*[^*\n]+:\*\*\s*(non\s+décidée?s?|à\s+décider|à\s+poser)", body, re.I):
+        return f"{target} a encore une section à poser"
+    group = fm.get("ws_variant_group")
+    if group:
+        rival = [i for i, (_, f) in nodes.items() if i != target and f.get("ws_variant_group") == group and f.get("ws_status") in ("validated", "frozen")]
+        if rival:
+            return f"une autre variante du groupe {group} est déjà validée ({', '.join(rival)}) : dis laquelle garder"
+    return None
+
+
+def validate_node(text, src):
+    """Passe ws_status à validated et ajoute la source de la validation ; la version ne change pas."""
+    return set_field(text, "ws_status", "validated").rstrip("\n") + "\n\n" + src + "\n"
 
 
 def main(argv):
@@ -166,7 +206,7 @@ def main(argv):
     try:
         envois = json.loads(pathlib.Path(argv[2]).read_text(encoding="utf-8"))
         manques = argv[argv.index("--manques") + 1] if "--manques" in argv else None
-        writes, edits, rows, done, skipped, answers = plan(argv[1], envois, manques)
+        writes, edits, rows, done, skipped, answers, valids = plan(argv[1], envois, manques)
     except (CanonPathError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(f"ERREUR : {exc}")
         return 1
@@ -178,6 +218,8 @@ def main(argv):
         print(f"manque : {r}")
     for p, sec, choice, _ in answers:
         print(f"réponse : {p} ← {sec} : {choice}")
+    for p, _ in valids:
+        print(f"validation : {p} ← validated (clic de Yannick)")
     for i, why in skipped:
         print(f"ignoré : {i} ({why})")
     if rows and not manques:
@@ -204,6 +246,8 @@ def main(argv):
             p.write_text(set_field(p.read_text(encoding="utf-8"), k, v, add_after="ws_status"), encoding="utf-8")
         for p, sec, choice, src in answers:
             p.write_text(answer_section(p.read_text(encoding="utf-8"), sec, choice, src), encoding="utf-8")
+        for p, src in valids:
+            p.write_text(validate_node(p.read_text(encoding="utf-8"), src), encoding="utf-8")
         print("Traités (à marquer « versé ») : " + ", ".join(done) if done else "Rien à verser.")
     else:
         print("Simulation : rien n'est écrit (ajoute --apply).")
