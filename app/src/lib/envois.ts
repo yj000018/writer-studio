@@ -9,7 +9,9 @@ export interface Choice { label: string; description: string }
 
 export function reponse(q: { target: string; section: string; question: string; options: Choice[]; from: string }, pick: number | null, free: string): Envoi {
   const o = pick !== null ? q.options[pick] : null;
-  const choice = free.trim() ? free.trim() : o ? o.label + (o.description ? ' : ' + o.description : '') : '';
+  const picked = o ? o.label + (o.description ? ' : ' + o.description : '') : '';
+  // Le texte libre s'ajoute au choix (la Maïeute le dit à l'auteur) ; seul, il est la réponse.
+  const choice = picked && free.trim() ? `${picked} — ${free.trim()}` : picked || free.trim();
   return {
     collection: 'reponses',
     id: newId(),

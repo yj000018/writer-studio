@@ -393,6 +393,13 @@ with _tf.TemporaryDirectory() as tmp:
         ("changé" in vskip.get("ver", "") and "proposition" in vskip.get("val", "") and "à poser" in vskip.get("open", "")
          and "T-A1" in vskip.get("riv", "") and "inconnu" in vskip.get("nx", ""), "validation refusée : version changée, déjà validé, section ouverte, variante rivale, nœud inconnu"),
     ]
+    t2 = vd / "L6/t2.md"
+    t2.write_text(set_field(t2.read_text(encoding="utf-8"), "ws_variant_group", "G-W", add_after="ws_status"), encoding="utf-8")
+    t3 = vd / "L6/t3.md"
+    t3.write_text(set_field(set_field(t3.read_text(encoding="utf-8"), "ws_variant_group", "G-W"), "ws_status", "proposed"), encoding="utf-8")
+    vb = inbox_plan(str(vd), {"propositions": [vv("b1", "T-A2", "1"), vv("b2", "T-A3", "1"), vv("b3", "T-A2", "1")]})
+    inbox_cases.append(([p.name for p, _ in vb[6]] == ["t2.md"] and "même envoi" in dict(vb[4]).get("b2", "") and "déjà versée" in dict(vb[4]).get("b3", ""),
+                        "validation : deux variantes du même groupe dans un lot, une seule versée ; doublon ignoré"))
     vn = validate_node("---\nws_status: proposed\nws_version: 2\n---\n\nTexte.\n", "**Validation :** bouton x")
     inbox_cases.append(("ws_status: validated" in vn and "ws_version: 2" in vn and vn.rstrip().endswith("**Validation :** bouton x"), "validation : statut changé, version gardée, source ajoutée"))
     app_cases += inbox_cases

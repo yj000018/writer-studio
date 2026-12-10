@@ -76,6 +76,7 @@ def plan(canon_dir, envois, manques_path=None):
             raise ValueError(f"{path}: {err or 'ws_id absent'}")
         nodes[fm["ws_id"]] = (path, fm)
     writes, edits, rows, done, skipped, answers, valids = [], [], [], [], [], [], []
+    batch_valid, batch_groups = set(), {}  # validations déjà retenues dans ce lot (C13 : une seule variante par groupe)
     for item in envois.get("propositions", []):
         doc_id, d = item.get("id"), item.get("data") or {}
         if d.get("status") not in (None, "nouveau"):
@@ -125,12 +126,20 @@ def plan(canon_dir, envois, manques_path=None):
         elif d.get("kind") == "validation":
             target, version = d.get("target"), str(d.get("version", "")).strip()
             why = validation_refusal(nodes, target, version)
+            group = nodes[target][1].get("ws_variant_group") if target in nodes else None
+            if not why and target in batch_valid:
+                why = f"{target} : validation déjà versée dans cet envoi"
+            if not why and group and group in batch_groups:
+                why = f"une autre variante du groupe {group} est validée dans ce même envoi ({batch_groups[group]}) : dis laquelle garder"
             if why:
                 skipped.append((doc_id, why))
                 continue
             vsrc = (f"**Validation :** bouton « Valider cette version » de l'application du studio, le {day} à {hm}, "
                     f"sur la version {version} (base de la page, document `propositions/{doc_id}`).")
             valids.append((nodes[target][0], vsrc))
+            batch_valid.add(target)
+            if group:
+                batch_groups[group] = target
             done.append(doc_id)
         else:
             skipped.append((doc_id, f"genre inconnu : {d.get('kind')}"))

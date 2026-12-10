@@ -68,6 +68,8 @@ describe('envois', () => {
     const r = reponse({ target: 'U2', section: 'Leçon', question: 'Q', options: [{ label: 'a', description: 'd' }, { label: 'b', description: '' }], from: 'claude' }, 0, '');
     expect(r.collection).toBe('reponses');
     expect(r.data).toMatchObject({ target: 'U2', choice: 'a : d', options: ['⭐ a', 'b'], free: false, status: 'nouveau' });
+    const both = reponse({ target: 'U2', section: 'Leçon', question: 'Q', options: [{ label: 'a', description: 'd' }], from: 'claude' }, 0, 'en hiver');
+    expect(both.data).toMatchObject({ choice: 'a : d — en hiver', free: true });
     expect(variante('T1-A', 'x').data).toMatchObject({ kind: 'text', target: 'T1-A' });
     expect(validation('T1-A', 'Texte', '2').data).toMatchObject({ kind: 'validation', target: 'T1-A', version: '2' });
   });

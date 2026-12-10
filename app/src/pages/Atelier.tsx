@@ -24,9 +24,14 @@ export function Atelier() {
   const slot = blocks.find((b) => b.order === order);
   const marche = params.marche ? Number(params.marche) : slot ? Math.max(3, blockMarche(slot) || 3) : 0;
 
+  const variants = slot ? slot.byMarche[marche] ?? [] : [];
+  const [vid, setVid] = useState('');
+  useEffect(() => setVid(pickDefault(variants)?.id ?? ''), [unit?.id, order, marche]); // eslint-disable-line react-hooks/exhaustive-deps
+  const selected = variants.find((v) => v.id === vid) ?? pickDefault(variants);
+
   useEffect(() => {
-    if (unit) setCtx({ view: 'atelier', target: slot ? (slot.byMarche[marche]?.[0]?.id ?? unit.id) : unit.id, targetTitle: slot ? slot.title : cleanTitle(unit.title) });
-  }, [unit, slot, marche, setCtx]);
+    if (unit) setCtx({ view: 'atelier', target: slot ? (selected?.id ?? unit.id) : unit.id, targetTitle: slot ? slot.title : cleanTitle(unit.title) });
+  }, [unit, slot, selected, setCtx]);
 
   if (!unit) return <div className="page"><div className="empty">Aucun chapitre dans le canon.</div></div>;
   const go = (o: number, m?: number) => nav(`/atelier/${unit.id}/${o}${m ? `/${m}` : ''}`);
@@ -62,23 +67,23 @@ export function Atelier() {
           </nav>
           <Link to="/" className="btn sm" aria-label="Retour à Piloter"><Icon name="back" size={14} />Piloter</Link>
         </div>
-        {slot ? <BlockEditor key={`${unit.id}-${order}`} slot={slot} marche={marche} onMarche={(m) => go(order, m)} /> : <UnitView unit={unit} />}
+        {slot ? <BlockEditor key={`${unit.id}-${order}-${marche}`} slot={slot} marche={marche} node={selected} onPick={setVid} onMarche={(m) => go(order, m)} /> : <UnitView unit={unit} />}
       </main>
 
-      <Inspector node={slot ? pickDefault(slot.byMarche[marche] ?? []) : unit} />
+      <Inspector node={slot ? selected : unit} />
     </div>
   );
 }
 
 function pickDefault(ns: CanonNode[]): CanonNode | undefined { return ns.find(isValid) ?? ns[0]; }
 
-function BlockEditor({ slot, marche, onMarche }: { slot: ReturnType<typeof blocksOf>['blocks'][number]; marche: number; onMarche(m: number): void }) {
+function BlockEditor({ slot, marche, node, onPick, onMarche }: { slot: ReturnType<typeof blocksOf>['blocks'][number]; marche: number; node?: CanonNode; onPick(id: string): void; onMarche(m: number): void }) {
   const variants = slot.byMarche[marche] ?? [];
-  const [vid, setVid] = useState<string>('');
-  useEffect(() => setVid(pickDefault(variants)?.id ?? ''), [marche, slot]); // eslint-disable-line react-hooks/exhaustive-deps
-  const node = variants.find((v) => v.id === vid) ?? pickDefault(variants);
   const [compare, setCompare] = useState(false);
-  const [draft, setDraft] = useState<string | null>(null);
+  // Le brouillon reste lié au nœud d'où il part : changer de variante ou de marche l'abandonne (jamais envoyé ailleurs).
+  const [draftOf, setDraftOf] = useState<{ id: string; text: string } | null>(null);
+  const draft = draftOf && draftOf.id === node?.id ? draftOf.text : null;
+  const setDraft = (t: string | null) => setDraftOf(t === null || !node ? null : { id: node.id, text: t });
   const backend = useStudio((s) => s.backend);
   const [note, setNote] = useState('');
 
@@ -91,8 +96,8 @@ function BlockEditor({ slot, marche, onMarche }: { slot: ReturnType<typeof block
     setNote('');
   };
   const sendDraft = async () => {
-    if (!node || !backend || draft === null || !draft.trim()) return;
-    try { await backend.send(variante(node.id, draft)); setDraft(null); setNote(backend.sentNote); }
+    if (!node || !backend || !draftOf || draftOf.id !== node.id || !draftOf.text.trim()) return;
+    try { await backend.send(variante(draftOf.id, draftOf.text)); setDraft(null); setNote(backend.sentNote); }
     catch { setNote("L'envoi a échoué : copie ton texte dans le chat."); }
   };
   const validate = async () => {
@@ -120,7 +125,7 @@ function BlockEditor({ slot, marche, onMarche }: { slot: ReturnType<typeof block
         <div className="row">
           <span className="mute small">Variantes</span>
           {variants.map((v) => (
-            <button key={v.id} type="button" className={'chip' + (v.id === node?.id ? ' on' : '')} onClick={() => setVid(v.id)}>
+            <button key={v.id} type="button" className={'chip' + (v.id === node?.id ? ' on' : '')} onClick={() => onPick(v.id)}>
               {letter(v)}{isValid(v) ? ' · retenue ✓' : ''}
             </button>
           ))}
