@@ -416,6 +416,18 @@ with _tf.TemporaryDirectory() as tmp:
     inbox_cases.append((re2.returncode == 0 and "e1, e2" in re2.stdout and set(e_err) <= e_base
                         and "**Ne pas montrer :** la Divine" in (e2e / "inbox/V-APP-e2.md").read_text(encoding="utf-8"),
                         "bout à bout : validation appliquée et variante de brief versée, aucune erreur nouvelle au contrôle"))
+    # variante de Yannick puis validée : C7 respecté ; variante de brief incomplète : refusée (C10)
+    e3 = pathlib.Path(tmp, "e3")
+    shutil.copytree(root / "tests/fixtures/chapitre-demo", e3)
+    e3j = pathlib.Path(tmp, "e3.json")
+    e3j.write_text(_json.dumps({"propositions": [
+        {"id": "y1", "data": {"kind": "text", "target": e2e_tb, "text": "Elle garde la main ouverte.", "at": "2026-12-10T21:50:00Z", "status": "nouveau"}},
+        {"id": "y2", "data": {"kind": "text", "target": "B-1", "text": "Illustrations : une main", "at": "2026-12-10T21:51:00Z", "status": "nouveau"}}]}), encoding="utf-8")
+    _sp.run([sys.executable, str(root / "tools/canon_inbox.py"), str(e3), str(e3j), "--apply"], capture_output=True, text=True)
+    e3j.write_text(_json.dumps({"propositions": [vv("y3", "V-APP-y1", "1"), vv("y4", "V-APP-y2", "1")]}), encoding="utf-8")
+    r3b = _sp.run([sys.executable, str(root / "tools/canon_inbox.py"), str(e3), str(e3j), "--apply"], capture_output=True, text=True)
+    inbox_cases.append(("Traités (à marquer « versé ») : y3" in r3b.stdout and "ignoré : y4" in r3b.stdout and "absente ou vide" in r3b.stdout
+                        and set(check(e3)[0]) <= e_base, "variante de Yannick validée sans erreur C7 ; brief incomplet refusé"))
     vn = validate_node("---\nstatus: draft\nws_status: proposed\nws_version: 2\n---\n\nTexte.\n", "**Validation :** bouton x")
     inbox_cases.append(("status: active" in vn and "ws_status: validated" in vn and "ws_version: 2" in vn and vn.rstrip().endswith("**Validation :** bouton x"), "validation : statut changé, version gardée, source ajoutée"))
     app_cases += inbox_cases

@@ -20,7 +20,8 @@ export function Atelier() {
   const units = useMemo(() => canon.books.flatMap((b) => unitsOf(canon, b.id)), [canon]);
   const unit = canon.nodes[params.unit ?? ''] ?? units.find((u) => blocksOf(canon, u.id).blocks.length) ?? units[0];
   const { exergues, blocks } = useMemo(() => (unit ? blocksOf(canon, unit.id) : { exergues: [], blocks: [] }), [canon, unit]);
-  const order = params.order ? Number(params.order) : blocks[0]?.order ?? 0;
+  // /atelier : reprendre l'écriture au premier bloc ; /atelier/:unit : la vue d'ensemble du chapitre (ses sections, « Valider »).
+  const order = params.order ? Number(params.order) : params.unit ? 0 : blocks[0]?.order ?? 0;
   const slot = blocks.find((b) => b.order === order);
   const marche = params.marche ? Number(params.marche) : slot ? Math.max(3, blockMarche(slot) || 3) : 0;
 
@@ -67,7 +68,7 @@ export function Atelier() {
           </nav>
           <Link to="/" className="btn sm" aria-label="Retour à Piloter"><Icon name="back" size={14} />Piloter</Link>
         </div>
-        {slot ? <BlockEditor key={`${unit.id}-${order}-${marche}`} slot={slot} marche={marche} node={selected} onPick={setVid} onMarche={(m) => go(order, m)} /> : <UnitView unit={unit} />}
+        {slot ? <BlockEditor key={`${unit.id}-${order}-${marche}`} slot={slot} marche={marche} node={selected} onPick={setVid} onMarche={(m) => go(order, m)} /> : <UnitView unit={unit} blocks={blocks} />}
       </main>
 
       <Inspector node={slot ? selected : unit} />
@@ -193,7 +194,7 @@ function Fields({ node }: { node: CanonNode }) {
   );
 }
 
-function UnitView({ unit }: { unit: CanonNode }) {
+function UnitView({ unit, blocks }: { unit: CanonNode; blocks: ReturnType<typeof blocksOf>['blocks'] }) {
   const backend = useStudio((s) => s.backend);
   const [note, setNote] = useState('');
   const open = unit.sections.filter((s) => OPEN.test(s.t)).length;
@@ -206,6 +207,12 @@ function UnitView({ unit }: { unit: CanonNode }) {
         </div>
         <p style={{ fontFamily: 'var(--serif)', fontSize: 16, color: 'var(--ink-2)', margin: '10px 0 0' }}>{section(unit, 'Leçon')}</p>
       </div>
+      {blocks.length > 0 && (
+        <div className="row" aria-label="Blocs du chapitre">
+          <span className="small mute">Blocs</span>
+          {blocks.map((b) => <Link key={b.order} className="chip" to={`/atelier/${unit.id}/${b.order}`}>{b.order} · {b.title} · marche {blockMarche(b) || '—'}</Link>)}
+        </div>
+      )}
       <Fields node={unit} />
       <div className="vbar">
         <span className="mute small" aria-live="polite">{note || (open ? `${open} section${open > 1 ? 's' : ''} à poser : la Maïeute te les présente une à une.` : 'Ossature complète.')}</span>

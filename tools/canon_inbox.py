@@ -28,7 +28,10 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from canon_lib import OPEN_SECTION, CanonPathError, iter_nodes, parse_node, require_canon_dir, set_field  # noqa: E402
+from canon_lib import OPEN_SECTION, CanonPathError, iter_nodes, missing_sections, open_sections, parse_node, require_canon_dir, set_field  # noqa: E402
+
+QUOTE = re.compile(r"«[^»]{2,}»")  # mêmes règles que canon_check C7
+TIME = re.compile(r"\b\d{1,2}:\d{2}\b")
 from canon_critiques import EFFECTS  # noqa: E402
 
 TEXT_TYPES = {"text_block", "storyboard_block", "media_brief"}
@@ -122,12 +125,14 @@ def plan(canon_dir, envois, manques_path=None):
             fm += [f"ws_order: {tfm['ws_order']}"] if tfm.get("ws_order") else []
             fm += [f"ws_variant_group: {group}", f"ws_derives_from: [{', '.join(parents)}]", "ws_version: 1", "---", ""]
             text = str(d.get("text", "")).replace("\r", "")
+            words = " ".join(text.replace("«", "\"").replace("»", "\"").split())
+            vsrc_y = src[:-1] + f" : « {words[:160]}{'…' if len(words) > 160 else ''} »."  # C7 : les mots de l'auteur, entre « »
             if tfm.get("ws_type") == "storyboard_block":
                 # l'éditeur envoie « Libellé : texte » ; on rétablit les sections « **Libellé :** »
                 text = re.sub(r"(?m)^(Flux|Message|Situation|Contexte|Métaphore|Trame|Image|Visage) : ", r"**\1 :** ", text)
             elif tfm.get("ws_type") == "media_brief":
                 text = re.sub(rf"(?m)^({BRIEF_LABELS}) : ", r"**\1 :** ", text)
-            writes.append((root / "inbox" / f"{wid}.md", "\n".join(fm) + f"\n# Variante proposée — {tfm.get('title', target)}\n\n> Envoyée depuis l'application (éditeur), variante de `{target}`. Non validée.\n\n{text}\n\n{src}\n"))
+            writes.append((root / "inbox" / f"{wid}.md", "\n".join(fm) + f"\n# Variante proposée — {tfm.get('title', target)}\n\n> Envoyée depuis l'application (éditeur), variante de `{target}`. Non validée.\n\n{text}\n\n{vsrc_y}\n"))
             done.append(doc_id)
         elif d.get("kind") == "validation":
             target, version = d.get("target"), str(d.get("version", "")).strip()
@@ -201,8 +206,16 @@ def validation_refusal(nodes, target, version):
     if str(fm.get("ws_version", "1")) != version:
         return f"{target} a changé depuis le clic (version {fm.get('ws_version')} au lieu de {version}) : à revalider"
     _, body, _ = parse_node(path)
-    if re.search(r"(?m)^\*\*[^*\n]+:\*\*\s*(non\s+décidée?s?|à\s+décider|à\s+poser)", body, re.I):
+    ws_type, marche = fm.get("ws_type"), fm.get("ws_marche")
+    if re.search(r"(?m)^\*\*[^*\n]+:\*\*\s*(non\s+décidée?s?|à\s+décider|à\s+poser)", body, re.I) or open_sections(ws_type, body, marche):
         return f"{target} a encore une section à poser"
+    gaps = missing_sections(ws_type, body, marche)
+    if gaps:
+        return f"{target} : section du gabarit absente ou vide ({', '.join(gaps)}) : à compléter avant de valider"
+    if fm.get("ws_origin") == "Y":  # C7 : un nœud de Yannick validé cite ses mots, horodatés
+        source = next((b for b in body.split("\n\n") if b.lstrip().startswith("**Source")), "")
+        if not (QUOTE.search(source) and TIME.search(source)):
+            return f"{target} : sa source ne cite pas tes mots entre « » avec l'heure : à reprendre dans le chat"
     group = fm.get("ws_variant_group")
     if group:
         rival = [i for i, (_, f) in nodes.items() if i != target and f.get("ws_variant_group") == group and f.get("ws_status") in ("validated", "frozen")]
