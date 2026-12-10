@@ -369,6 +369,9 @@ with _tf.TemporaryDirectory() as tmp:
     from canon_inbox import plan as inbox_plan  # noqa: E402
     pl = inbox_plan(str(dup_dir), {"reponses": [{"id": "d2", "data": {**rr, "at": "2026-12-09T23:49:00Z"}}, {"id": "d1", "data": {**rr, "at": "2026-12-09T23:48:00Z"}}]})
     flat = repr(pl)
+    ns = {"target": "U-A1", "section": "", "choice": "Oui", "status": "nouveau"}
+    pl2 = inbox_plan(str(dup_dir), {"reponses": [{"id": "n1", "data": {**ns, "question": "Première ?", "at": "2026-12-09T23:48:00Z"}}, {"id": "n2", "data": {**ns, "question": "Seconde ?", "at": "2026-12-09T23:49:00Z"}}]})
+    inbox_cases.append(("Première ?" in repr(pl2) and "Seconde ?" in repr(pl2), "réponses sans section, mêmes mots, questions différentes : toutes deux gardées"))
     inbox_cases.append((flat.count("⭐ Pareil") >= 1 and "'d1'" in flat and "'d2'" in flat and flat.count("Q ?") == 1, "réponse en double : versée une fois, les deux marquées traitées"))
     app_cases += inbox_cases
     # DY-53 : envois de l'application publiée, relus depuis les issues GitHub

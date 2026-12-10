@@ -131,7 +131,7 @@ def plan(canon_dir, envois, manques_path=None):
         if target not in nodes or not choice:
             skipped.append((doc_id, f"réponse sans cible connue ou sans choix : {target}"))
             continue
-        key = (target, section, choice)
+        key = (target, section, choice) if section else (target, "", question, choice)  # sans section : la question compte
         if key in seen_answers:  # même réponse à la même section, envoyée deux fois (M-08) : versée une fois
             done.append(doc_id)
             continue
