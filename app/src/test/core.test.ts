@@ -107,6 +107,10 @@ describe('retours d\'envoi', () => {
     expect(pendingCount(t)).toBe(2);
     expect(openQuestions(canon, answeredFromTraces(t)).map((q) => q.section)).toEqual(['Rythme']);
     expect(answeredFromTraces(t)[0]).toMatchObject({ question: 'Q', choice: 'garder' });
+    const old = { ...r, status: 'versé', at: '2026-12-01T10:00:00Z' };
+    expect(answeredFromTraces([old], '2026-12-11 20:34')).toHaveLength(0);
+    expect(answeredFromTraces([{ ...old, at: '2026-12-11T21:00:00Z' }], '2026-12-11 20:34')).toHaveLength(1);
+    expect(answeredFromTraces([{ ...old, status: 'nouveau' }], '2026-12-11 20:34')).toHaveLength(1);
     expect(promptFor(canon, answeredFromTraces(t), openQuestions(canon, [])[1])).toContain('Q → garder');
   });
 });

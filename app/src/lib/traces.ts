@@ -19,9 +19,14 @@ export function pendingVariants(traces: Trace[], target: string): Trace[] {
   return traces.filter((t) => t.kind === 'text' && t.target === target && t.status === 'nouveau');
 }
 
-/** Réponses de la Maïeute déjà envoyées (séances passées comprises) : la Maïeute ne les repose pas avant le versement. */
-export function answeredFromTraces(traces: Trace[]): Answered[] {
-  return traces.filter((t) => t.collection === 'reponses' && t.section && t.status !== 'rejeté')
+/** Réponses de la Maïeute envoyées mais pas encore visibles dans ce canon : la Maïeute ne les repose pas et les garde en contexte.
+ *  Une réponse antérieure à l'instantané du canon (`generated`, « AAAA-MM-JJ HH:MM », heure locale) est déjà intégrée ou
+ *  dépassée : elle ne masque plus rien, et c'est le canon qui fait foi (section rouverte, décision révisée). */
+export function answeredFromTraces(traces: Trace[], generated = ''): Answered[] {
+  const since = generated ? new Date(generated.replace(' ', 'T')).getTime() : NaN;
+  const current = (t: Trace) => t.status === 'nouveau' || t.status === 'préparé'
+    || (t.status === 'versé' && (Number.isNaN(since) || new Date(t.at).getTime() > since));
+  return traces.filter((t) => t.collection === 'reponses' && t.section && current(t))
     .map((t) => ({ target: t.target, section: t.section, question: t.question ?? '', choice: t.choice ?? '' }));
 }
 

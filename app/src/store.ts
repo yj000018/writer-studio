@@ -43,7 +43,8 @@ interface State {
 export function useAllAnswered(): Answered[] {
   const answered = useStudio((s) => s.answered);
   const traces = useStudio((s) => s.traces);
-  return useMemo(() => [...answered, ...answeredFromTraces(traces)], [answered, traces]);
+  const generated = useStudio((s) => s.canon?.generated ?? '');
+  return useMemo(() => [...answered, ...answeredFromTraces(traces, generated)], [answered, traces, generated]);
 }
 
 export const useStudio = create<State>((set, get) => ({
