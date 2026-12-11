@@ -2,6 +2,22 @@
 export type Collection = 'manques' | 'propositions' | 'reponses';
 export interface Envoi { collection: Collection; id: string; data: Record<string, unknown> }
 export interface Mine { text: string; status: string; at: string }
+/** Trace d'un envoi de l'auteur : ce que l'app sait de son devenir (nouveau → versé dans une PR → fusionné, visible au canon). */
+export interface Trace { id: string; collection: Collection; kind: string; target: string; section: string; version: string; status: string; at: string }
+
+export function traceOf(e: Envoi): Trace {
+  const d = e.data as Record<string, unknown>;
+  return { id: e.id, collection: e.collection, kind: String(d.kind ?? e.collection), target: String(d.target ?? ''), section: String(d.section ?? ''),
+    version: String(d.version ?? ''), status: String(d.status ?? 'nouveau'), at: String(d.at ?? '') };
+}
+
+const LOCAL_KEY = 'ws-traces-v1';
+export function localTraces(): Trace[] {
+  try { const v = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+export function saveLocalTraces(t: Trace[]) {
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(t.slice(-300))); } catch { /* stockage indisponible : la trace reste pour la séance */ }
+}
 
 export interface Backend {
   kind: 'claude' | 'github' | 'local';
@@ -9,6 +25,8 @@ export interface Backend {
   sentNote: string;
   send(e: Envoi): Promise<void>;
   mine(): Promise<Mine[] | { href: string }>;
+  /** Les envois déjà faits (toutes séances), avec leur état. */
+  traces(): Promise<Trace[]>;
   ai?: { json(prompt: string): Promise<unknown> };
 }
 
@@ -44,6 +62,16 @@ export async function detectBackend(enqueue: (e: Envoi) => void): Promise<Backen
           const snap = await d.collection('manques').orderBy('at', 'desc').limit(20).get();
           return snap.docs.map((x) => { const v = x.data(); return { text: String(v.text ?? ''), status: String(v.status ?? ''), at: String(v.at ?? '') }; });
         },
+        traces: async () => {
+          const out: Trace[] = [];
+          for (const c of ['propositions', 'reponses'] as const) {
+            try {
+              const snap = await d.collection(c).orderBy('at', 'desc').limit(300).get();
+              snap.docs.forEach((x, i) => out.push(traceOf({ collection: c, id: `${c}-${i}`, data: x.data() })));
+            } catch { /* collection vide ou illisible : rien à montrer */ }
+          }
+          return out;
+        },
         ai: sample ?? undefined,
       };
     }
@@ -54,6 +82,7 @@ export async function detectBackend(enqueue: (e: Envoi) => void): Promise<Backen
       sentNote: "Préparé : ouvre « Créer l'issue » en bas de l'écran, puis valide-la sur GitHub.",
       send: async (e) => enqueue(e),
       mine: async () => ({ href: `https://github.com/${WEB_REPO}/issues?q=is%3Aissue+%5Bapp%5D+in%3Atitle` }),
+      traces: async () => localTraces(),
     };
   }
   const local: Envoi[] = [];
@@ -61,6 +90,7 @@ export async function detectBackend(enqueue: (e: Envoi) => void): Promise<Backen
     kind: 'local',
     sentNote: 'Gardé en local (développement) : rien ne part.',
     send: async (e) => { local.push(e); },
+    traces: async () => localTraces(),
     mine: async () => local.filter((e) => e.collection === 'manques').map((e) => ({ text: String(e.data.text), status: 'local', at: String(e.data.at) })),
   };
 }

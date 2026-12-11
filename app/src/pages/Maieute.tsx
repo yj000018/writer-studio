@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useStudio } from '../store';
+import { useAllAnswered, useStudio } from '../store';
 import { CHAIN_MAX, openQuestions, parseAsk, promptFor, type Question } from '../lib/maieute';
 import { reponse } from '../lib/envois';
 import { cleanTitle } from '../data/canon';
@@ -11,12 +11,14 @@ export function Maieute() {
   const canon = useStudio((s) => s.canon)!;
   const backend = useStudio((s) => s.backend);
   const answered = useStudio((s) => s.answered);
+  const allAnswered = useAllAnswered();
+  const sendEnvoi = useStudio((s) => s.send);
   const answer = useStudio((s) => s.answer);
   const setCtx = useStudio((s) => s.setCtx);
   const [params] = useSearchParams();
   const cible = params.get('cible');
 
-  const all = useMemo(() => openQuestions(canon, answered), [canon, answered]);
+  const all = useMemo(() => openQuestions(canon, allAnswered), [canon, allAnswered]);
   const queue = useMemo(() => (cible ? [...all.filter((q) => q.target === cible), ...all.filter((q) => q.target !== cible)] : all), [all, cible]);
   const total = useMemo(() => openQuestions(canon, []).length, [canon]);
   const base = queue[0];
@@ -47,7 +49,7 @@ export function Maieute() {
     if (!q || !backend || (pick === null && !free.trim())) return;
     const e = reponse({ target: q.target, section: q.section, question: q.question, options: q.options, from: q.from }, pick, free.trim());
     try {
-      await backend.send(e);
+      await sendEnvoi(e, 'Réponse envoyée.');
       answer({ target: q.target, section: q.section, question: q.question, choice: pick !== null ? q.options[pick].label + (free.trim() ? ` — ${free.trim()}` : '') : free.trim() });
       const n = streak + 1; setStreak(n); if (n % CHAIN_MAX === 0) setPaused(true); setNote(backend.sentNote);
     } catch { setNote("L'envoi a échoué : réponds dans le chat."); }

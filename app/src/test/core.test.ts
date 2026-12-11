@@ -6,6 +6,8 @@ import { fidelite } from '../lib/fidelite';
 import { groupForUrls, issueOf, reponse, validation, variante } from '../lib/envois';
 import { unitProgress } from '../lib/progress';
 import { storyOf } from '../pages/Atelier';
+import { answeredFromTraces, pendingCount, pendingValidation, stateLabel } from '../lib/traces';
+import { traceOf } from '../backend';
 
 function node(p: Partial<CanonNode> & { id: string }): CanonNode {
   return { rel: p.id + '.md', title: p.id, marche: 1, derives: [], informed: [], fx: {}, sc: {}, sections: [], text: '', notes: '', type: 'decision', level: 'L1', status: 'proposed', version: '1', origin: 'C', element: 'EAU', ...p } as CanonNode;
@@ -90,5 +92,19 @@ describe('envois', () => {
     expect(groups.length).toBeGreaterThan(1);
     expect(groups.flat()).toHaveLength(40);
     expect(issueOf(groups[0], 'g', 'o/r').body).toContain('<!-- ws-app -->');
+  });
+});
+
+describe('retours d\'envoi', () => {
+  it('suit une validation, ses états et les réponses déjà envoyées', () => {
+    const v = traceOf(validation('U2', 'La pluie', '3'));
+    const r = traceOf(reponse({ target: 'U2', section: 'Leçon', question: 'Q', options: [], from: 'canon' }, null, 'garder'));
+    const t = [v, r];
+    expect(pendingValidation(t, 'U2', '3')?.kind).toBe('validation');
+    expect(pendingValidation(t, 'U2', '4')).toBeUndefined();
+    expect(stateLabel(v)).toContain('tâche du soir');
+    expect(stateLabel({ ...v, status: 'versé' })).toContain('PR');
+    expect(pendingCount(t)).toBe(2);
+    expect(openQuestions(canon, answeredFromTraces(t)).map((q) => q.section)).toEqual(['Rythme']);
   });
 });
