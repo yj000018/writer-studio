@@ -38,7 +38,8 @@ export function contextOf(canon: Canon, id: string): string {
 }
 
 export function histOf(hist: Answered[], target: string): string {
-  const h = hist.filter((x) => x.target === target).slice(-12);
+  const seen = new Set<string>();
+  const h = hist.filter((x) => x.target === target && x.choice && !seen.has(x.section + '|' + x.question) && seen.add(x.section + '|' + x.question)).slice(-12);
   return h.length
     ? `\nDéjà répondu dans cette séance (décisions de l'auteur, pas encore versées au canon : tiens-en compte, ne les repose pas, ne les contredis pas) :\n${h.map((x) => `- ${x.question} → ${x.choice}`).join('\n')}`
     : '';

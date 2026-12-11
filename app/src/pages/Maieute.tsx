@@ -10,7 +10,6 @@ import { Icon } from '../components/Icon';
 export function Maieute() {
   const canon = useStudio((s) => s.canon)!;
   const backend = useStudio((s) => s.backend);
-  const answered = useStudio((s) => s.answered);
   const allAnswered = useAllAnswered();
   const sendEnvoi = useStudio((s) => s.send);
   const answer = useStudio((s) => s.answer);
@@ -38,7 +37,7 @@ export function Maieute() {
     if (!backend?.ai) return;
     let live = true;
     setLoading(true);
-    backend.ai.json(promptFor(canon, answered, base))
+    backend.ai.json(promptFor(canon, allAnswered, base))
       .then((r) => { if (live) setQ(parseAsk(r, base) ?? base); })
       .catch(() => { if (live) setQ(base); })
       .finally(() => { if (live) setLoading(false); });

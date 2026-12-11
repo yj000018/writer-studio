@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Canon, CanonNode } from '../data/types';
 import { blockMarche, blocksOf, cleanTitle, unitsOf } from '../data/canon';
-import { openQuestions, parseAsk } from '../lib/maieute';
+import { openQuestions, parseAsk, promptFor } from '../lib/maieute';
 import { fidelite } from '../lib/fidelite';
 import { groupForUrls, issueOf, reponse, validation, variante } from '../lib/envois';
 import { unitProgress } from '../lib/progress';
@@ -106,6 +106,8 @@ describe('retours d\'envoi', () => {
     expect(stateLabel({ ...v, status: 'versé' })).toContain('PR');
     expect(pendingCount(t)).toBe(2);
     expect(openQuestions(canon, answeredFromTraces(t)).map((q) => q.section)).toEqual(['Rythme']);
+    expect(answeredFromTraces(t)[0]).toMatchObject({ question: 'Q', choice: 'garder' });
+    expect(promptFor(canon, answeredFromTraces(t), openQuestions(canon, [])[1])).toContain('Q → garder');
   });
 });
 

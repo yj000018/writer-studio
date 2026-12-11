@@ -22,7 +22,7 @@ export function pendingVariants(traces: Trace[], target: string): Trace[] {
 /** Réponses de la Maïeute déjà envoyées (séances passées comprises) : la Maïeute ne les repose pas avant le versement. */
 export function answeredFromTraces(traces: Trace[]): Answered[] {
   return traces.filter((t) => t.collection === 'reponses' && t.section && t.status !== 'rejeté')
-    .map((t) => ({ target: t.target, section: t.section, question: '', choice: '' }));
+    .map((t) => ({ target: t.target, section: t.section, question: t.question ?? '', choice: t.choice ?? '' }));
 }
 
 export function pendingCount(traces: Trace[]): number {

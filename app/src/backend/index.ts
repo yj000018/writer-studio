@@ -3,12 +3,13 @@ export type Collection = 'manques' | 'propositions' | 'reponses';
 export interface Envoi { collection: Collection; id: string; data: Record<string, unknown> }
 export interface Mine { text: string; status: string; at: string }
 /** Trace d'un envoi de l'auteur : ce que l'app sait de son devenir (nouveau → versé dans une PR → fusionné, visible au canon). */
-export interface Trace { id: string; collection: Collection; kind: string; target: string; section: string; version: string; status: string; at: string }
+export interface Trace { id: string; collection: Collection; kind: string; target: string; section: string; version: string; status: string; at: string; question?: string; choice?: string }
 
 export function traceOf(e: Envoi): Trace {
   const d = e.data as Record<string, unknown>;
   return { id: e.id, collection: e.collection, kind: String(d.kind ?? e.collection), target: String(d.target ?? ''), section: String(d.section ?? ''),
-    version: String(d.version ?? ''), status: String(d.status ?? 'nouveau'), at: String(d.at ?? '') };
+    version: String(d.version ?? ''), status: String(d.status ?? 'nouveau'), at: String(d.at ?? ''),
+    question: d.question === undefined ? undefined : String(d.question), choice: d.choice === undefined ? undefined : String(d.choice) };
 }
 
 const LOCAL_KEY = 'ws-traces-v1';
