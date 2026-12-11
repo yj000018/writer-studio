@@ -20,10 +20,12 @@ export function pendingVariants(traces: Trace[], target: string): Trace[] {
 }
 
 /** Réponses de la Maïeute envoyées mais pas encore visibles dans ce canon : la Maïeute ne les repose pas et les garde en contexte.
- *  Une réponse antérieure à l'instantané du canon (`generated`, « AAAA-MM-JJ HH:MM », heure locale) est déjà intégrée ou
+ *  Une réponse antérieure à l'instantané du canon (`generated_at`, ISO avec décalage) est déjà intégrée ou
  *  dépassée : elle ne masque plus rien, et c'est le canon qui fait foi (section rouverte, décision révisée). */
-export function answeredFromTraces(traces: Trace[], generated = ''): Answered[] {
-  const since = generated ? new Date(generated.replace(' ', 'T')).getTime() : NaN;
+export function answeredFromTraces(traces: Trace[], generatedAt = ''): Answered[] {
+  // generatedAt porte son décalage horaire (canon_appdata) : comparaison d'instants absolus, quel que soit le fuseau du navigateur.
+  // Sans lui (anciennes données), on ne retire rien : mieux vaut garder une réponse que masquer une section à tort.
+  const since = /([+-]\d{2}:?\d{2}|Z)$/.test(generatedAt) ? new Date(generatedAt).getTime() : NaN;
   const current = (t: Trace) => t.status === 'nouveau' || t.status === 'préparé'
     || (t.status === 'versé' && (Number.isNaN(since) || new Date(t.at).getTime() > since));
   return traces.filter((t) => t.collection === 'reponses' && t.section && current(t))

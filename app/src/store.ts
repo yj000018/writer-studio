@@ -21,6 +21,9 @@ interface State {
   paletteOpen: boolean;
   /** Envois de l'auteur, toutes séances (base claude.ai, ou ce navigateur ailleurs) : nourrit les retours visibles. */
   traces: Trace[];
+  /** L'historique des envois est chargé (ou son chargement a échoué) : la Maïeute peut préparer sa question. */
+  tracesReady: boolean;
+  setTracesReady(): void;
   toast: string;
   /** Fusionne l'historique chargé avec les envois faits pendant le chargement (par id ; le plus récent en mémoire l'emporte). */
   mergeTraces(t: Trace[]): void;
@@ -43,7 +46,7 @@ interface State {
 export function useAllAnswered(): Answered[] {
   const answered = useStudio((s) => s.answered);
   const traces = useStudio((s) => s.traces);
-  const generated = useStudio((s) => s.canon?.generated ?? '');
+  const generated = useStudio((s) => s.canon?.generated_at ?? '');
   return useMemo(() => [...answered, ...answeredFromTraces(traces, generated)], [answered, traces, generated]);
 }
 
@@ -56,6 +59,8 @@ export const useStudio = create<State>((set, get) => ({
   ctx: { view: 'piloter', target: '', targetTitle: '' },
   paletteOpen: false,
   traces: [],
+  tracesReady: false,
+  setTracesReady: () => set({ tracesReady: true }),
   toast: '',
   mergeTraces: (loaded) => set((s) => {
     const have = new Set(s.traces.map((t) => t.id));

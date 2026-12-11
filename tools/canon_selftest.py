@@ -453,7 +453,7 @@ with _tf.TemporaryDirectory() as tmp:
     ad = pathlib.Path(tmp, "canon.json")
     ra = _sp.run([sys.executable, str(root / "tools/canon_appdata.py"), str(root / "tests/fixtures/critiques-demo"), "-o", str(ad)], capture_output=True, text=True)
     adj = _json.loads(ad.read_text(encoding="utf-8")) if ra.returncode == 0 else {}
-    app_cases.append((adj.get("schema") == 1 and "chapters" in adj and "U-A1" in adj.get("nodes", {}), "app v2 : canon.json au schéma 1, avec nœuds et chapitres"))
+    app_cases.append((adj.get("schema") == 1 and re.search(r"[+-]\d{2}:\d{2}$", adj.get("generated_at", "")) and "chapters" in adj and "U-A1" in adj.get("nodes", {}), "app v2 : canon.json au schéma 1, avec nœuds et chapitres"))
 missing += [("APP", label) for ok, label in app_cases if not ok]
 c14 += [None] * len(app_cases)
 c12 += c14

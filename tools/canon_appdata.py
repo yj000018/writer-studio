@@ -7,6 +7,7 @@ Contenu : l'export de canon_export.py, les chapitres à lire de canon_app.chapte
 app/src/data/types.ts). Lecture seule sur le canon ; aucun réseau ; n'écrit que le fichier -o.
 Toute modification incompatible du contenu exige d'incrémenter SCHEMA ici et dans types.ts.
 """
+import datetime
 import json
 import pathlib
 import sys
@@ -22,7 +23,8 @@ SCHEMA = 1
 def build(canon_dir, title):
     data = export(canon_dir, title)
     data["chapters"] = chapters(canon_dir)
-    return {"schema": SCHEMA, **data}
+    # instant absolu (avec décalage horaire) : l'application compare les dates d'envoi (UTC) à l'instantané sans ambiguïté
+    return {"schema": SCHEMA, "generated_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), **data}
 
 
 def main(argv):

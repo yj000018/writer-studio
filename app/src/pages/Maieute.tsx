@@ -12,6 +12,7 @@ export function Maieute() {
   const backend = useStudio((s) => s.backend);
   const allAnswered = useAllAnswered();
   const sendEnvoi = useStudio((s) => s.send);
+  const tracesReady = useStudio((s) => s.tracesReady);
   const answer = useStudio((s) => s.answer);
   const setCtx = useStudio((s) => s.setCtx);
   const [params] = useSearchParams();
@@ -35,6 +36,8 @@ export function Maieute() {
     if (!base) { setCtx({ view: 'maieute', target: '', targetTitle: '' }); return; }
     setCtx({ view: 'maieute', target: base.target, targetTitle: cleanTitle(canon.nodes[base.target]?.title ?? base.target) });
     if (!backend?.ai) return;
+    // L'historique des réponses passées fait partie du contexte : on attend qu'il soit chargé avant de demander la question.
+    if (!tracesReady) { setLoading(true); return; }
     let live = true;
     setLoading(true);
     backend.ai.json(promptFor(canon, allAnswered, base))
@@ -42,7 +45,7 @@ export function Maieute() {
       .catch(() => { if (live) setQ(base); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, [base?.target, base?.section, backend]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [base?.target, base?.section, backend, tracesReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const send = async () => {
     if (!q || !backend || (pick === null && !free.trim())) return;
