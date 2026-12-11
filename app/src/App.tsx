@@ -25,7 +25,7 @@ export function App() {
         return detectBackend(enqueue).then((b) => {
           setBackend(b);
           // Retours visibles : l'état des envois déjà faits (séances passées comprises). Sans eux, l'app marche quand même.
-          b.traces().then((t) => useStudio.getState().setTraces(t)).catch(() => undefined);
+          b.traces().then((t) => useStudio.getState().mergeTraces(t)).catch(() => undefined);
         });
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));

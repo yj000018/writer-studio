@@ -108,3 +108,17 @@ describe('retours d\'envoi', () => {
     expect(openQuestions(canon, answeredFromTraces(t)).map((q) => q.section)).toEqual(['Rythme']);
   });
 });
+
+describe('traces dans le magasin', () => {
+  it('fusionne l\'historique sans écraser un envoi récent, et ne garde un envoi GitHub qu\'une fois l\'issue ouverte', async () => {
+    const { useStudio } = await import('../store');
+    const recent = traceOf(validation('U2', 'La pluie', '3'));
+    useStudio.setState({ traces: [recent] });
+    useStudio.getState().mergeTraces([{ ...recent, status: 'versé' }, traceOf(variante('T1-A', 'x'))]);
+    expect(useStudio.getState().traces).toHaveLength(2);
+    expect(useStudio.getState().traces[0].status).toBe('nouveau');
+    useStudio.setState({ traces: [{ ...recent, status: 'préparé' }] });
+    useStudio.getState().confirmIssued(new Set([recent.id]));
+    expect(useStudio.getState().traces[0].status).toBe('nouveau');
+  });
+});

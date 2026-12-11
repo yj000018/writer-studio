@@ -3,6 +3,7 @@ import type { Answered } from './maieute';
 
 /** Libellé de l'état d'un envoi, pour l'auteur. */
 export function stateLabel(t: Trace): string {
+  if (t.status === 'préparé') return 'préparé · ouvre son issue en bas de l\'écran';
   if (t.status === 'nouveau') return 'envoyé · versé à la tâche du soir (20:55)';
   if (t.status === 'versé') return 'versé dans une PR · à fusionner';
   return t.status;
@@ -25,5 +26,5 @@ export function answeredFromTraces(traces: Trace[]): Answered[] {
 }
 
 export function pendingCount(traces: Trace[]): number {
-  return traces.filter((t) => t.status === 'nouveau').length;
+  return traces.filter((t) => t.status === 'nouveau' || t.status === 'préparé').length;
 }

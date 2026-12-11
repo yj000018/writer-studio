@@ -7,6 +7,7 @@ import { groupForUrls, issueOf, URLMAX } from '../lib/envois';
 export function IssueTray() {
   const pending = useStudio((s) => s.pending);
   const drop = useStudio((s) => s.dropPending);
+  const confirm = useStudio((s) => s.confirmIssued);
   const generated = useStudio((s) => s.canon?.generated ?? '');
   const [hidden, setHidden] = useState(false);
 
@@ -24,7 +25,7 @@ export function IssueTray() {
       <b>À envoyer sur GitHub</b>
       {groups.map((g, i) => {
         const it = issueOf(g, generated, WEB_REPO);
-        const done = () => drop(new Set(g.map((x) => x.id)));
+        const done = () => { const ids = new Set(g.map((x) => x.id)); confirm(ids); drop(ids); };
         return it.url.length <= URLMAX ? (
           <p key={i} style={{ margin: '10px 0' }}>
             <a className="btn primary sm" href={it.url} target="_blank" rel="noopener noreferrer" onClick={done}>

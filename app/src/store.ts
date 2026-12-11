@@ -22,7 +22,10 @@ interface State {
   /** Envois de l'auteur, toutes séances (base claude.ai, ou ce navigateur ailleurs) : nourrit les retours visibles. */
   traces: Trace[];
   toast: string;
-  setTraces(t: Trace[]): void;
+  /** Fusionne l'historique chargé avec les envois faits pendant le chargement (par id ; le plus récent en mémoire l'emporte). */
+  mergeTraces(t: Trace[]): void;
+  /** Hors claude.ai : l'auteur a ouvert l'issue de ces envois ; leurs traces deviennent durables. */
+  confirmIssued(ids: Set<string>): void;
   setToast(t: string): void;
   /** Envoie, garde la trace, et montre un retour ; rejette si l'envoi échoue. */
   send(e: Envoi, message?: string): Promise<void>;
@@ -53,14 +56,24 @@ export const useStudio = create<State>((set, get) => ({
   paletteOpen: false,
   traces: [],
   toast: '',
-  setTraces: (traces) => set({ traces }),
+  mergeTraces: (loaded) => set((s) => {
+    const have = new Set(s.traces.map((t) => t.id));
+    return { traces: [...s.traces, ...loaded.filter((t) => !have.has(t.id))] };
+  }),
+  confirmIssued: (ids) => {
+    const traces = get().traces.map((t) => (ids.has(t.id) && t.status === 'préparé' ? { ...t, status: 'nouveau' } : t));
+    saveLocalTraces(traces.filter((t) => t.status !== 'préparé').reverse());
+    set({ traces });
+  },
   setToast: (toast) => set({ toast }),
   send: async (e, message) => {
     const b = get().backend;
     if (!b) throw new Error('backend absent');
     await b.send(e);
-    const traces = [traceOf(e), ...get().traces];
-    if (b.kind !== 'claude') saveLocalTraces([...traces].reverse());
+    // Sur GitHub (Vercel), l'envoi n'est que préparé tant que l'issue n'est pas ouverte : rien n'est gardé au rechargement.
+    const tr = traceOf(e);
+    const traces = [b.kind === 'github' ? { ...tr, status: 'préparé' } : tr, ...get().traces];
+    if (b.kind === 'local') saveLocalTraces(traces.filter((t) => t.status !== 'préparé').reverse());
     set({ traces, toast: `${message ?? 'Envoyé.'} ${b.sentNote}` });
   },
   setCanon: (canon) => set({ canon }),

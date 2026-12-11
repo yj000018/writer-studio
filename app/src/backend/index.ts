@@ -33,7 +33,7 @@ export interface Backend {
 interface ClaudeDb {
   collection(n: string): {
     doc(id: string): { set(d: unknown): Promise<void> };
-    orderBy(f: string, dir: string): { limit(n: number): { get(): Promise<{ docs: { data(): Record<string, unknown> }[] }> } };
+    orderBy(f: string, dir: string): { limit(n: number): { get(): Promise<{ docs: { id?: string; data(): Record<string, unknown> }[] }> } };
   };
 }
 interface ClaudeHost { use(cap: 'db' | 'sample'): Promise<unknown> }
@@ -67,7 +67,7 @@ export async function detectBackend(enqueue: (e: Envoi) => void): Promise<Backen
           for (const c of ['propositions', 'reponses'] as const) {
             try {
               const snap = await d.collection(c).orderBy('at', 'desc').limit(300).get();
-              snap.docs.forEach((x, i) => out.push(traceOf({ collection: c, id: `${c}-${i}`, data: x.data() })));
+              snap.docs.forEach((x, i) => out.push(traceOf({ collection: c, id: x.id ?? `${c}-${String(x.data().at ?? i)}`, data: x.data() })));
             } catch { /* collection vide ou illisible : rien à montrer */ }
           }
           return out;
