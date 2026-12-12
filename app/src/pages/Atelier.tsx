@@ -6,7 +6,9 @@ import type { CanonNode } from '../data/types';
 import { Prose } from '../components/Prose';
 import { Icon } from '../components/Icon';
 import { fidelite, SEUIL } from '../lib/fidelite';
-import { validation, variante } from '../lib/envois';
+import { variante } from '../lib/envois';
+import { ValidateButton } from '../components/ValidateButton';
+import { pendingVariants, stateLabel } from '../lib/traces';
 
 const HIDDEN = /^(Source|Validation|Révision|Revalidation)\b/;
 const MARCHES = [3, 4, 5, 6, 7];
@@ -88,7 +90,8 @@ function BlockEditor({ slot, marche, node, onPick, onMarche }: { slot: ReturnTyp
   const [draftOf, setDraftOf] = useState<{ id: string; text: string } | null>(null);
   const draft = draftOf && draftOf.id === node?.id ? draftOf.text : null;
   const setDraft = (t: string | null) => setDraftOf(t === null || !node ? null : { id: node.id, text: t });
-  const backend = useStudio((s) => s.backend);
+  const send = useStudio((s) => s.send);
+  const traces = useStudio((s) => s.traces);
   const [note, setNote] = useState('');
 
   const isProse = (n?: CanonNode) => !!n && (n.type === 'text_block' || n.type === 'exergue');
@@ -100,14 +103,9 @@ function BlockEditor({ slot, marche, node, onPick, onMarche }: { slot: ReturnTyp
     setNote('');
   };
   const sendDraft = async () => {
-    if (!node || !backend || !draftOf || draftOf.id !== node.id || !draftOf.text.trim()) return;
-    try { await backend.send(variante(draftOf.id, draftOf.text)); setDraft(null); setNote(backend.sentNote); }
+    if (!node || !draftOf || draftOf.id !== node.id || !draftOf.text.trim()) return;
+    try { await send(variante(draftOf.id, draftOf.text), 'Variante envoyée.'); setDraft(null); setNote(''); }
     catch { setNote("L'envoi a échoué : copie ton texte dans le chat."); }
-  };
-  const validate = async () => {
-    if (!node || !backend) return;
-    try { await backend.send(validation(node.id, node.title, node.version)); setNote(`Validation envoyée. ${backend.sentNote}`); }
-    catch { setNote("L'envoi a échoué : dis « je valide » dans le chat."); }
   };
 
   return (
@@ -170,12 +168,14 @@ function BlockEditor({ slot, marche, node, onPick, onMarche }: { slot: ReturnTyp
       {node && draft === null && (
         <div className="vbar">
           <span className="mute small" aria-live="polite">
-            {note || (isValid(node) ? `Validée · v${node.version}` : `Proposée · v${node.version} · en attente de ta validation`)}
+            {note || (() => {
+              const vs = pendingVariants(traces, node.id);
+              const base = isValid(node) ? `Validée · v${node.version}` : `Proposée · v${node.version}`;
+              return vs.length ? `${base} · ${vs.length} variante${vs.length > 1 ? 's' : ''} ${stateLabel(vs[0])}` : base;
+            })()}
           </span>
           <button type="button" className="btn" onClick={startDraft}>Proposer une variante</button>
-          <button type="button" className="btn validate" disabled={isValid(node)} onClick={validate}>
-            <Icon name="check" size={16} />{isValid(node) ? 'Validée' : 'Valider cette version'}
-          </button>
+          <ValidateButton node={node} label="Valider cette version" onNote={setNote} />
         </div>
       )}
     </>
@@ -198,7 +198,7 @@ function Fields({ node }: { node: CanonNode }) {
 }
 
 function UnitView({ unit, blocks }: { unit: CanonNode; blocks: ReturnType<typeof blocksOf>['blocks'] }) {
-  const backend = useStudio((s) => s.backend);
+
   const [note, setNote] = useState('');
   const open = unit.sections.filter((s) => OPEN.test(s.t)).length;
   return (
@@ -220,11 +220,7 @@ function UnitView({ unit, blocks }: { unit: CanonNode; blocks: ReturnType<typeof
       <div className="vbar">
         <span className="mute small" aria-live="polite">{note || (open ? `${open} section${open > 1 ? 's' : ''} à poser : la Maïeute te les présente une à une.` : 'Ossature complète.')}</span>
         {open > 0 && <Link className="btn primary" to={`/maieute?cible=${unit.id}`}>Poser dans la Maïeute</Link>}
-        <button type="button" className="btn validate" disabled={isValid(unit) || open > 0}
-          title={open > 0 ? 'Pose d\'abord les sections ouvertes' : undefined}
-          onClick={async () => { if (!backend) return; await backend.send(validation(unit.id, unit.title, unit.version)); setNote(`Validation envoyée. ${backend.sentNote}`); }}>
-          <Icon name="check" size={16} />{isValid(unit) ? 'Validé' : 'Valider ce chapitre'}
-        </button>
+        <ValidateButton node={unit} label="Valider ce chapitre" blocked={open > 0} blockedWhy="Pose d'abord les sections ouvertes" onNote={setNote} />
       </div>
     </>
   );

@@ -8,6 +8,7 @@ const VIEW: Record<string, string> = { piloter: 'Piloter', atelier: 'Atelier', m
 export function ManqueDialog({ open, onClose }: { open: boolean; onClose(): void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const backend = useStudio((s) => s.backend);
+  const sendEnvoi = useStudio((s) => s.send);
   const ctx = useStudio((s) => s.ctx);
   const generated = useStudio((s) => s.canon?.generated ?? '');
   const [text, setText] = useState('');
@@ -24,7 +25,7 @@ export function ManqueDialog({ open, onClose }: { open: boolean; onClose(): void
   const send = async () => {
     if (!text.trim()) { setMsg("Écris d'abord ce qui manque."); return; }
     if (!backend) return;
-    try { await backend.send(manque(ctx, text, generated)); setText(''); setMsg(backend.sentNote); }
+    try { await sendEnvoi(manque(ctx, text, generated), 'Demande envoyée.'); setText(''); setMsg(backend.sentNote); }
     catch { setMsg("L'envoi a échoué : copie ton texte dans le chat."); }
   };
 

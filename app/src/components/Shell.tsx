@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useStudio } from '../store';
+import { useAllAnswered, useStudio } from '../store';
+import { pendingCount } from '../lib/traces';
 import { openQuestions } from '../lib/maieute';
 import { cleanTitle } from '../data/canon';
 import { CommandPalette } from './CommandPalette';
@@ -14,7 +15,12 @@ const ELEMENTS = [
 
 export function Shell() {
   const canon = useStudio((s) => s.canon)!;
-  const answered = useStudio((s) => s.answered);
+  const answered = useAllAnswered();
+  const traces = useStudio((s) => s.traces);
+  const toast = useStudio((s) => s.toast);
+  const setToast = useStudio((s) => s.setToast);
+  const pending = pendingCount(traces);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 6000); return () => clearTimeout(t); }, [toast, setToast]);
   const setPalette = useStudio((s) => s.setPalette);
   const loc = useLocation();
   const open = openQuestions(canon, answered).length;
@@ -64,6 +70,7 @@ export function Shell() {
           <div className="foot">
             Canon : {canon.counts.nodes} nœuds · {canon.counts.errors} erreur{canon.counts.errors > 1 ? 's' : ''}<br />
             Instantané du {canon.generated}
+            {pending > 0 && <><br /><b style={{ color: 'var(--blue)' }}>{pending} envoi{pending > 1 ? 's' : ''} en attente</b> · versé{pending > 1 ? 's' : ''} à la tâche du soir</>}
           </div>
         </nav>
       )}
@@ -80,6 +87,7 @@ export function Shell() {
       <ManqueDialog open={dlg} onClose={() => setDlg(false)} />
       <CommandPalette />
       <IssueTray />
+      {toast && <div className="toast" role="status" aria-live="polite"><Icon name="check" size={15} /> {toast}</div>}
     </div>
   );
 }

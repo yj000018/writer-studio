@@ -38,6 +38,8 @@ export interface Canon {
   schema: number;
   title: string;
   generated: string;
+  /** Instant de l'instantané avec décalage horaire (ISO 8601) ; absent des données antérieures. */
+  generated_at?: string;
   nodes: Record<string, CanonNode>;
   books: Book[];
   agenda: AgendaItem[];

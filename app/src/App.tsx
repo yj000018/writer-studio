@@ -22,7 +22,12 @@ export function App() {
       .then((c) => {
         if (c.schema !== SCHEMA) throw new Error(`canon.json au schéma ${c.schema}, l'application attend ${SCHEMA} : régénère-le avec tools/canon_appdata.py.`);
         setCanon(c);
-        return detectBackend(enqueue).then(setBackend);
+        return detectBackend(enqueue).then((b) => {
+          setBackend(b);
+          // Retours visibles : l'état des envois déjà faits (séances passées comprises). Sans eux, l'app marche quand même.
+          b.traces().then((t) => useStudio.getState().mergeTraces(t)).catch(() => undefined)
+          .finally(() => useStudio.getState().setTracesReady());
+        });
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

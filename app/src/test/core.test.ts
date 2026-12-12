@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Canon, CanonNode } from '../data/types';
 import { blockMarche, blocksOf, cleanTitle, unitsOf } from '../data/canon';
-import { openQuestions, parseAsk } from '../lib/maieute';
+import { openQuestions, parseAsk, promptFor } from '../lib/maieute';
 import { fidelite } from '../lib/fidelite';
 import { groupForUrls, issueOf, reponse, validation, variante } from '../lib/envois';
 import { unitProgress } from '../lib/progress';
 import { storyOf } from '../pages/Atelier';
+import { answeredFromTraces, pendingCount, pendingValidation, stateLabel } from '../lib/traces';
+import { traceOf } from '../backend';
 
 function node(p: Partial<CanonNode> & { id: string }): CanonNode {
   return { rel: p.id + '.md', title: p.id, marche: 1, derives: [], informed: [], fx: {}, sc: {}, sections: [], text: '', notes: '', type: 'decision', level: 'L1', status: 'proposed', version: '1', origin: 'C', element: 'EAU', ...p } as CanonNode;
@@ -90,5 +92,41 @@ describe('envois', () => {
     expect(groups.length).toBeGreaterThan(1);
     expect(groups.flat()).toHaveLength(40);
     expect(issueOf(groups[0], 'g', 'o/r').body).toContain('<!-- ws-app -->');
+  });
+});
+
+describe('retours d\'envoi', () => {
+  it('suit une validation, ses états et les réponses déjà envoyées', () => {
+    const v = traceOf(validation('U2', 'La pluie', '3'));
+    const r = traceOf(reponse({ target: 'U2', section: 'Leçon', question: 'Q', options: [], from: 'canon' }, null, 'garder'));
+    const t = [v, r];
+    expect(pendingValidation(t, 'U2', '3')?.kind).toBe('validation');
+    expect(pendingValidation(t, 'U2', '4')).toBeUndefined();
+    expect(stateLabel(v)).toContain('tâche du soir');
+    expect(stateLabel({ ...v, status: 'versé' })).toContain('PR');
+    expect(pendingCount(t)).toBe(2);
+    expect(openQuestions(canon, answeredFromTraces(t)).map((q) => q.section)).toEqual(['Rythme']);
+    expect(answeredFromTraces(t)[0]).toMatchObject({ question: 'Q', choice: 'garder' });
+    const old = { ...r, status: 'versé', at: '2026-12-01T10:00:00Z' };
+    expect(answeredFromTraces([old], '2026-12-11T20:34:00+01:00')).toHaveLength(0);
+    expect(answeredFromTraces([{ ...old, at: '2026-12-11T19:40:00Z' }], '2026-12-11T20:34:00+01:00')).toHaveLength(1);
+    expect(answeredFromTraces([{ ...old, at: '2026-12-11T19:20:00Z' }], '2026-12-11T20:34:00+01:00')).toHaveLength(0);
+    expect(answeredFromTraces([old], '2026-12-11 20:34')).toHaveLength(1);
+    expect(answeredFromTraces([{ ...old, status: 'nouveau' }], '2026-12-11T20:34:00+01:00')).toHaveLength(1);
+    expect(promptFor(canon, answeredFromTraces(t), openQuestions(canon, [])[1])).toContain('Q → garder');
+  });
+});
+
+describe('traces dans le magasin', () => {
+  it('fusionne l\'historique sans écraser un envoi récent, et ne garde un envoi GitHub qu\'une fois l\'issue ouverte', async () => {
+    const { useStudio } = await import('../store');
+    const recent = traceOf(validation('U2', 'La pluie', '3'));
+    useStudio.setState({ traces: [recent] });
+    useStudio.getState().mergeTraces([{ ...recent, status: 'versé' }, traceOf(variante('T1-A', 'x'))]);
+    expect(useStudio.getState().traces).toHaveLength(2);
+    expect(useStudio.getState().traces[0].status).toBe('nouveau');
+    useStudio.setState({ traces: [{ ...recent, status: 'préparé' }] });
+    useStudio.getState().confirmIssued(new Set([recent.id]));
+    expect(useStudio.getState().traces[0].status).toBe('nouveau');
   });
 });

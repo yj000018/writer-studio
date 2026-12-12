@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useStudio } from '../store';
+import { useAllAnswered, useStudio } from '../store';
 import { cleanTitle, section, unitsOf } from '../data/canon';
 import { openQuestions } from '../lib/maieute';
 import { stateOf, unitProgress } from '../lib/progress';
@@ -9,7 +9,10 @@ import type { Book } from '../data/types';
 
 export function Piloter() {
   const canon = useStudio((s) => s.canon)!;
-  const answered = useStudio((s) => s.answered);
+  const answered = useAllAnswered();
+  const traces = useStudio((s) => s.traces);
+  const waiting = traces.filter((t) => t.status === 'nouveau');
+  const merging = traces.filter((t) => t.status === 'versé');
   const setCtx = useStudio((s) => s.setCtx);
   useEffect(() => setCtx({ view: 'piloter', target: '', targetTitle: '' }), [setCtx]);
 
@@ -60,7 +63,19 @@ export function Piloter() {
               <span className="mute small">Le texte validé du chapitre, dans l'ordre.</span>
             </Link>
           ))}
-          {!open.length && !toValidate.length && !ready.length && <div className="empty">Rien d'urgent. Ouvre l'Atelier pour avancer un bloc.</div>}
+          {(waiting.length > 0 || merging.length > 0) && (
+            <div className="todo-card" role="status">
+              <span className="eyebrow" style={{ color: 'var(--blue)' }}>Tes envois · {waiting.length + merging.length}</span>
+              <b style={{ fontSize: 15 }}>{waiting.length ? `${waiting.length} en attente de la tâche du soir` : `${merging.length} dans une PR à fusionner`}</b>
+              <span className="mute small">{[
+                waiting.filter((t) => t.kind === 'validation').length && `${waiting.filter((t) => t.kind === 'validation').length} validation(s)`,
+                waiting.filter((t) => t.kind === 'text').length && `${waiting.filter((t) => t.kind === 'text').length} variante(s)`,
+                waiting.filter((t) => t.collection === 'reponses').length && `${waiting.filter((t) => t.collection === 'reponses').length} réponse(s)`,
+                merging.length && waiting.length && `${merging.length} dans une PR à fusionner`,
+              ].filter(Boolean).join(' · ') || 'Ils apparaîtront dans le canon après ta fusion.'}</span>
+            </div>
+          )}
+          {!open.length && !toValidate.length && !ready.length && !waiting.length && !merging.length && <div className="empty">Rien d'urgent. Ouvre l'Atelier pour avancer un bloc.</div>}
         </div>
       </section>
 
